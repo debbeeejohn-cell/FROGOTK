@@ -1,0 +1,50 @@
+{
+  "szenarien": [
+    {
+      "id": "regel-dupe-substitoad-kosten", "art": "regel",
+      "beschreibung": "Dupe Frog wird als Kosten von Substitoad getributet: Der Zeitpunkt ist verpasst, es wird keine Suche angeboten.",
+      "quelle": "agent2-regeln.md Abschnitt 7 Test 5b (Engine-Verhalten, schon in duel-core.test.mjs)",
+      "seed": [1, 1, 1, 1], "stopTurn": 2, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "me", "karte": "Dupe Frog", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "me", "karte": "Substitoad", "ort": "hand", "platz": 0 }
+      ],
+      "ich": ["summon:Substitoad", "activate:Substitoad", "ep"], "wahl": "Dupe Frog",
+      "pruefung": [{ "typ": "gefragtNicht", "frage": "effectyn" }, { "typ": "zone", "seite": "me", "ort": "gy", "karte": "Dupe Frog" }]
+    },
+    {
+      "id": "regel-scapegoat-token", "art": "regel",
+      "beschreibung": "Scapegoat ruft vier Sheep Tokens in die Monsterzonen (Tokens haben kein Skript und dürfen keinen Fehler auslösen).",
+      "quelle": "duel-core.test.mjs (Scapegoat), Engine-Verhalten",
+      "seed": [1, 1, 1, 1], "stopTurn": 2, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [{ "seite": "me", "karte": "Scapegoat", "ort": "hand", "platz": 0 }],
+      "ich": ["activate:Scapegoat", "ep"],
+      "pruefung": [{ "typ": "zone", "seite": "me", "ort": "mz", "karte": "Sheep Token", "anzahl": 4 }]
+    },
+    {
+      "id": "regel-heavy-storm-raeumt", "art": "regel",
+      "beschreibung": "Mein Heavy Storm zerstört alle anderen Zauber und Fallen auf dem Feld, auch die zwei gesetzten Karten des Bots.",
+      "quelle": "agent2-regeln.md (Engine-Skript), Hypothese: Dimensional Prison reagiert nur auf Angriffe",
+      "seed": [1, 1, 1, 1], "stopTurn": 2, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "me", "karte": "Heavy Storm", "ort": "hand", "platz": 0 },
+        { "seite": "bot", "karte": "Dimensional Prison", "ort": "st", "platz": 0, "lage": "verdeckt" },
+        { "seite": "bot", "karte": "Dimensional Prison", "ort": "st", "platz": 1, "lage": "verdeckt" }
+      ],
+      "ich": ["activate:Heavy Storm", "ep"],
+      "pruefung": [{ "typ": "zone", "seite": "bot", "ort": "st", "anzahl": 0 }, { "typ": "zone", "seite": "bot", "ort": "gy", "karte": "Dimensional Prison", "anzahl": 2 }]
+    },
+    {
+      "id": "regel-mirror-force-antwortet", "art": "regel",
+      "beschreibung": "Der Bot aktiviert seine gesetzte Mirror Force auf meinen Angriff, mein Monster wird zerstört und der Bot nimmt keinen Schaden.",
+      "quelle": "duel-core.test.mjs (Mirror Force), Engine-Verhalten",
+      "seed": [1, 1, 1, 1], "stopTurn": 5, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "me", "karte": "Des Frog", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "bot", "karte": "Mirror Force", "ort": "st", "platz": 0, "lage": "verdeckt" }
+      ],
+      "ich": ["ep", "bp", "angriff"],
+      "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Mirror Force" }, { "typ": "zone", "seite": "me", "ort": "gy", "karte": "Des Frog" }, { "typ": "lpBot", "gleich": 8000 }]
+    }
+  ]
+}

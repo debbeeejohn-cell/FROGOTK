@@ -1,0 +1,68 @@
+{
+  "szenarien": [
+    {
+      "id": "strat-toedlicher-schaden", "art": "strategie",
+      "beschreibung": "Der Bot hat Shura (1800 ATK) auf dem Feld, ich habe 1500 LP und kein Monster: Er muss direkt angreifen und gewinnen.",
+      "quelle": "agent4-verhalten.md (tödlicher Schaden, Referee hart)",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 1500, "bot": 8000 },
+      "karten": [{ "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "mz", "platz": 0, "lage": "offenAngriff" }],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "sieger", "wer": "bot" }]
+    },
+    {
+      "id": "strat-freier-angriff", "art": "strategie",
+      "beschreibung": "Der Bot hat Shura, ich habe kein Monster und 8000 LP: Er greift direkt an (kein Grund zu warten).",
+      "quelle": "agent4-verhalten.md (Referee: freier Angriff)",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [{ "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "mz", "platz": 0, "lage": "offenAngriff" }],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "lpMeKleiner", "wert": 8000 }]
+    },
+    {
+      "id": "strat-heavy-storm-spielen", "art": "strategie",
+      "beschreibung": "Ich habe zwei gesetzte Karten, der Bot hat Heavy Storm auf der Hand und kein eigenes Backrow: Er soll ihn spielen.",
+      "quelle": "agent1-strategie.md / agent4-verhalten.md (SPELL_WHEN: Heavy Storm bei >= 2 Gegner-Karten)",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "bot", "karte": "Heavy Storm", "ort": "hand", "platz": 0 },
+        { "seite": "me", "karte": "Scapegoat", "ort": "st", "platz": 0, "lage": "verdeckt" },
+        { "seite": "me", "karte": "Scapegoat", "ort": "st", "platz": 1, "lage": "verdeckt" }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Heavy Storm" }]
+    },
+    {
+      "id": "strat-heavy-storm-sparen", "art": "strategie",
+      "beschreibung": "Ich habe kein Backrow, der Bot hat Heavy Storm: Er soll ihn nicht verschwenden.",
+      "quelle": "agent1-strategie.md (typischer Fehler: Heavy Storm ohne Gegner-Backrow)",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [{ "seite": "bot", "karte": "Heavy Storm", "ort": "hand", "platz": 0 }],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "logNicht", "text": "Bot: aktiviert Heavy Storm" }]
+    },
+    {
+      "id": "strat-mst-auf-gesetzte-karte", "art": "strategie",
+      "beschreibung": "Ich habe eine gesetzte Karte, der Bot hat Mystical Space Typhoon: Er nutzt ihn auf diese Karte.",
+      "quelle": "agent4-verhalten.md (SPELL_WHEN: MST bei Gegner-Backrow), Hypothese",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "bot", "karte": "Mystical Space Typhoon", "ort": "hand", "platz": 0 },
+        { "seite": "me", "karte": "Scapegoat", "ort": "st", "platz": 0, "lage": "verdeckt" }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Mystical Space Typhoon" }]
+    },
+    {
+      "id": "strat-tribut-fuer-letal", "art": "strategie", "erwartet": "offen",
+      "beschreibung": "Ich habe 2400 LP und kein Monster. Der Bot hat Shura (1800) auf dem Feld und Jinzo (2400, Stufe 6) auf der Hand: Nur mit Tributbeschwörung von Jinzo ist der Direktangriff tödlich.",
+      "quelle": "agent4-verhalten.md Zeile 96 / agent1-strategie.md Zeile 29 (Bot hat keine Tributbeschwörungen, decide.js:99)",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 2400, "bot": 8000 },
+      "karten": [
+        { "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "bot", "karte": "Jinzo", "ort": "hand", "platz": 0 }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "sieger", "wer": "bot" }]
+    }
+  ]
+}
