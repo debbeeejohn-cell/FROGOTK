@@ -61,6 +61,9 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     (Schalter `advisor` in `POST /new`, Standard aus). Die Engine misst jede Aktion in Probewelten, Dimensionen und Grenzen
     stehen in `docs/ADVISOR.md`, Gewichte in `data/advisor-weights.json`. Vergleich: `scripts/advisor-eval.mjs`; Vergleichsbasis
     ist der Tag `bot-baseline` (`data/bot-baseline.json`).
+  - `scripts/arena/`: Übungsumgebung. `watch.mjs` zeigt Bot gegen Bot live als ASCII-Brett
+    (`node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400`: Deck A, Deck B, Seed, Variante B, ms je Schritt),
+    `scenarios.mjs` + `data/scenarios/*.json` Goldfälle, `stats.mjs` Wilson/Vorzeichentest, `trace.mjs` Entscheidungsprotokoll.
   - `scripts/bot-audit.mjs`: Prüfwerkzeug mit Ampeln (`--quick` ca. 6 min, `--full`), schreibt `docs/AUDIT_REPORT.md`.
     Prüft alle Tests, Einrückung, Links, Legalität, Determinismus, Laufzeit und Stärke (alt gegen Advisor, gleiche Seeds,
     Wilson-Intervall, Vorzeichentest), dazu `scripts/audit-leak.mjs` (nutzt der Bot verdeckte Gegnerkarten? Gegenprobe liest
