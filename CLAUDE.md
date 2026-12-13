@@ -128,3 +128,4 @@ Offen:
    Fan-Projekt-Hinweis.
 6. KI-Neubau (Edison-KI): Phase-1-Analyse mit 7 Berichten und 7 Reviews in `docs/ai/phase1/`. Zuerst Seeds der
    Messskripte reparieren (XOR-Kollision, `js/duel-core.js:60`) und Sichtgrenze für alle Bot-Pfade schließen, dann `js/policy/`.
+   Zielarchitektur, Prioritäten und Schnitte 0-7: `docs/ai/phase1/synthese.md` (Seed-Fix nur in `scripts/bot-eval.mjs:42`).
