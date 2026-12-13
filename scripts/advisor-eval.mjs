@@ -40,13 +40,13 @@ for (const [deck, opp] of PAIRS) {
       results.push(r);
     }
     const row = {
-      deck, opp, variant: variant || 'bisheriger Bot', games, botWins: results.filter((r) => r.winner === 'bot').length,
+      deck, opp, variant: variant || 'bisheriger Bot', games, open: results.filter((r) => r.winner === null).length, botWins: results.filter((r) => r.winner === 'bot').length,
       medianTurns: median(results.map((r) => r.turns)), poolDiffTurn7: mean(mid), reachedTurn7: mid.length,
       decisionsMain: stat.main, decisionsChain: stat.chain, chosen: stat.picked, fallbackOrPass: stat.fallback,
       secondsPerGame: (performance.now() - t0) / 1000 / games
     };
     rows.push(row);
-    console.log(`${opp.padEnd(10)} (Bot) gegen ${deck.padEnd(10)} (ich) | ${row.variant.padEnd(16)} Siege ${row.botWins}/${games}, Züge Median ${row.medianTurns}, `
+    console.log(`${opp.padEnd(10)} (Bot) gegen ${deck.padEnd(10)} (ich) | ${row.variant.padEnd(16)} Siege ${row.botWins}/${games - row.open} beendete, offen ${row.open}, Züge Median ${row.medianTurns}, `
       + `Kartenvorteil Z${MID} ${row.poolDiffTurn7 === null ? '-' : row.poolDiffTurn7.toFixed(2)} (n=${row.reachedTurn7}), `
       + `Entscheidungen Haupt ${row.decisionsMain} / Kette ${row.decisionsChain}, gewählt ${row.chosen}, Rückfall/Pass ${row.fallbackOrPass}, ${row.secondsPerGame.toFixed(1)} s je Partie`);
   }

@@ -115,12 +115,14 @@ export async function botChecks(mode) {
   for (const [deck, opp] of PAIRS) {
     const pick = (v) => runs[v].filter((r) => r.deck === deck && r.opp === opp);
     const [o, a] = [pick(''), pick('advisor')];
-    const wins = (l) => l.filter((r) => r.winner === 'bot').length;
-    const b = a.filter((r, i) => r.winner === 'bot' && o[i].winner !== 'bot').length, c = a.filter((r, i) => r.winner !== 'bot' && o[i].winner === 'bot').length;
-    const p = signTest(b, c), [lo, hi] = wilson(wins(a), a.length);
+    // Offene Partien (winner null) zählen weder als Sieg noch als Niederlage: Quote und Intervall nur über beendete, die offenen daneben.
+    const wins = (l) => l.filter((r) => r.winner === 'bot').length, done = (l) => l.filter((r) => r.winner !== null).length, open = (l) => l.length - done(l);
+    const b = a.filter((r, i) => r.winner === 'bot' && o[i].winner !== null && o[i].winner !== 'bot').length;
+    const c = a.filter((r, i) => r.winner !== null && r.winner !== 'bot' && o[i].winner === 'bot').length;
+    const p = signTest(b, c), [lo, hi] = wilson(wins(a), done(a));
     const verdict = p < 0.05 ? (b > c ? 'Advisor klar besser' : 'Advisor klar schlechter') : 'nicht unterscheidbar';
     add('Bot', `Stärke ${opp} (Bot) gegen ${deck} (Zufall)`, verdict === 'Advisor klar schlechter' ? BAD : OK,
-      `alt ${wins(o)}/${o.length}, Advisor ${wins(a)}/${a.length} (${pct(lo)}–${pct(hi)}); nur Advisor ${b}, nur alt ${c}, p=${p.toFixed(3)}: ${verdict}`);
+      `alt ${wins(o)}/${done(o)} beendete (offen ${open(o)}), Advisor ${wins(a)}/${done(a)} beendete (offen ${open(a)}; ${pct(lo)}–${pct(hi)}); nur Advisor ${b}, nur alt ${c}, p=${p.toFixed(3)}: ${verdict}`);
   }
   server.close();
 }

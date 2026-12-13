@@ -4,7 +4,7 @@ import { wilson, signTest } from './bot-audit.mjs';
 import { leakRows, setup } from './audit-leak.mjs';
 import { referee, refereedGame, HARD } from './audit-referee.mjs';
 import { M, BATTLE } from '../js/duel-core.js';
-import { PAIRS } from './bot-eval.mjs';
+import { PAIRS, tally } from './bot-eval.mjs';
 
 // Wilson: bekannte Werte, 5 von 10 und 0 von 10
 const [lo, hi] = wilson(5, 10);
@@ -18,6 +18,11 @@ assert.ok(signTest(6, 4) > 0.5);
 assert.equal(signTest(0, 0), 1);
 assert.equal(signTest(3, 3), 1);
 assert.equal(signTest(10, 0), signTest(0, 10), 'symmetrisch');
+
+// Offene Partien (winner null) zählen weder als Sieg noch als Niederlage, sie stehen daneben
+const t = tally([{ winner: 'bot', turns: 5 }, { winner: 'me', turns: 3 }, { winner: null, turns: 40 }, { winner: 'draw', turns: 7 }, { winner: null, turns: 40 }]);
+assert.deepEqual([t.done, t.open, t.botWins], [3, 2, 1]);
+assert.deepEqual(t.turns, [3, 5, 7], 'turns only of finished games');
 
 // Verdeckte Information: beide Bots bestehen, die Gegenprobe (liest die Gegnerhand) muss durchfallen, sonst taugt die Prüfung nichts
 const rows = await leakRows(4, PAIRS);

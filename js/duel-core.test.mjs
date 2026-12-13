@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { loadCore, cardTable, newGame, traceOf, compareCombo, M, R, IDLE, BATTLE } from './duel-core.js';
 import { features, score, pickSoftmax, WEIGHTS, CHAIN_WHEN } from './decide.js';
 import { snapshot, rollout, lookahead } from './lookahead.js';
-import { L, P, seededRandom } from './duel-core.js';
+import { L, P, seededRandom, seedWords } from './duel-core.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const table = cardTable(json('core-cards.json'));
@@ -298,6 +298,23 @@ assert.deepEqual(a.log, b.log);
   assert.ok(framed.frames.every((f) => f.n <= framed.events.length && f.view.length === 2 && f.lp && Number.isInteger(f.turn)));
   assert.deepEqual(framed.log, plain.log, 'the snapshots change nothing about the duel');
   plain.close(); framed.close();
+}
+
+// Seeds für Messpartien: seededRandom verknüpft die 4 Teile per XOR, [s, s+1, s+2, s+3] ergibt nur wenige verschiedene Mischungen (gerades s: immer dieselbe).
+// seedWords(n) macht daraus vier gut gemischte Teile: 100 aufeinanderfolgende Zahlen geben 100 verschiedene Mischungen.
+{
+  const deal = (seed) => { const r = seededRandom(seed); return Array.from({ length: 8 }, () => r()).join(); }; // gleiche Folge = gleich gemischtes Deck
+  const run = (n, make) => new Set(Array.from({ length: 100 }, (_, i) => deal(make(n + i)))).size;
+  assert.ok(run(1000, (s) => [s, s + 1, s + 2, s + 3].map(BigInt)) <= 10, 'the old pattern gives only a handful of different shuffles for 100 numbers');
+  assert.equal(run(1000, (s) => seedWords(s)), 100, '100 consecutive numbers: 100 different shuffles');
+  assert.equal(new Set(Array.from({ length: 100 }, (_, i) => deal(seedWords(1000 + i * 7)))).size, 100, 'the measuring seeds 1000 + 7i too');
+  assert.deepEqual(seedWords(5), seedWords(5), 'same input, same seed');
+  assert.ok(seedWords(5).length === 4 && seedWords(5).every((x) => typeof x === 'bigint' && x > 0n && x < 2n ** 32n), 'four BigInt words, 32 bit, never 0');
+  // Probewelt: alle vier Seedteile, Zug und Weltnummer gehen ein
+  const base = [3n, 1n, 4n, 1n];
+  const worlds = new Set();
+  for (const seed of [base, [3n, 1n, 4n, 2n], [3n, 1n, 5n, 1n], [4n, 1n, 4n, 1n]]) for (let turn = 2; turn < 6; turn += 2) for (let w = 0; w < 4; w += 1) worlds.add(deal(seedWords(...seed, turn, w)));
+  assert.equal(worlds.size, 4 * 2 * 4, 'every seed part, turn and world number changes the world seed');
 }
 
 console.log('duel-core: all checks passed');

@@ -3,6 +3,7 @@
 // Partie. So ist jeder Lauf wiederholbar, und zwei Versionen des Bots lassen sich direkt vergleichen.
 //   node --no-warnings scripts/bot-eval.mjs [games] [lookahead|advisor|advisor-main]
 import { server } from './duel-server.mjs';
+import { seedWords } from '../js/duel-core.js';
 
 export const PAIRS = [['blackwing', 'frogOtk'], ['frogOtk', 'blackwing'], ['jinzoOtk', 'gigavise']];
 const PASS = /Zug beenden|Battle Phase|Main Phase 2|Nicht aktivieren|Nein/;
@@ -36,10 +37,16 @@ function myChoice(st, rand) {
   return { choice: pool[Math.floor(rand() * pool.length)].id };
 }
 
+/** Beendete und offene Partien getrennt (winner null = nach 600 Antworten abgebrochen, zählt weder als Sieg noch als Niederlage). */
+export function tally(rows) {
+  const done = rows.filter((r) => r.winner !== null);
+  return { done: done.length, open: rows.length - done.length, botWins: done.filter((r) => r.winner === 'bot').length, turns: done.map((r) => r.turns).sort((a, b) => a - b) };
+}
+
 /** onState(st): wird nach jedem Zustand aufgerufen (für Auswertungen wie scripts/guess-eval.mjs). */
 export async function play(base, deck, opp, seed, onState = () => {}, variant = '') {
   const rand = rng(seed);
-  let st = await call(base, '/new', { deck, opp, seed: [seed, seed + 1, seed + 2, seed + 3].map(String), bot: 'aktiv', lookahead: variant === 'lookahead' || variant === true, advisor: variant === 'advisor' ? true : variant === 'advisor-main' ? 'main' : false });
+  let st = await call(base, '/new', { deck, opp, seed: seedWords(seed).map(String), bot: 'aktiv', lookahead: variant === 'lookahead' || variant === true, advisor: variant === 'advisor' ? true : variant === 'advisor-main' ? 'main' : false });
   onState(st);
   let steps = 0;
   while (st.duel && st.winner === null && st.prompt && steps < 600) {
@@ -61,9 +68,8 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/bot-eval.mjs')) {
   for (const [deck, opp] of PAIRS) {
     const rows = [];
     for (let i = 0; i < games; i += 1) rows.push(await play(base, deck, opp, 1000 + i * 7, undefined, process.argv[3] ?? ''));
-    const botWins = rows.filter((r) => r.winner === 'bot').length;
-    const turns = rows.map((r) => r.turns).sort((a, b) => a - b);
-    console.log(`${opp.padEnd(10)} (Bot) gegen ${deck.padEnd(10)} (ich): Bot gewinnt ${botWins}/${games}, Züge Median ${turns[Math.floor(turns.length / 2)]}`);
+    const { done, open, botWins, turns } = tally(rows);
+    console.log(`${opp.padEnd(10)} (Bot) gegen ${deck.padEnd(10)} (ich): Bot gewinnt ${botWins}/${done} beendete, offen ${open}, Züge Median ${turns[Math.floor(turns.length / 2)]}`);
   }
   server.close();
 }

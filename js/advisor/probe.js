@@ -7,7 +7,7 @@
 //
 // Grenze (ponytail): nur die erste Aktion einer Hauptphase. Die Probewelt beginnt am Zuganfang; mitten im Zug fehlen ihr die
 // Merker „Normalbeschwörung schon genutzt“ und „einmal pro Zug“. Alle späteren Aktionen entscheidet der bisherige Bot.
-import { newGame, seededRandom, botAnswer, P, M, R, IDLE } from '../duel-core.js';
+import { newGame, seededRandom, seedWords, botAnswer, P, M, R, IDLE } from '../duel-core.js';
 import { botPlay } from '../decide.js';
 import { snapshot } from '../lookahead.js';
 import { sideState, observe } from './resources.js';
@@ -90,7 +90,7 @@ export function evaluateMain(opts, g, m, ctx, { worlds = 4 } = {}) {
   const list = candidates(m, opts.table).filter((c) => !c.pass);
   const samples = new Map(list.map((c) => [c.key, []]));
   for (let w = 0; w < worlds; w += 1) {
-    const rand = seededRandom([opts.seed[0] ^ BigInt(g.turn * 16 + w), ...opts.seed.slice(1)]);
+    const rand = seededRandom(seedWords(...opts.seed, g.turn, w));
     const start = snapshot(view, info, rand);
     for (const c of list) {
       const r = branch(opts, start, c.first);

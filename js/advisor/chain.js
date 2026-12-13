@@ -8,7 +8,7 @@
 //   attack      Der Bot greift an (Angreifer und Ziel wie gemeldet), der Gegner antwortet mit einer bekannten Falle.
 // Alles andere (Monstereffekte, längere Ketten, andere Auslöser) ist nicht messbar: der bisherige Bot entscheidet.
 // ponytail: Ziele des Gegners wählt die Probewelt nach den Faustregeln des Bots, nicht wie der echte Gegner.
-import { newGame, seededRandom, botAnswer, L, P, M, R, IDLE, BATTLE } from '../duel-core.js';
+import { newGame, seededRandom, seedWords, botAnswer, L, P, M, R, IDLE, BATTLE } from '../duel-core.js';
 import { botPlay } from '../decide.js';
 import { snapshot } from '../lookahead.js';
 import { sideState } from './resources.js';
@@ -120,7 +120,7 @@ export function evaluateChain(opts, g, m, ctx, { worlds = 4 } = {}) {
   const list = m.selects.map((c, index) => ({ key: `chain:${index}`, label: `Aktivieren ${opts.table.name(c.code)}`, response: { type: R.SELECT_CHAIN, index }, code: c.code }));
   const samples = new Map(list.map((c) => [c.key, []]));
   for (let w = 0; w < worlds; w += 1) {
-    const rand = seededRandom([opts.seed[0] ^ BigInt((g.turn * 16 + w) * 3 + 1), ...opts.seed.slice(1)]);
+    const rand = seededRandom(seedWords(...opts.seed, g.turn, w, 1)); // 1 = Kettenfenster: andere Welten als die Hauptphase
     const start = restage(snapshot(view, info, rand), stim);
     if (!start) return null;
     const pass = branchChain(opts, start, stim, null);

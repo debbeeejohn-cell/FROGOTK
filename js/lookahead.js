@@ -5,7 +5,7 @@
 //   opts.botHook = lookahead(opts)   // opts = dieselben Optionen wie für newGame
 // ponytail: die Probewelt kennt keine Zähler und keine „einmal pro Zug“-Marken und gilt nur am Zuganfang; nach der
 // ersten Aktion spielen beide Seiten die Faustregeln. Baumsuche über mehrere Aktionen, wenn das messbar hilft.
-import { newGame, seededRandom, botAnswer, L, P, M, R, IDLE } from './duel-core.js';
+import { newGame, seededRandom, seedWords, botAnswer, L, P, M, R, IDLE } from './duel-core.js';
 import { botPlay, mainCandidates } from './decide.js';
 import { unseenPool } from './guess.js';
 
@@ -113,7 +113,7 @@ export function lookahead(opts, weights = {}) {
     const sums = cands.map(() => 0);
     const view = g.view();
     for (let w = 0; w < WORLDS; w += 1) {
-      const rand = seededRandom([opts.seed[0] ^ BigInt(g.turn * 16 + w), ...opts.seed.slice(1)]);
+      const rand = seededRandom(seedWords(...opts.seed, g.turn, w));
       const start = snapshot(view, { bot: g.bot, me: g.me, lp: g.lp, botMain: opts.bot.main, meMain: opts.me.main, table: opts.table, weights }, rand);
       const values = firsts.map((first) => rollout(opts, start, first));
       if (values.every((v) => v !== null)) values.forEach((v, i) => { sums[i] += v; }); // nur Welten, in denen alle Kandidaten spielbar waren

@@ -65,6 +65,23 @@ export function seededRandom(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/**
+ * Vier gut gemischte 32-Bit-Seedteile (BigInt, nie 0) aus beliebig vielen ganzen Zahlen oder BigInts, z. B. seedWords(1007) für eine
+ * Messpartie oder seedWords(...opts.seed, turn, world) für eine Probewelt. Nötig, weil seededRandom die vier Teile per XOR
+ * verknüpft: [s, s+1, s+2, s+3] ergibt für jedes gerade s dasselbe Mischen. seededRandom selbst bleibt unverändert (gespeicherte Combos).
+ */
+export function seedWords(...parts) {
+  let h = 0x9e3779b9;
+  const mix = (x) => { h = Math.imul(h ^ x, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; };
+  for (const p of parts) { const b = BigInt(p); mix(Number(b & 0xffffffffn)); mix(Number((b >> 32n) & 0xffffffffn)); }
+  return Array.from({ length: 4 }, () => { // splitmix32
+    h = (h + 0x9e3779b9) | 0;
+    let z = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
+    return BigInt((z ^ (z >>> 16)) >>> 0) || 1n;
+  });
+}
+
 function shuffle(list, rand) {
   for (let i = list.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rand() * (i + 1));
