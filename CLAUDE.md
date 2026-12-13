@@ -129,5 +129,5 @@ Offen:
 4. Deutsche Texte für die Engine-Fragen.
 5. Seite privat machen (Vorschlag: Cloudflare Pages + Access) oder Fußzeile mit Quelltext-Link und
    Fan-Projekt-Hinweis.
-6. KI-Neubau (Edison-KI): Phase-1-Analyse mit 7 Berichten und 7 Reviews in `docs/ai/phase1/`. Zuerst Seeds der
-   Messskripte reparieren (XOR-Kollision, `js/duel-core.js:60`) und Sichtgrenze für alle Bot-Pfade schließen, dann `js/policy/`.
+6. KI-Neubau (Edison-KI): Phase-1-Analyse in `docs/ai/phase1/`, Seeds repariert (`seedWords`). Phase 2 (Übungsumgebung,
+   kein Laufzeit-Judge, Kreislauf für Bot-Änderungen): `docs/ai/phase2/PLAN.md`. Nächster Schritt: alten Bot einfrieren, Sichtgrenze.
