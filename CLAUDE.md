@@ -70,6 +70,11 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     Wilson-Intervall, Vorzeichentest), dazu `scripts/audit-leak.mjs` (nutzt der Bot verdeckte Gegnerkarten? Gegenprobe liest
     die Gegnerhand und muss durchfallen) und `scripts/audit-referee.mjs` (Schiedsrichter-Regeln je Bot-Entscheidung: tödlicher
     Schaden ungenutzt = hart; freier Angriff, Normalbeschwörung, leerer Zug = Hinweis; passiver Bot als Gegenprobe). Schwellen: `data/audit-thresholds.json`. Misst Stellvertreter, ersetzt keinen Menschen.
+  - `scripts/schule/`: Schule für einen neuen, lernenden Bot (Doku `docs/ai/schule.md`). Schüler (`student.mjs`, lineares Modell,
+    kein Yu-Gi-Oh!-Wissen, nur öffentliche Merkmale und legale Antworten), Lehrer (`teacher.mjs`, der aktive Bot plus Korrekturen,
+    begründet seine Wahl), Richter (`judge.mjs`, spielt eine Frage in der echten Partie mit beiden Antworten aus). `train.mjs`:
+    Lektionen, Warum-Fragen, eigenständiges Lernen, Prüfung mit Rating (`scripts/arena/rating.mjs`). Daten in `data/schule/`,
+    Leopes Liste `unklarheiten.json` (Feld `korrektur` auf "a" oder "b" setzen). Test `scripts/schule/schule.test.mjs`.
 - `docs/duel-ui/`: Wunschbild des Nutzers für Look und Animationen (5D's-Nachtstadion, schräges Feld, LP-Ringe, Phasenleiste,
   Ansagen mit Hologramm und Sprechblase, Synchro-Ringe). `reference/duel-preview.html` im Browser öffnen (braucht Internet für die
   Schriften), `UI-SPEC.md` hat Maße, Farben und Abläufe, `EVENTS.md` die Ereignis-Schnittstelle. Nur Referenz, noch nicht umgesetzt.
