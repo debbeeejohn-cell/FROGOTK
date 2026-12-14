@@ -5,9 +5,10 @@
 // Gegner nur Offenes. Verdeckte Gegnerkarten werden aus dem Restpool seiner Decklist gezogen (js/guess.js).
 // sanitize() entfernt vorher alles Verdeckte aus der Ansicht, damit nichts davon in eine Probewelt gelangen KANN.
 //
-// Grenze (ponytail): nur die erste Aktion einer Hauptphase. Die Probewelt beginnt am Zuganfang; mitten im Zug fehlen ihr die
-// Merker „Normalbeschwörung schon genutzt“ und „einmal pro Zug“. Alle späteren Aktionen entscheidet der bisherige Bot.
-import { newGame, seededRandom, seedWords, botAnswer, P, M, R, IDLE } from '../duel-core.js';
+// Ohne `live` misst das nur die erste Aktion einer Hauptphase: Die Probewelt beginnt am Zuganfang und kennt die Merker
+// „Normalbeschwörung schon genutzt“ und „einmal pro Zug“ nicht. Mit `live` (live.js) spielt die Probewelt erst die Aktionen
+// nach, die der Bot in diesem Zug schon gemacht hat (Trail), und misst dann; so gelten die Merker von selbst.
+import { newGame, seededRandom, seedWords, botAnswer, P, M, R, IDLE, BATTLE } from '../duel-core.js';
 import { botPlay } from '../decide.js';
 import { snapshot } from '../lookahead.js';
 import { sideState, observe } from './resources.js';
@@ -15,7 +16,7 @@ import { measure, compare, combine } from './dimensions.js';
 
 const MAX_STEPS = 80;
 const STOP_TURN = 3; // Zug 1 der Gegner passt, Zug 2 der Bot: danach braucht die Messung nichts mehr
-const LIST = {
+export const LIST = {
   [IDLE.SELECT_SUMMON]: ['summons', 'Normalbeschwören'], [IDLE.SELECT_SPECIAL_SUMMON]: ['special_summons', 'Spezialbeschwören'],
   [IDLE.SELECT_ACTIVATE]: ['activates', 'Aktivieren'], [IDLE.SELECT_SPELL_SET]: ['spell_sets', 'Setzen'], [IDLE.SELECT_MONSTER_SET]: ['monster_sets', 'Monster setzen']
 };
@@ -45,18 +46,55 @@ export function candidates(m, table) {
   return out;
 }
 
-/** Eine Probewelt, eine erste Aktion: Zustand am Anfang der Hauptphase und nachdem die Aktion abgewickelt ist. null = nicht messbar. */
-export function branch(opts, start, first) {
+/** Eine eigene Aktion als { action, code, battle } (Passcode statt Index), damit eine andere Welt sie wiederfindet. */
+export function actionOf(m, r) {
+  const battle = m.type === M.SELECT_BATTLECMD;
+  const list = battle ? (r.action === BATTLE.SELECT_BATTLE ? m.attacks : r.action === BATTLE.SELECT_CHAIN ? m.chains : null) : m[LIST[r.action]?.[0]];
+  return { action: r.action, code: list?.[r.index]?.code ?? null, ...(battle ? { battle } : {}) };
+}
+
+/**
+ * Antwort, die die Aktion t (actionOf) in dieser Engine-Frage wiederfindet, oder null. Ein Angriff merkt sich wie botPlay die
+ * ATK des Angreifers (g.botAtk), damit die Zielwahl danach dieselbe Faustregel nutzt.
+ */
+export function replay(m, t, g) {
+  const battle = m.type === M.SELECT_BATTLECMD;
+  if (battle !== !!t.battle) return null;
+  const type = battle ? R.SELECT_BATTLECMD : R.SELECT_IDLECMD;
+  const list = battle ? (t.action === BATTLE.SELECT_BATTLE ? m.attacks : t.action === BATTLE.SELECT_CHAIN ? m.chains : null) : m[LIST[t.action]?.[0]];
+  if (!list) {
+    const open = battle ? (t.action === BATTLE.TO_M2 ? m.to_m2 : m.to_ep) : t.action === IDLE.TO_BP ? m.to_bp : t.action === IDLE.TO_EP ? m.to_ep : false;
+    return open ? { type, action: t.action, index: null } : null;
+  }
+  const index = list.findIndex((c) => c.code === t.code);
+  if (index < 0) return null;
+  if (battle && t.action === BATTLE.SELECT_BATTLE) g.botAtk = g.view()[g.bot].mz[list[index].sequence]?.attack ?? 0;
+  return { type, action: t.action, index };
+}
+
+/** Antwort, die den Zug beendet (Hauptphase oder Battle Phase). */
+export const endTurn = (m) => (m.type === M.SELECT_BATTLECMD ? { type: R.SELECT_BATTLECMD, action: m.to_ep ? BATTLE.TO_EP : BATTLE.TO_M2, index: null } : { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
+
+/**
+ * Eine Probewelt, eine erste Aktion: Zustand am Anfang der Hauptphase und nachdem die Aktion abgewickelt ist. null = nicht messbar.
+ * live = { trail, check(g) } (live.js): erst den Trail nachspielen (Haupt- und Battle-Phase-Aktionen), dann muss check(g) die
+ * Probewelt als gleich zur echten Lage bestätigen. Mit live passt der Gegner im Bot-Zug (das Risiko rechnet live.js analytisch,
+ * sonst zählte es doppelt).
+ */
+export function branch(opts, start, first, live = null) {
   const { lib, table, scripts } = opts;
-  let before = null; let after = null; let failed = false;
+  let before = null; let after = null; let failed = false; let k = 0;
   const snap = (g) => { const v = g.view(); return { own: sideState(v[g.bot], table), foe: sideState(v[g.me], table) }; };
+  const fail = (m) => { failed = true; return endTurn(m); };
   const botHook = (m, g) => {
-    if (m.type !== M.SELECT_IDLECMD || g.turn !== 2 || after) return undefined;
+    const own = m.type === M.SELECT_IDLECMD || (live && m.type === M.SELECT_BATTLECMD);
+    if (!own || g.turn !== 2 || after) return undefined;
+    if (live && k < live.trail.length) return replay(m, live.trail[k++], g) ?? fail(m);
+    if (m.type !== M.SELECT_IDLECMD) return fail(m);
     if (!before) {
+      if (live && !live.check(g)) return fail(m);
       before = snap(g);
-      const index = m[LIST[first.action][0]].findIndex((c) => c.code === first.code);
-      if (index < 0) { failed = true; return { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null }; }
-      return { type: R.SELECT_IDLECMD, action: first.action, index };
+      return replay(m, first, g) ?? fail(m);
     }
     after = snap(g); // wieder in der Hauptphase: die Aktion ist abgewickelt
     return { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null };
@@ -70,7 +108,7 @@ export function branch(opts, start, first) {
       const m = g.prompt;
       if (g.turn !== turn) { turn = g.turn; mirror.botActs = 0; }
       const pass = m.type === M.SELECT_CHAIN && !m.forced ? { type: R.SELECT_CHAIN, index: null } : m.type === M.SELECT_EFFECTYN ? { type: R.SELECT_EFFECTYN, yes: false } : null;
-      g.respond(g.turn === 1 ? pass ?? botAnswer(m, table, mirror) : botPlay(m, table, mirror) || botAnswer(m, table, mirror));
+      g.respond(g.turn === 1 || live ? pass ?? botAnswer(m, table, mirror) : botPlay(m, table, mirror) || botAnswer(m, table, mirror));
     }
     return before && after && !failed ? { before, after } : null;
   } catch { return null; } finally { g?.close(); }
@@ -83,17 +121,18 @@ const spread = (xs) => { const u = mean(xs); return Math.sqrt(mean(xs.map((x) =>
 /**
  * Bewertet jede legale erste Hauptphasen-Aktion in `worlds` Probewelten. Nichtstun ist die Vergleichsbasis (alles 0), die
  * Dimensionen sind damit schon Aktion − Nichtstun (Opportunity Cost). Ergebnis je Aktion: Mittel, Streuung, Teile, Gesamtwert.
+ * live = { view, lp, trail, check } (live.js): Probewelten aus dem Zuganfang, Trail nachgespielt.
  */
-export function evaluateMain(opts, g, m, ctx, { worlds = 4 } = {}) {
-  const view = sanitize(g.view(), g.me, { foeMain: opts.me.main, foeExtra: opts.me.extra });
-  const info = { bot: g.bot, me: g.me, lp: g.lp, botMain: opts.bot.main, meMain: opts.me.main, table: opts.table, weights: ctx.tendencies ?? {} };
+export function evaluateMain(opts, g, m, ctx, { worlds = 4, live = null } = {}) {
+  const view = live?.view ?? sanitize(g.view(), g.me, { foeMain: opts.me.main, foeExtra: opts.me.extra }); // live: Zuganfang, schon bereinigt
+  const info = { bot: g.bot, me: g.me, lp: live?.lp ?? g.lp, botMain: opts.bot.main, meMain: opts.me.main, table: opts.table, weights: ctx.tendencies ?? {} };
   const list = candidates(m, opts.table).filter((c) => !c.pass);
   const samples = new Map(list.map((c) => [c.key, []]));
   for (let w = 0; w < worlds; w += 1) {
     const rand = seededRandom(seedWords(...opts.seed, g.turn, w));
     const start = snapshot(view, info, rand);
     for (const c of list) {
-      const r = branch(opts, start, c.first);
+      const r = branch(opts, start, c.first, live);
       if (r) samples.get(c.key).push(measure(r.before, r.after, ctx));
     }
   }

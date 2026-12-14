@@ -5,7 +5,8 @@
     "quality": 0.5,
     "tempo": 0.25,
     "graveyard": 0.4,
-    "future": 0.6
+    "future": 0.6,
+    "risk": 1
   },
   "quality": {
     "extraDeck": 0.5,
@@ -13,5 +14,9 @@
     "atkFrom": 1500,
     "atkPer1000": 0.3,
     "atkCap": 0.75
-  }
+  },
+  "riskMitigated": 0.3,
+  "lethalMin": 0.75,
+  "lethalBudget": 100,
+  "live": "Nur für advisorHook({ live: true }) (js/advisor/live.js): risk = Gewicht des erwarteten Verlusts durch gesetzte Gegnerkarten, riskMitigated = Faktor, wenn der Bot eine Antwort hält, lethalMin = Mindestquote der Welten für einen Gewinnerzug, lethalBudget = Starts je Gewinnersuche."
 }

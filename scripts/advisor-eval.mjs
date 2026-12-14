@@ -2,7 +2,7 @@
 // Vergleicht den bisherigen Bot mit dem Bewertungssystem, reproduzierbar: gleiche Paarungen, gleiche Seeds, ich spiele zufällig
 // (scripts/bot-eval.mjs). Je Variante und Paarung: Siege, mittlere Zuganzahl, Kartenvorteil des Bots in Zug 7 (Ressourcen-Pool
 // Hand + Feld, ohne Tokens, Bot minus Gegner), Entscheidungen des Advisors (Hauptphase/Kette, Rückfall) und Zeit je Partie.
-//   node --no-warnings scripts/advisor-eval.mjs [games=100] [variants=,advisor-main,advisor]    ('' = bisheriger Bot)
+//   node --no-warnings scripts/advisor-eval.mjs [games=100] [variants=,advisor-main,advisor]    ('' = bisheriger Bot, advisor-live = js/advisor/live.js)
 // Die Siegquote ist nicht das einzige Maß; die Entscheidungen stehen vollständig in g.advisorLog (Brücke: state.advisor).
 import fs from 'node:fs';
 import { server } from './duel-server.mjs';
@@ -29,7 +29,7 @@ const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : nu
 const rows = [];
 for (const [deck, opp] of PAIRS) {
   for (const variant of variants) {
-    const results = []; const mid = []; const stat = { main: 0, chain: 0, fallback: 0, picked: 0 };
+    const results = []; const mid = []; const stat = { main: 0, chain: 0, lethal: 0, fallback: 0, picked: 0 };
     const t0 = performance.now();
     for (let i = 0; i < games; i += 1) {
       let seenMid = false;

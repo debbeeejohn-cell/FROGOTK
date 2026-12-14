@@ -28,7 +28,7 @@ function draw(bag, count, rand, weight = () => 1) {
   }
   return out;
 }
-const counted = (codes) => [...codes.reduce((map, c) => map.set(c, (map.get(c) ?? 0) + 1), new Map())].map(([card, count]) => ({ card, count }));
+export const counted = (codes) => [...codes.reduce((map, c) => map.set(c, (map.get(c) ?? 0) + 1), new Map())].map(([card, count]) => ({ card, count }));
 
 /**
  * Startstellung einer Probewelt. view = g.view(), bot/me = Spielerindex. Von meiner Seite werden nur öffentliche

@@ -25,9 +25,12 @@ async function get(url, as = 'text') {
 }
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
 
+// Karten außerhalb der Decklisten, die Tests und Bewertung (data/card-context.json) in Teststellungen brauchen.
+const EXTRA_CARDS = ['Return from the Different Dimension'];
+
 function deckCodes() {
   const ids = new Map(readJson('cards.json').cards.map((c) => [c.name, c.id]));
-  const names = new Set();
+  const names = new Set(EXTRA_CARDS);
   for (const deck of Object.values(readJson('decks.json'))) {
     for (const section of ['main', 'extra', 'side']) (deck[section] || []).forEach((c) => names.add(c.card));
   }

@@ -1,11 +1,14 @@
 // Prüft, ob ein Bot verdeckte Gegnerinformation benutzt. Verfahren: eine echte Stellung am Zug des Bots, daraus zwei Welten
 // mit gleichem öffentlichem Brett, aber anderen verdeckten Karten des Gegners (Hand, Deck, gesetzte Karten; js/lookahead.js::snapshot).
-// Die erste Hauptphasen-Entscheidung des Bots muss in beiden Welten gleich sein. Gegenprobe: ein Bot, der die Gegnerhand liest, fällt durch.
+// Verglichen wird JEDE Haupt- und Battle-Phase-Entscheidung des Bots in seinem Zug, solange das öffentliche Brett in beiden Welten
+// gleich ist (live entscheidet alle, nicht nur die erste). Gegenprobe: ein Bot, der die Gegnerhand liest, fällt durch.
 import fs from 'node:fs';
 import { loadCore, cardTable, newGame, seededRandom, botAnswer, M, R, IDLE, BATTLE, L, P } from '../js/duel-core.js';
 import { botPlay } from '../js/decide.js';
 import { snapshot } from '../js/lookahead.js';
 import { advisorHook } from '../js/advisor/index.js';
+import { makeContext } from '../js/advisor/context.js';
+import { print } from '../js/advisor/live.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const MAIN1 = 4;
@@ -24,7 +27,7 @@ export async function setup() {
   const decks = json('decks.json');
   const codes = (d) => ({ main: d.main.flatMap((c) => Array(c.count).fill(id.get(c.card))), extra: (d.extra || []).flatMap((c) => Array(c.count).fill(id.get(c.card))) });
   const lib = await loadCore();
-  return { lib, table, scripts, weights: json('advisor-weights.json'), deck: (name) => codes(decks[name]) };
+  return { lib, table, scripts, weights: json('advisor-weights.json'), kb: makeContext(json('card-context.json'), table), deck: (name) => codes(decks[name]) };
 }
 
 /** Echte Stellung: Das Spiel läuft bis zum ersten Hauptphasen-Zug des Bots (Zug 2); beide Seiten nach den Regeln des Bots. null = nicht erreicht. */
@@ -41,19 +44,29 @@ export function position(opts, seed) {
   return found;
 }
 
-/** Die erste Hauptphasen-Entscheidung des Bots in einer Welt. `decider(m, g)` gibt die Antwort zurück (oder einen Wert zum Vergleichen). */
+/**
+ * Alle Haupt- und Battle-Phase-Entscheidungen des Bots in seinem Zug, je mit dem öffentlichen Brett davor (print aus live.js).
+ * `decider(m, g)` gibt die Antwort zurück (oder einen Wert zum Vergleichen). undefined = Welt nicht spielbar.
+ */
 export function decision(opts, start, decider) {
-  let rec; let g = null;
+  const rec = []; let g = null;
   try {
     g = newGame({ ...opts, start, seed: [1n, 1n, 1n, 1n], botPlays: true, stopTurn: 3, botHook: (m, game) => {
-      if (rec !== undefined || m.type !== M.SELECT_IDLECMD || game.active !== game.bot || game.phase !== MAIN1 || game.turn !== 2) return undefined;
+      if ((m.type !== M.SELECT_IDLECMD && m.type !== M.SELECT_BATTLECMD) || game.active !== game.bot || game.turn !== 2) return undefined;
+      const pub = print(game.view(), game.bot, game.me, game.lp, game.phase);
       const r = decider(m, game);
-      rec = r === undefined ? null : r;
-      return r !== undefined && r !== null && r.type ? r : undefined;
+      rec.push({ pub, r: r ?? null });
+      return r?.type ? r : undefined;
     } });
-    for (let i = 0; g.prompt && rec === undefined && i < 80; i += 1) g.respond(pass(g.prompt));
+    for (let i = 0; g.prompt && i < 80; i += 1) g.respond(pass(g.prompt));
   } catch { return undefined; } finally { g?.close(); }
-  return rec;
+  return rec.length ? rec : undefined;
+}
+
+/** Gleich entschieden, solange das öffentliche Brett gleich ist? (Danach darf es abweichen: z. B. ein aufgedecktes Monster.) */
+export function same(x, y) {
+  for (let i = 0; i < Math.min(x.length, y.length) && x[i].pub === y[i].pub; i += 1) if (JSON.stringify(x[i].r) !== JSON.stringify(y[i].r)) return false;
+  return true;
 }
 
 /** Zwei Welten mit gleichem öffentlichem Brett und eigenem (Bot-)Deck, aber anderen verdeckten Karten des Gegners. */
@@ -68,6 +81,7 @@ export function worlds(opts, pos, k) {
 const DECIDERS = {
   'alter Bot': (opts) => (m, g) => botPlay(m, opts.table, g) || undefined,
   advisor: (opts) => { const hook = advisorHook(opts, opts.weights, { worlds: 2 }); return (m, g) => hook(m, g) ?? (botPlay(m, opts.table, g) || undefined); },
+  'advisor live': (opts) => { const hook = advisorHook(opts, opts.weights, { worlds: 2, live: true, kb: opts.kb }); return (m, g) => hook(m, g) ?? (botPlay(m, opts.table, g) || undefined); },
   // Gegenprobe: liest die Gegnerhand aus der echten Ansicht, muss durchfallen
   'Gegenprobe (liest die Gegnerhand)': () => (m, g) => ({ peek: g.view()[g.me].hand.map((c) => c.code).join() }),
 };
@@ -84,7 +98,7 @@ export async function leakRows(positions, pairs) {
     if (pos) cases.push({ opts, pos, i });
   }
   for (const [name, make] of Object.entries(DECIDERS)) {
-    let same = 0, diff = 0, used = 0, skipped = 0; const bad = [];
+    let equal = 0, diff = 0, used = 0, skipped = 0; const bad = [];
     for (const { opts, pos, i } of cases) {
       const w = worlds(opts, pos, i);
       if (!w.differ) { skipped += 1; continue; }
@@ -92,11 +106,11 @@ export async function leakRows(positions, pairs) {
       const [x, y] = [decision(opts, w.a, decide), decision(opts, w.b, decide)];
       if (x === undefined || y === undefined) { skipped += 1; continue; }
       used += 1;
-      if (JSON.stringify(x) === JSON.stringify(y)) same += 1; else { diff += 1; bad.push(`Stellung ${i}`); }
+      if (same(x, y)) equal += 1; else { diff += 1; bad.push(`Stellung ${i}`); }
     }
     const control = name.startsWith('Gegenprobe');
     const ok = used === 0 ? null : control ? diff > 0 : diff === 0;
-    rows.push({ name: control ? name : `Verdeckte Information, ${name}`, ok, detail: used === 0 ? `keine nutzbare Stellung (${skipped} übersprungen)` : control ? `${diff}/${used} Stellungen unterschiedlich: Prüfung erkennt Lecks${diff ? '' : ' NICHT'}` : `${same}/${used} Stellungen gleich entschieden${diff ? `; Abweichung: ${bad.join(', ')}` : ''}${skipped ? `; ${skipped} übersprungen` : ''}` });
+    rows.push({ name: control ? name : `Verdeckte Information, ${name}`, ok, detail: used === 0 ? `keine nutzbare Stellung (${skipped} übersprungen)` : control ? `${diff}/${used} Stellungen unterschiedlich: Prüfung erkennt Lecks${diff ? '' : ' NICHT'}` : `${equal}/${used} Stellungen gleich entschieden${diff ? `; Abweichung: ${bad.join(', ')}` : ''}${skipped ? `; ${skipped} übersprungen` : ''}` });
   }
   return rows;
 }
