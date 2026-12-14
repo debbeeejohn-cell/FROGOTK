@@ -1,0 +1,137 @@
+# Schule: neuer Bot lernt vom alten, ein Richter passt auf
+
+Stand 14.12.2026. Code: `scripts/schule/`. Daten: `data/schule/` (Schüler-Gewichte gepackt in `schueler.json.gz`). Test: `node --no-warnings scripts/schule/schule.test.mjs`.
+
+## Die drei Rollen
+
+| Rolle | Wer | Weiß über Yu-Gi-Oh! | Datei |
+|---|---|---|---|
+| **Schüler** | neuer, lernender Bot | nichts. Er sieht Kartennummern (ohne Namen oder Text), Zahlen in Stufen, Anzahlen, Phase, LP und die legalen Antworten der Engine. Er kennt keine Regeln und keine Faustregeln. | `student.mjs` |
+| **Lehrer** | der bisherige aktive Bot (`js/decide.js` `botPlay`, sonst `botAnswer`), plus Korrekturen | seine Faustregeln | `teacher.mjs` |
+| **Richter** | spielt eine Frage in der echten Partie mit beiden Antworten aus | sieht alles (beide Hände, die Stapel), wie ein Schiedsrichter am Tisch | `judge.mjs` |
+
+Sichtgrenze: Der Schüler sieht beim Spielen nur, was ein Spieler sieht (`observe`): eigene Hand, offene Karten, Anzahlen.
+Verdeckte Gegnerkarten sind „verdeckt“, die Gegnerhand ist nur eine Zahl. Der Test prüft das in echten Partien. Nur der
+Richter sieht mehr, und er urteilt nur im Training.
+
+Die Regeln bestimmt immer die Engine: Jede Antwort, die der Schüler geben kann, hat die Engine angeboten. Bei Summen und
+Ansagen (Kartenname, Zahl, Typ) antwortet er noch mechanisch mit der ersten gültigen Antwort. Bei Gleichstand wählt er
+zufällig, nicht „die erste“: Die Engine listet Beschwörungen vor „Zug beenden“, das wäre schon Wissen.
+
+## Eine Lektion
+
+Der Schüler spielt gegen den Lehrer. An jeder Stelle, an der er wählen muss:
+
+1. Der Lehrer sagt, was er tun würde (Lektion).
+2. Sind sich beide einig und der Schüler sicher (Wahrscheinlichkeit ≥ 60 %), lernt er das und spielt weiter.
+3. Sonst **fragt der Schüler**: „Warum a (Lehrer) und nicht b (mein Favorit bzw. meine zweite Wahl)?“
+4. Der Lehrer **begründet**, wenn seine Regeln einen Grund haben (z. B. „Normalbeschwörung (Wert 3000) vor Falle setzen
+   (Wert 500)“), oder sagt „weiß ich nicht“ (Standardantwort, Gleichstand, die andere Aktion steht nicht auf seiner Liste).
+5. Der **Richter** prüft jede Antwort ohne Begründung und 20 % der begründeten (höchstens 4 Prüfungen je Partie):
+   Er spielt die Partie bis zu dieser Stelle nach, spielt einmal a und einmal b und lässt beide mit dem Lehrer auf beiden
+   Seiten zu Ende laufen, in 3 Welten mit je etwas Zufall. Klar besser heißt: deutlich mehr Siege, oder bei gleich vielen
+   Siegen nach dem nächsten Gegnerzug 1500 Punkte Vorsprung (LP + ATK auf dem Feld + 300 je Karte).
+   - Richter bestätigt a: Schüler lernt a doppelt.
+   - Richter sagt b: **der Richter antwortet beiden**. Der Schüler lernt b, der Lehrer bekommt eine Korrektur „statt a lieber b“.
+     Hatte der Lehrer a begründet, zählt das als **Unfug** (Spalte `unfug`).
+   - Kein klarer Unterschied, Lehrer hatte einen Grund: Schüler lernt a.
+   - Kein klarer Unterschied und kein Grund: **Unklarheit**, nichts wird gelernt, der Fall kommt auf Leopes Liste.
+6. Ohne Prüfung und ohne Grund lernt der Schüler a nur leise (Gewicht 0,3).
+
+**Eigenständig** (ab Runde 2 jede zweite Partie): Der Schüler fragt nicht den Lehrer, sondern lässt den Richter seine zwei
+besten Antworten vergleichen. So lernt er auch dort weiter, wo der Lehrer nichts weiß oder falsch liegt. Hätte der Lehrer
+an dieser Stelle die schlechtere Antwort genommen, bekommt auch er eine Korrektur: Der Schüler hat ihm etwas beigebracht.
+
+## Gegenseitig besser werden
+
+- Der Schüler lernt vom Lehrer (Lektionen) und vom Richter (Fragen, eigenständige Prüfungen).
+- Der Lehrer lernt aus den Urteilen des Richters und aus Leopes Korrekturen (`data/schule/korrekturen.json`). Eine Korrektur
+  heißt „in dieser Art Lage statt a lieber b“ (Fragetyp, wessen Zug, ob der Gegner Monster hat, a, b) und gilt überall dort.
+- **Richter-Korrekturen kommen erst auf Probe.** In der Prüfung spielt der Lehrer mit den neuen Korrekturen gegen sich selbst
+  ohne sie (gleiche Seeds, beide Plätze). Gewinnt er damit mehr Partien, gelten sie, sonst fallen sie weg (`probe` im Verlauf).
+  Grund: Im ersten Lauf ohne Probe hat der Lehrer 78 Korrekturen gesammelt und gegen sich ohne Korrekturen von 126 auf 107
+  von 280 Siegen verloren. Ein einzelnes Urteil in einer Partie gilt nicht in jeder ähnlichen Lage. Leopes Korrekturen gelten sofort.
+- Gemessen wird beides in jeder Runde: Schüler gegen Lehrer und Lehrer gegen den Lehrer ohne Korrekturen (`lehrer-v0`).
+
+## Unklarheiten (Leopes Liste)
+
+`data/schule/unklarheiten.json`, häufigste zuerst. Ein Eintrag:
+
+```json
+{
+ "id": "gigavise-100001-3", "anzahl": 2, "deck": "gigavise",
+ "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: … Gegner: keine Monster, …",
+ "frage": "Warum „Normalbeschwören: Lonefire Blossom“ und nicht „Setzen: Super Solar Nutrient“?",
+ "a": "Normalbeschwören: Lonefire Blossom", "b": "Setzen: Super Solar Nutrient",
+ "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
+ "richter": "Mit a: 1 von 3 Welten gewonnen, … Kein klarer Unterschied.",
+ "korrektur": null, "notiz": ""
+}
+```
+
+Korrigieren: `"korrektur": "a"` (der Lehrer hatte recht) oder `"korrektur": "b"` (die andere Antwort ist richtig), in
+`"notiz"` gern der Grund. Der nächste Lauf von `train.mjs` lernt daraus: Der Schüler übt den Fall (Gewicht 3), bei „b“
+bekommt der Lehrer eine Korrektur von Leope, bei „a“ fällt eine gegenteilige Richter-Korrektur weg. Der Eintrag verschwindet
+dann von der Liste. Die Lernspur dazu (Merkmale der Lage) liegt in `unklarheiten-lern.json`.
+
+## Rating
+
+`scripts/arena/rating.mjs` aus dem Deck-Rating, unverändert. Jede Runde endet mit einer Prüfung: alle 7 Decks im Spiegel
+(gleiches Deck auf beiden Seiten), 20 Seeds, jeder Bot auf beiden Plätzen (gepaart), Schüler ohne Zufall.
+
+- `rating` = Bradley-Terry, verankert: Lehrer ohne Korrekturen (`lehrer-v0`) = 1500. Ein Schüler, der so stark wie der
+  Lehrer spielt, steht bei 1500, ein besserer darüber. Skala 100..2000 wie beim Deck-Rating.
+- `leope` = Leopes Regel (Start 100, Sieg +2, Niederlage −1) über alle Prüfungen bisher.
+- `gegenLehrer` = Siege des Schülers gegen den Lehrer mit Wilson-Intervall (offene Partien zählen als nicht gewonnen).
+
+Der Verlauf steht in `data/schule/verlauf.json` (eine Zeile je Runde, mit allen Prüfungspartien).
+
+## Ergebnis des ersten Laufs (14.12.2026)
+
+Befehl: `train.mjs --runden 1 --lektionen 0 --pruefung 20 --neu`, dann `--runden 8 --lektionen 40 --pruefung 20`
+(~2,5 min je Runde, ein CPU-Kern). Prüfung: 7 Decks × 20 Seeds × beide Plätze = 280 Partien je Paarung.
+
+| Runde | Lektionen bisher | Schüler gegen Lehrer | Schüler-Rating | Lehrer gegen lehrer-v0 | Lehrer-Rating | Korrekturen (Probe) |
+|---|---|---|---|---|---|---|
+| 1 | 0 (weiß nichts) | 5 / 280 (2 %) | 876 | 126 / 280 | 1501 | 0 |
+| 2 | 40 | 111 / 280 (40 %) | 1441 | 126 / 280 | 1500 | 0 (11 abgelehnt) |
+| 3 | 80 | 123 / 280 (44 %) | 1476 | 126 / 280 | 1500 | 10 (angenommen) |
+| 4 | 120 | 139 / 280 (50 %) | 1524 | 127 / 280 | 1501 | 21 |
+| 6 | 200 | 132 / 280 (47 %) | 1503 | 128 / 280 | 1503 | 21 |
+| 8 | 280 | 139 / 280 (50 %) | 1509 | 126 / 280 | 1497 | 39 |
+| 9 | 320 | 128 / 280 (46 %) | 1482 | 126 / 280 | 1496 | 39 |
+
+Gleich starke Bots gewinnen hier etwa 126 von 280 (offene Partien zählen als nicht gewonnen), das zeigt Lehrer gegen sich selbst.
+
+- **Der Schüler hat das Niveau des Lehrers erreicht**: von 2 % auf 46–50 % Siege gegen ihn nach 80–120 Lektionen.
+  Besser als der Lehrer ist er noch nicht messbar: Ab Runde 4 schwankt er um 1500 ± 22 (Standardfehler).
+- **Der Lehrer ist nicht messbar besser geworden.** 39 Korrekturen haben die Probe bestanden, gegen lehrer-v0 bleibt er bei
+  126 von 280. Die Probe ist knapp entschieden (z. B. 127 gegen 126), sie verhindert Schaden, beweist aber keinen Nutzen.
+- Je Runde: etwa 150–280 Warum-Fragen, ein Drittel davon begründet der Lehrer, 55–78 Prüfungen durch den Richter,
+  0–2 Fälle „Unfug“, 2–9 Antworten des Richters, gut 50 Unklarheiten (302 verschiedene auf der Liste).
+- Leopes Zählung (+2/−1) steigt mit jeder Partie, der Lehrer steht nach 9 Runden an der Decke 2000, der Schüler bei 1045.
+  Darum ist `rating` die Zahl, die die Stärke zeigt (siehe `deck-rating.md`).
+
+Nächste Hebel, falls der Schüler den Lehrer überholen soll: mehr eigenständige Partien gegen sich selbst statt gegen den
+Lehrer, Fortsetzungen im Richter, die nicht nur der Lehrer spielt, und Leopes Antworten auf die häufigsten Unklarheiten.
+
+## Benutzen
+
+```
+node --no-warnings scripts/schule/train.mjs --runden 3 --lektionen 40 --pruefung 20   # weiterlernen (~2 min je Runde)
+node --no-warnings scripts/schule/train.mjs --neu ...                                # Schüler von vorn (Unklarheiten und Korrekturen bleiben)
+node --no-warnings scripts/schule/train.mjs --ordner /tmp/versuch ...                 # Versuch außerhalb von data/schule
+```
+
+Weitere Schalter: `--decks frogOtk,blackwing`, `--richter 4` (Prüfungen je Partie), `--stichprobe 0.2`.
+
+## Grenzen
+
+- Der Schüler ist ein lineares Modell über gehashte Merkmalspaare (Antwort × Lage). Klein und auf der CPU in Sekunden
+  trainierbar; ein Netz erst, wenn das messbar sättigt.
+- Der Richter urteilt mit dem Lehrer als Fortsetzung. Was der Lehrer gar nicht spielt (z. B. Tributbeschwörung), bewertet
+  er schwächer, als es ist.
+- Der Richter sieht die echten Karten. Ein Urteil gilt für diese Partie; über viele Partien gemittelt lernt der Schüler
+  daraus, was im Schnitt besser ist, aber einzelne Urteile können Glück enthalten.
+- Lehrer-Korrekturen gelten für grobe Lagen (zwei Merkmale). Eine Korrektur kann in einer ähnlichen, aber anderen Lage
+  falsch sein; darum misst die Prüfung den Lehrer jede Runde gegen `lehrer-v0`.

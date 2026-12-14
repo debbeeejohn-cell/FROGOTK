@@ -1,0 +1,236 @@
+[
+ {
+  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:29401950>idle:bp",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2167. Mit b: 2 von 3 gewonnen, Stand 2433. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|mein|gegnerMonster|kette:ja|mein:mz:9126351>kette:ja|mein:mz:20663556",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -800. Mit b: 3 von 3 gewonnen, Stand 767. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:53582587>idle:bp",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 600. Mit b: 2 von 3 gewonnen, Stand 600. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:85215458",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2300. Mit b: 3 von 3 gewonnen, Stand -5000. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:bp>idle:activates|mein:hand:9622164",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -300. Mit b: 1 von 3 gewonnen, Stand 500. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:activates|mein:hand:77565204>idle:summons|mein:hand:85087012",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -200. Mit b: 3 von 3 gewonnen, Stand 5033. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:ep>idle:activates|mein:hand:32807846",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2600. Mit b: 2 von 3 gewonnen, Stand 1600. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:angriff|mein:mz:9126351>bat:angriff|mein:mz:12538374",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1000. Mit b: 1 von 3 gewonnen, Stand 2000. Besser ist a.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|mein|gegnerMonster|kette:nein>kette:ja|mein:hand:5318639",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -1433. Mit b: 3 von 3 gewonnen, Stand -200. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|fremd|gegnerMonster|kette:ja|mein:st:97077563>kette:ja|mein:gy:4906301",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 6900. Mit b: 3 von 3 gewonnen, Stand 10000. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:summons|mein:hand:42940404>idle:summons|mein:hand:87621407",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1067. Mit b: 2 von 3 gewonnen, Stand 2000. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:bp>idle:activates|mein:hand:9622164",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -3500. Mit b: 1 von 3 gewonnen, Stand -900. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:5556499",
+  "von": "Richter",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 6300. Mit b: 3 von 3 gewonnen, Stand 10200. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerLeer|wahl|mein:gy:85215458>wahl|mein:gy:49003716",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2000. Mit b: 3 von 3 gewonnen, Stand 2000. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:special_summons|mein:extra:43385557>idle:special_summons|mein:extra:26593852",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1000. Mit b: 2 von 3 gewonnen, Stand 2533. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:bp>idle:activates|mein:hand:22123627",
+  "von": "Richter",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -400. Mit b: 3 von 3 gewonnen, Stand -400. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:angriff|mein:mz:22835145>bat:angriff|mein:mz:69031175",
+  "von": "Richter",
+  "grund": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 3500. Mit b: 2 von 3 gewonnen, Stand 5233. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:11819616>wahl|mein:deck:53257892",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1900. Mit b: 0 von 3 gewonnen, Stand 3900. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|fremd|gegnerLeer|kette:nein>kette:ja|mein:st:4178474",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -500. Mit b: 0 von 3 gewonnen, Stand -2267. Besser ist a.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:summons|mein:hand:33420078>idle:activates|mein:mz:14536035",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2467. Mit b: 1 von 3 gewonnen, Stand -300. Besser ist a.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:summons|mein:hand:33420078>idle:bp",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 4667. Mit b: 1 von 3 gewonnen, Stand 5800. Besser ist a.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:46239604>wahl|mein:deck:9126351",
+  "von": "Richter",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2000. Mit b: 3 von 3 gewonnen, Stand -1833. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:84451804>wahl|mein:deck:9126351",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 0. Mit b: 2 von 3 gewonnen, Stand 1267. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|mein|gegnerMonster|kette:ja|mein:st:3819470>kette:nein",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -8200. Mit b: 0 von 3 gewonnen, Stand -3233. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:46239604>wahl|mein:mz:9126351",
+  "von": "Richter",
+  "grund": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 167. Mit b: 2 von 3 gewonnen, Stand 1733. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:15341821>wahl|mein:deck:53257892",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2500. Mit b: 3 von 3 gewonnen, Stand 1700. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:special_summons|mein:hand:5556499>idle:activates|mein:hand:19613556",
+  "von": "Richter",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2467. Mit b: 3 von 3 gewonnen, Stand 2233. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:special_summons|mein:hand:5556499>idle:activates|mein:hand:19613556",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4867. Mit b: 2 von 3 gewonnen, Stand -1000. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:summons|mein:hand:22835145>idle:summons|mein:hand:2009101",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -900. Mit b: 3 von 3 gewonnen, Stand -2800. Besser ist a.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerLeer|wahl|mein:mz:22835145>wahl|mein:mz:65192027",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2200. Mit b: 3 von 3 gewonnen, Stand 700. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:58054262>wahl|mein:deck:5556499",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4300. Mit b: 0 von 3 gewonnen, Stand -1933. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|mein|gegnerMonster|kette:ja|mein:st:53582587>kette:nein",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -9800. Mit b: 0 von 3 gewonnen, Stand -3200. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:activates|mein:mz:9126351>idle:activates|mein:hand:22123627",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1200. Mit b: 2 von 3 gewonnen, Stand 1433. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:66457407",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -6700. Mit b: 0 von 3 gewonnen, Stand -5100. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "16|fremd|gegnerLeer|kette:ja|mein:st:53567095>kette:nein",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1200. Mit b: 2 von 3 gewonnen, Stand 2600. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:ep>idle:summons|mein:hand:70095154",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -3800. Mit b: 0 von 3 gewonnen, Stand -9800. Besser ist a.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:49003716",
+  "von": "Richter",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -9800. Mit b: 3 von 3 gewonnen, Stand -5600. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:angriff|mein:mz:98777036>bat:angriff|mein:mz:7391448",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -5433. Mit b: 1 von 3 gewonnen, Stand -2600. Besser ist b.",
+  "datum": "2026-12-14"
+ },
+ {
+  "key": "12|mein|gegnerLeer|jn:73580471:ja>jn:73580471:nein",
+  "von": "Richter",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2100. Mit b: 3 von 3 gewonnen, Stand 6400. Besser ist b.",
+  "datum": "2026-12-14"
+ }
+]
