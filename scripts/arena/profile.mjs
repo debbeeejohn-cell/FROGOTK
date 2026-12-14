@@ -1,5 +1,5 @@
 // Laufzeitprofil einer Live-Partie: Zeit je Engine-Aufruf und Zahl der Probewelten.
-//   node --no-warnings scripts/arena/profile.mjs [seed] [deckA] [deckB] [variante]
+//   node --no-warnings scripts/arena/profile.mjs [seed] [deckA] [deckB] [variante]   (live = ohne „Was wäre wenn“, live-wi = mit)
 import fs from 'node:fs';
 import { loadCore, cardTable, newGame, seedWords, botAnswer } from '../../js/duel-core.js';
 import { botPlay } from '../../js/decide.js';
@@ -19,8 +19,8 @@ for (const k of ['createDuel', 'loadScript', 'duelNewCard', 'duelProcess', 'duel
 }
 const opts = { lib, table, scripts, me: codes(decks[deckA]), bot: codes(decks[deckB]), seed: seedWords(BigInt(seed)), botPlays: true,
   tendencies: Object.fromEntries(Object.entries(json('set-tendencies.json').weights).map(([n, w]) => [byName.get(n), w])) };
-const W = json('advisor-weights.json'); Object.assign(W, JSON.parse(process.env.W ?? '{}'));
-opts.botHook = advisorHook(opts, W, { chain: true, live: variant === 'live', kb: makeContext(json('card-context.json'), table) });
+const W = json('advisor-weights.json'); if (variant === 'live') W.whatIfBudget = 0; Object.assign(W, JSON.parse(process.env.W ?? '{}')); // live-wi = mit „Was wäre wenn“
+opts.botHook = advisorHook(opts, W, { chain: true, live: variant.startsWith('live'), kb: makeContext(json('card-context.json'), table) });
 const t0 = performance.now();
 const g = newGame(opts); const mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot }); let turn = 0;
 for (let i = 0; g.prompt && g.winner === null && i < 2000; i += 1) { if (g.turn !== turn) { turn = g.turn; mirror.botActs = 0; } g.respond(botPlay(g.prompt, table, mirror) || botAnswer(g.prompt, table, mirror)); }

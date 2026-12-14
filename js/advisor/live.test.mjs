@@ -5,7 +5,7 @@ import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE } from '../duel-
 import { advisorHook } from './index.js';
 import { branch } from './probe.js';
 import { makeContext } from './context.js';
-import { playOut, riskOf, bound } from './live.js';
+import { playOut, riskOf, bound, plant, chooseRisk } from './live.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const table = cardTable(json('core-cards.json'));
@@ -34,7 +34,7 @@ function play({ cards, me, bot, lp = { me: 8000, bot: 8000 }, perfectInfo = fals
         : m.type === M.SELECT_CHAIN ? { type: R.SELECT_CHAIN, index: m.forced ? 0 : null }
           : m.type === M.SELECT_EFFECTYN ? { type: R.SELECT_EFFECTYN, yes: false } : { type: R.SELECT_YESNO, yes: false });
   }
-  const out = { log: structuredClone(g.advisorLog ?? []), winner: g.winner === g.bot ? 'bot' : g.winner === g.me ? 'me' : null, errors: [...g.errors] };
+  const out = { log: structuredClone(g.advisorLog ?? []), winner: g.winner === g.bot ? 'bot' : g.winner === g.me ? 'me' : null, errors: [...g.errors], spent: g.whatIfSpent ?? 0 };
   g.close();
   return out;
 }
@@ -79,8 +79,61 @@ assert.ok(sir.parts.risk < 0 && sir.risk.threats[0].card === 'Bottomless Trap Ho
 near(sir.risk.threats[0].p, 0.75, 'P(BTH) from the decklist');
 assert.equal(cand(plain, AK).parts.risk, 0, '1400 ATK does not trigger it');
 
-// Der Belief liest die echte verdeckte Karte nicht: eine harmlose echte Karte ändert nichts
-assert.deepEqual(first(play({ cards: riskCards('Pot of Avarice'), me: bthList, bot: riskBot })).candidates.map((c) => c.total), plain.candidates.map((c) => c.total));
+// Der Belief liest die echte verdeckte Karte nicht: eine harmlose echte Karte ändert nichts (auch nicht „Was wäre wenn“)
+const harmlessReal = first(play({ cards: riskCards('Pot of Avarice'), me: bthList, bot: riskBot }));
+assert.deepEqual(harmlessReal.candidates.map((c) => c.total), plain.candidates.map((c) => c.total));
+assert.deepEqual(harmlessReal.whatif, plain.whatif, 'what-if reads only the belief');
+
+// (d) Was wäre wenn. plant: die vermutete Karte in den verdeckten Platz, Menge gleich (Tausch mit einer Kopie aus dem Deck)
+const pstart = { lp: { me: 8000, bot: 8000 }, cards: [set('me', 'Pot of Avarice', 2), ...deck('me', [n('Des Frog'), n('Bottomless Trap Hole')])] };
+const planted = plant(pstart, 2, n('Bottomless Trap Hole'));
+const codesOf = (st) => st.cards.map((c) => c.code).sort();
+assert.equal(planted.cards[0].code, n('Bottomless Trap Hole'), 'planted in slot 2');
+assert.deepEqual(codesOf(planted), codesOf(pstart), 'same cards, only swapped');
+assert.equal(pstart.cards[0].code, n('Pot of Avarice'), 'the start stays untouched (copy)');
+assert.equal(plant(pstart, 0, n('Bottomless Trap Hole')), null, 'no face-down card in slot 0');
+
+// playOut mit foe: Der Gegner aktiviert nur die genannte Karte. Sirocco wird verbannt, der Knight (1400) löst BTH nicht aus.
+const wopts = { lib, table, scripts, me: bthList, bot: riskBot };
+const wstart = { lp: { me: 8000, bot: 8000 }, cards: riskCards('Bottomless Trap Hole') };
+const nsum = (name) => [{ action: IDLE.SELECT_SUMMON, code: n(name) }];
+const onField = (st, name) => st.own.mz.some((c) => c?.code === n(name));
+const sBth = playOut(wopts, wstart, [], nsum('Blackwing - Sirocco the Dawn'), () => true, { code: n('Bottomless Trap Hole') });
+assert.ok(sBth.before && sBth.end && sBth.end.own.banished.some((c) => c.code === n('Blackwing - Sirocco the Dawn')), 'Sirocco banished by BTH');
+const sNone = playOut(wopts, wstart, [], nsum('Blackwing - Sirocco the Dawn'), () => true, { code: 0 });
+assert.ok(onField(sNone.end, 'Blackwing - Sirocco the Dawn'), 'scenario "nothing": the foe passes, Sirocco stays');
+assert.ok(sNone.end.lp[1] < sNone.before.lp[1], 'and attacks until the end of the turn (Battle Phase included)');
+assert.ok(onField(playOut(wopts, wstart, [], nsum('Armageddon Knight'), () => true, { code: n('Bottomless Trap Hole') }).end, 'Armageddon Knight'), 'the Knight does not trigger BTH');
+assert.equal(playOut(wopts, wstart, [], nsum('Armageddon Knight'), () => true).before, undefined, 'without foe nothing extra (lethal search unchanged)');
+
+// whatIf auf der BTH-Stellung: Matrix Sirocco × Knight × {nichts, BTH}; die Knight-BTH-Zelle wird nicht gespielt (BTH trifft ihn nicht).
+const wi = plain.whatif;
+assert.ok(wi, 'what-if ran at the turn-start anchor');
+const row = (label) => wi.rows.find((r) => r.label === label) ?? assert.fail(`keine Zeile ${label}: ${wi.rows.map((r) => r.label)}`);
+const bthCell = (label) => row(label).cells.find((c) => c.scenario === 'Bottomless Trap Hole');
+assert.equal(bthCell('Armageddon Knight').sim, false, 'Knight-BTH cell not simulated');
+assert.equal(bthCell('Armageddon Knight').value, row('Armageddon Knight').cells[0].value, 'it has the value of "nothing"');
+assert.equal(bthCell('Sirocco').sim, true);
+assert.ok(bthCell('Sirocco').value < row('Sirocco').cells[0].value, 'BTH costs Sirocco');
+assert.equal(plain.chosen, AK);
+assert.ok(wi.why.startsWith('Armageddon Knight statt Sirocco'), wi.why);
+assert.ok(wi.cost > 0 && wi.cost <= weights.whatIfBudget, `budget: ${wi.cost}`);
+console.log(`  Was wäre wenn: ${wi.why}`);
+
+// Harmlose Liste (keine Falle, die eine Beschwörung trifft): kein whatIf, keine Kosten
+const calm = play({ cards: riskCards('Pot of Avarice'), me: { main: [...many('Des Frog', 20), ...many('Pot of Avarice', 3)], extra: [] }, bot: riskBot });
+assert.ok(!calm.log.some((e) => e.whatif), 'no what-if without threats');
+assert.equal(calm.spent, 0, 'and no cost');
+
+// chooseRisk, rein: λ = 0 Erwartung, λ = 1 schlimmster Fall, hinten liegend (lead −3) halbiert sich die Vorsicht
+const rows = () => [{ label: 'mutig', E: 1, W: 0 }, { label: 'sicher', E: 0.7, W: 0.5 }];
+assert.equal(chooseRisk(rows(), 0, 0).best.label, 'mutig');
+assert.equal(chooseRisk(rows(), 1, 0).best.label, 'sicher');
+assert.equal(chooseRisk(rows(), 0.5, 0).best.label, 'sicher', '0.5 vs 0.6');
+const behind = chooseRisk(rows(), 0.5, -3);
+assert.equal(behind.lambda, 0.25);
+assert.equal(behind.best.label, 'mutig', 'whoever is behind must dare something: 0.75 vs 0.65');
+assert.equal(chooseRisk(rows(), 0.5, 3).lambda, 0.75, 'ahead: more caution');
 
 // Mit gesetzter Return from the Different Dimension ist das Verbannen beantwortet: Sirocco wird kaum noch bestraft.
 // Auf der Hand zählt sie nicht (eine Falle aus der Hand lässt sich nicht aktivieren).

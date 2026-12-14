@@ -72,6 +72,9 @@ export function replay(m, t, g) {
   return { type, action: t.action, index };
 }
 
+/** Beide Seiten aus Sicht des Bots (resources.js sideState), Eingabe für measure(). */
+export const sides = (g, table) => { const v = g.view(); return { own: sideState(v[g.bot], table), foe: sideState(v[g.me], table) }; };
+
 /** Antwort, die den Zug beendet (Hauptphase oder Battle Phase). */
 export const endTurn = (m) => (m.type === M.SELECT_BATTLECMD ? { type: R.SELECT_BATTLECMD, action: m.to_ep ? BATTLE.TO_EP : BATTLE.TO_M2, index: null } : { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
 
@@ -84,7 +87,7 @@ export const endTurn = (m) => (m.type === M.SELECT_BATTLECMD ? { type: R.SELECT_
 export function branch(opts, start, first, live = null) {
   const { lib, table, scripts } = opts;
   let before = null; let after = null; let failed = false; let k = 0;
-  const snap = (g) => { const v = g.view(); return { own: sideState(v[g.bot], table), foe: sideState(v[g.me], table) }; };
+  const snap = (g) => sides(g, table);
   const fail = (m) => { failed = true; return endTurn(m); };
   const botHook = (m, g) => {
     const own = m.type === M.SELECT_IDLECMD || (live && m.type === M.SELECT_BATTLECMD);

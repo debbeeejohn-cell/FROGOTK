@@ -104,6 +104,50 @@ Köder, dann Schlüsselmonster“ belohnt er, weil der Köder weniger Wert riski
 Gewinnersuche). Beliefs je gesetzter Karte gelten als unabhängig; Handfallen zählen nicht; Burn und ATK-Erhöhungen fehlen im
 Laufzeit (Bot blackwing gegen frogOtk, Seeds 1–5, Rechner unter Last): advisor 2,1–3,7 s, live 11–17 s je Partie.
 
+## Was wäre wenn (`js/advisor/live.js` whatIf, chooseRisk)
+
+Fragen, die ein Spieler stellt: „Was bringt mir diese Aktion im Vergleich zu jener?“, „Was ist, wenn der Gegner Karte X
+aktiviert?“, „Kann ich noch aufholen, wenn er Y spielt?“, „Bin ich bereit, das Risiko einzugehen?“ Der Bot beantwortet sie mit
+einer kleinen Matrix aus Probewelten, nur am Zuganfang-Anker (`anchor: "zuganfang"`) und nur, wenn eine Bedrohung im Spiel ist.
+
+- **Kandidaten:** die 2 besten nach ungestörtem Wert (`total − parts.risk`) und der beste nach Live-Wert, nur ungestört > 0,
+  höchstens 3. Dazu die Zeile **Nichtstun** (Battle Phase bzw. Zugende, danach Faustregeln).
+- **Szenarien:** „nichts“ (der Gegner passt immer) und die 2 wahrscheinlichsten Bedrohungen aus `risk.threats` dieser Kandidaten
+  (Belief aus der Decklist, nie die echte verdeckte Karte). Für ein Szenario legt `plant(start, slot, code)` die vermutete Karte in
+  den verdeckten Platz der Probewelt (Tausch mit einer Kopie aus Deck oder Hand, die Menge bleibt gleich); `playOut(..., foe)` lässt
+  den Gegner ab dem Zuganfang-Abgleich nur diese Karte aktivieren und sonst passen. Offene Dauerfallen liegen schon in der Welt.
+- **Zellen:** Kandidat × Szenario, je 2 Welten (Seeds `seedWords(seed, Zug, w, 3)`), dieselben Starts für alle Zellen (gepaart),
+  bis Zugende gespielt (Battle Phase inklusive). Wert = `combine(measure(vorher, Zugende))` + `lp` · (LP-Verlust Gegner − eigen)/1000
+  + 5 bei Sieg. Trifft eine Bedrohung einen Kandidaten laut Kontext-DB nicht, wird die Zelle nicht gespielt (Wert von „nichts“).
+- **Bewertung:** `E = V0 + Σ p_s (V_s − V0) − risk · Σ p · Verlust` (Bedrohungen außerhalb der Matrix analytisch, jede genau
+  einmal), `W` = schlechteste Zelle mit p ≥ 0,15 („nichts“ mit p0 = 1 − Σ p). **Risikobereitschaft** `chooseRisk`:
+  score = E − λ (E − W), λ = `caution` (0,5). Vorsprung aus öffentlichen Zahlen (Karten Hand + Feld eigen − Gegner +
+  LP-Differenz/2000): ab −2 halbiert sich λ („wer hinten liegt, muss etwas wagen“), ab +2 mal 1,5.
+- **Wahl:** nur innerhalb der Matrix. Gewinnt „Nichtstun“, geht der Bot weiter (Battle Phase), statt in die Falle zu spielen.
+- **Budget:** `whatIfBudget` playOuts je Zug (14; 0 = aus), Zähler `g.whatIfSpent` (Reset beim Zugwechsel wie die Gewinnersuche).
+  Reicht es nicht, fällt der dritte Kandidat weg, sonst gibt es kein whatIf.
+- **Log** im `main`-Eintrag: `whatif { scenarios, rows [{ label, cells, E, W, score }], caution, lead, why, cost, without, flipped }`
+  (`without` = Wahl von live ohne whatIf, null = Faustregel). `why` ist ein Satz aus den gemessenen Zahlen, z. B. „Armageddon
+  Knight statt Sirocco: Wenn die gesetzte Karte Bottomless Trap Hole ist (75 %), Sirocco verliert dann 2,4 (Karten −1,0,
+  Brett −1,3, LP −0,1); Armageddon Knight verliert dann nichts. Erwartung 0,3 gegen 0,4, schlimmstenfalls 0,3 gegen −0,2,
+  Vorsicht 0,5 → Armageddon Knight.“ Ohne Bedrohung, die die Alternative trifft: „Nichtstun statt Brain Control: Bis Zugende
+  gespielt bringt Brain Control −0,5 (…), Nichtstun 0.“ Hinten liegend beginnt der Satz mit „Ich liege hinten (LP 3400 zu 8000),
+  Vorsicht halbiert.“
+- **Messen:** `scripts/arena/bench.mjs` Variante `live-wi` (mit) gegen `live` (gleiche Gewichte, `whatIfBudget` 0);
+  `scripts/arena/profile.mjs <seed> <A> <B> live|live-wi`. Goldfall `live-wasistwenn-torrential`.
+
+Messung (e896b7a + whatIf, Rechner unter Last durch parallele Benchmarks): gepaart Seeds 2001–2030, blackwing↔frogOtk und
+gigavise↔jinzoOtkCyberdueler in beiden Richtungen, 120 Paare: live-wi 69 Siege, live 67 (nur live-wi 4, nur live 2,
+Vorzeichentest p = 0,69, also kein messbarer Unterschied). Zeit 9,1 gegen 8,8 s/Partie (+4 %; +10 % in den 60 Partien, in denen
+whatIf lief). 124 Matrizen, im Mittel 11,6 playOuts; gegen die eigene Wahl von live gekippt 24-mal (17-mal „Nichtstun“ statt
+Brain Control/Mind Control: bis Zugende kommt das Monster zurück, die Karte ist weg), in 62 weiteren Fällen hätte live die
+Faustregel entscheiden lassen. profile.mjs Seeds 5001–5005: ohne whatIf gleicher Hash wie live (whatIf lief nicht), sonst
+Engine-Starts 2114 gegen 1935 (+9 %).
+
+Grenzen: Szenarien gelten als einander ausschließend (zwei gesetzte Bedrohungen zugleich spielt keine Zelle); Angriffsfallen
+(Mirror Force) erscheinen nur, wenn riskOf sie nennt (heute nicht); in der Welt passt der Gegner außer mit X immer, auch mit
+Handfallen; „Nichtstun“ wird nur im Szenario „nichts“ gespielt; 2 Welten je Zelle sind Rauschen, gepaart, aber klein.
+
 ## Grenzen (bekannt)
 
 - **Ohne `live` nur die erste Aktion einer Hauptphase.** Die Probewelt beginnt am Zuganfang und kennt „Normalbeschwörung schon

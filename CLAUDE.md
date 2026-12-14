@@ -63,6 +63,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     ist der Tag `bot-baseline` (`data/bot-baseline.json`).
     Variante `live` (`js/advisor/live.js`, `POST /new { advisor: "live" }`): jede Haupt-/Battle-Phase-Frage per Trail-Nachspiel,
     zuerst Gewinnersuche (robusteste Line, `lethalMin`), Risiko gesetzter Gegnerkarten aus `data/card-context.json`.
+    „Was wäre wenn“ (`whatIf`, `chooseRisk`): beste Kandidaten × Szenarien „Gegner aktiviert X“ bis Zugende, Vorsicht `caution`,
+    Budget `whatIfBudget` je Zug; Arena-Variante `live-wi` gegen `live` (ohne).
   - `scripts/arena/`: Übungsumgebung. `watch.mjs` zeigt Bot gegen Bot live als ASCII-Brett
     (`node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400`: Deck A, Deck B, Seed, Variante B, ms je Schritt;
     Variante `bot-v0` = eingefrorener Bot aus Commit d84437b per git worktree unter `.arena/`, Liste `VERSIONS`),

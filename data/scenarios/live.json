@@ -21,7 +21,7 @@
     },
     {
       "id": "live-risiko-bth-mit-return", "art": "strategie", "bot": "live", "erwartet": "offen",
-      "beschreibung": "Wie live-risiko-bth-knight, aber der Bot hält Return from the Different Dimension (Antwort auf Verbannen): Das Risiko für Sirocco fällt auf riskMitigated (0,3). Ziel: Sirocco. Stand 3d866d3: Sirocco 0,05 (Risiko −0,45 statt −1,5), Knight 0,35 → der Bot nimmt weiter den Knight (offen).",
+      "beschreibung": "Wie live-risiko-bth-knight, aber der Bot hält Return from the Different Dimension (Antwort auf Verbannen): Das Risiko für Sirocco fällt auf riskMitigated (0,3). Ziel: Sirocco. Stand 3d866d3: Sirocco 0,05 (Risiko −0,45 statt −1,5), Knight 0,35 → der Bot nimmt weiter den Knight (offen). Neu bewertet mit Was wäre wenn: Return auf der Hand ist keine Antwort (eine Falle muss gesetzt sein), in der BTH-Welt ist Sirocco verbannt. Matrix: Sirocco Erwartung 0,42, schlimmstenfalls −0,17; Knight 0,35/0,35; Vorsicht 0,5 → Knight. Das ist richtig, solange Return nur auf der Hand liegt; das Ziel bleibt offen (erst Return setzen, dann Sirocco wäre die Line).",
       "quelle": "docs/ADVISOR.md Live-Evaluation (kb.answers, riskMitigated)",
       "seed": [1, 1, 1, 1], "stopTurn": 3, "lp": { "me": 8000, "bot": 8000 },
       "decks": {
@@ -74,6 +74,25 @@
       ],
       "ich": ["ep"],
       "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Allure of Darkness" }, { "typ": "zone", "seite": "bot", "ort": "banished", "karte": "Dark Armed Dragon", "anzahl": 0 }, { "typ": "zone", "seite": "bot", "ort": "banished", "anzahl": 1 }]
+    },
+    {
+      "id": "live-wasistwenn-torrential", "art": "strategie", "bot": "live",
+      "beschreibung": "Der Bot hat Gale und Kalut auf dem Feld und Shura auf der Hand; ich habe kein Monster und eine gesetzte Karte, meine Liste ist Torrential-lastig (3 Torrential Tribute, 1 Mirror Force). Was wäre wenn: Shura bringt ungestört 1800 Schaden mehr, Torrential räumt dann aber alle drei ab. Der Bot greift mit den beiden an und beschwört nicht weiter.",
+      "quelle": "docs/ADVISOR.md Was wäre wenn (js/advisor/live.js whatIf, chooseRisk)",
+      "seed": [1, 1, 1, 1], "stopTurn": 3, "lp": { "me": 8000, "bot": 8000 },
+      "decks": {
+        "me": [{ "card": "Des Frog", "count": 20 }, { "card": "Torrential Tribute", "count": 3 }, { "card": "Mirror Force", "count": 1 }],
+        "bot": [{ "card": "Blackwing - Gale the Whirlwind", "count": 1 }, { "card": "Blackwing - Kalut the Moon Shadow", "count": 1 }, { "card": "Blackwing - Shura the Blue Flame", "count": 1 }, { "card": "Jinzo", "count": 20 }]
+      },
+      "karten": [
+        { "seite": "bot", "karte": "Blackwing - Gale the Whirlwind", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "bot", "karte": "Blackwing - Kalut the Moon Shadow", "ort": "mz", "platz": 1, "lage": "offenAngriff" },
+        { "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "hand", "platz": 0 },
+        { "seite": "bot", "karte": "Jinzo", "ort": "deck" }, { "seite": "bot", "karte": "Jinzo", "ort": "deck" },
+        { "seite": "me", "karte": "Torrential Tribute", "ort": "st", "platz": 0, "lage": "verdeckt" }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "logNicht", "text": "Bot: Normalbeschwörung" }, { "typ": "logNicht", "text": "Bot: Spezialbeschwörung" }, { "typ": "log", "text": "Bot: Blackwing - Gale the Whirlwind greift an" }]
     }
   ]
 }
