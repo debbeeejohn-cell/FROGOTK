@@ -3,14 +3,18 @@
 //   runScenario(spec, botOpts) -> { id, pass, detail }   botOpts: Zusatz für newGame, Standard { botPlays: true } (alter aktiver Bot)
 // Ich (me) spiele nach spec.ich: 'summon:Karte', 'activate:Karte', 'bp', 'angriff' (erster Angreifer), 'ep'; danach passe ich.
 // Unterfragen: Effekt-Ja/Nein = nein, Kartenwahl = spec.wahl oder die erste Option, Ketten = passen.
+// spec.decks { me, bot }: Deckname aus decks.json oder Liste [{ card, count }] (Decklist für Gegnermodell/Probewelten), Standard frogOtk/blackwing.
+// spec.bot 'advisor' | 'live' (oder botOpts.variant): der Bot spielt mit advisorHook (live = js/advisor/live.js) statt mit dem alten aktiven Bot.
 // Szenarien mit erwartet: 'offen' sind bekannte Lücken des Bots: ein Fehlschlag ist dort das erwartete Ergebnis (siehe pass im Detail).
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE } from '../../js/duel-core.js';
+import { advisorHook } from '../../js/advisor/index.js';
+import { makeContext } from '../../js/advisor/context.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const POS = { offenAngriff: P.FACEUP_ATTACK, offenVerteidigung: P.FACEUP_DEFENSE, verdeckt: P.FACEDOWN, verdecktVerteidigung: P.FACEDOWN_DEFENSE };
-const LOC = { hand: L.HAND, mz: L.MZONE, st: L.SZONE, deck: L.DECK, gy: L.GRAVE };
+const LOC = { hand: L.HAND, mz: L.MZONE, st: L.SZONE, deck: L.DECK, gy: L.GRAVE, extra: L.EXTRA };
 const FILLER = { me: 'Des Frog', bot: 'Black Whirlwind' }; // Zugkarten, damit niemand durch leeres Deck verliert
 const MAX_STEPS = 300;
 
@@ -22,7 +26,9 @@ async function load() {
   const id = new Map(json('cards.json').cards.map((c) => [c.name, c.id]));
   const decks = json('decks.json');
   const codes = (deck) => ({ main: deck.main.flatMap((c) => Array(c.count).fill(id.get(c.card))), extra: (deck.extra || []).flatMap((c) => Array(c.count).fill(id.get(c.card))) });
-  env = { lib: await loadCore(), table, scripts, id, me: codes(decks.frogOtk), bot: codes(decks.blackwing) };
+  const tendencies = Object.fromEntries(Object.entries(json('set-tendencies.json').weights).map(([n, w]) => [id.get(n), w]));
+  const deckOf = (d) => codes(typeof d === 'string' ? decks[d] : { main: d });
+  env = { lib: await loadCore(), table, scripts, id, deckOf, tendencies, me: codes(decks.frogOtk), bot: codes(decks.blackwing) };
   return env;
 }
 
@@ -48,7 +54,9 @@ const CHECKS = {
 };
 
 export async function runScenario(spec, botOpts = { botPlays: true }) {
-  const { lib, table, scripts, id, me, bot } = await load();
+  const { lib, table, scripts, id, deckOf, tendencies, ...env0 } = await load();
+  const me = spec.decks?.me ? deckOf(spec.decks.me) : env0.me; const bot = spec.decks?.bot ? deckOf(spec.decks.bot) : env0.bot;
+  const { variant = spec.bot, inspect, ...rest } = botOpts; // inspect(g): Blick auf das Endbrett und g.advisorLog (Diagnose)
   const code = (name) => id.get(name) ?? (() => { throw new Error(`Karte unbekannt: ${name}`); })();
   const cards = spec.karten.map((k) => ({ side: k.seite, code: code(k.karte), location: LOC[k.ort], sequence: k.platz ?? 0, position: POS[k.lage] ?? P.FACEDOWN }));
   for (const side of ['me', 'bot']) for (let i = 0; i < 6; i += 1) cards.push({ side, code: code(FILLER[side]), location: L.DECK, sequence: 0, position: P.FACEDOWN_DEFENSE });
@@ -57,7 +65,12 @@ export async function runScenario(spec, botOpts = { botPlays: true }) {
   const ctx = { asked: [], table };
   let g = null;
   try {
-    g = newGame({ lib, table, scripts, me, bot, start: { lp: spec.lp, cards }, seed: spec.seed.map(BigInt), stopTurn: spec.stopTurn, ...botOpts });
+    const opts = { lib, table, scripts, me, bot, start: { lp: spec.lp, cards }, seed: spec.seed.map(BigInt), stopTurn: spec.stopTurn, botPlays: true, ...rest };
+    if (variant) {
+      opts.tendencies = tendencies;
+      opts.botHook = advisorHook(opts, json('advisor-weights.json'), { chain: true, live: variant === 'live', kb: makeContext(json('card-context.json'), table) });
+    }
+    g = newGame(opts);
     for (let i = 0; i < MAX_STEPS && g.prompt; i += 1) {
       const p = g.prompt; const step = steps[0] ?? 'ep'; const [verb, card] = step.split(':');
       ctx.asked.push(p.type === M.SELECT_EFFECTYN ? 'effectyn' : p.type === M.SELECT_CHAIN ? 'chain' : String(p.type));
@@ -78,6 +91,7 @@ export async function runScenario(spec, botOpts = { botPlays: true }) {
       else if (p.type === M.SELECT_POSITION) g.respond({ type: R.SELECT_POSITION, position: P.FACEUP_ATTACK });
       else throw new Error(`unbehandelte Frage ${p.type}`);
     }
+    inspect?.(g);
     const fails = [...(g.errors.length ? [`Engine-Fehler: ${g.errors[0]}`] : []), ...spec.pruefung.map((p) => CHECKS[p.typ](g, ctx, p)).filter(Boolean)];
     return { id: spec.id, pass: fails.length === 0, detail: fails.join('; ') || 'ok' };
   } catch (e) {
