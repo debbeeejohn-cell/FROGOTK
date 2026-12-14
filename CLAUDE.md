@@ -120,11 +120,11 @@ Offene Design-Punkte für den Anime-Look: `godot/ROADMAP.md`.
 ## Stand und offene Punkte
 
 Fertig: Starthand wählen, Combos speichern/abspielen, Lehrer (Regel-Checks und Combo-Vergleich),
-aktiver Bot (Zauber, Spezialbeschwörungen, Synchros, Angriff mit kleinster ATK zuerst).
+aktiver Bot (Zauber, Tribut- und Spezialbeschwörungen, Synchros, Angriff mit kleinster ATK zuerst).
 
 Offen:
 1. Eigene Decks im Duell: Skripte für den ganzen Edison-Pool statt nur für die 7 Decks (Grundlage Deckbuilder).
-2. Bot: Tributbeschwörungen, Gorz- und Fallen-Vorsicht, Deckpläne für Gladiator Beast und Frog Monarch
+2. Bot: Gorz- und Fallen-Vorsicht, Abwurfwahl aus der Hand, Deckpläne für Gladiator Beast und Frog Monarch
    (Decklisten fehlen noch).
 3. Lehrer Stufe 3: Engine sucht bessere Züge (erst Laufzeit messen).
 4. Deutsche Texte für die Engine-Fragen.

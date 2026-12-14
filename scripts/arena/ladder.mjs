@@ -4,6 +4,7 @@
 // data/deck-ratings.json mit allen Modi nebeneinander (leope, elo, bt = empfohlen; Verfahren in scripts/arena/rating.mjs).
 //   node --no-warnings scripts/arena/ladder.mjs --seeds 20 --out /tmp/ladder.jsonl [--base 1] [--botA ''] [--botB '']
 //        [--decks frogOtk,blackwing] [--ratings data/deck-ratings.json] [--ref bot-v0]
+//   Mehrere Läufe zusammen bewerten (spielt nichts): --from a.jsonl,b.jsonl (z. B. beide Richtungen gegen bot-v0).
 // Varianten: '' = aktueller botPlay, 'passiv' = botAnswer (tut nichts), 'bot-v0' = eingefroren (watch.mjs frozen(), braucht
 // den git worktree unter .arena/), 'advisor' nur für B (advisorHook kennt nur die Bot-Seite).
 // Hook für spätere Indikatoren: play(env, ..., { onDecision(m, g, resp, side) }), side 'A' | 'B'.
@@ -61,14 +62,14 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/arena/ladder.mjs'))
   const { values: a } = parseArgs({ options: {
     seeds: { type: 'string', default: '20' }, base: { type: 'string', default: '1' }, out: { type: 'string', default: '/tmp/ladder.jsonl' },
     botA: { type: 'string', default: '' }, botB: { type: 'string', default: '' }, decks: { type: 'string' },
-    ratings: { type: 'string', default: new URL('../../data/deck-ratings.json', import.meta.url).pathname }, ref: { type: 'string' }
+    ratings: { type: 'string', default: new URL('../../data/deck-ratings.json', import.meta.url).pathname }, ref: { type: 'string' }, from: { type: 'string' }
   } });
   const env = await setup();
   const decks = a.decks?.split(',') ?? Object.keys(JSON.parse(fs.readFileSync(new URL('../../data/decks.json', import.meta.url))));
   const [playA, playB] = await Promise.all([player(a.botA), player(a.botB)]);
-  const games = []; const t0 = Date.now();
-  fs.writeFileSync(a.out, '');
-  for (const deckA of decks) for (const deckB of decks) {
+  const games = a.from ? a.from.split(',').flatMap((f) => fs.readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l))) : []; const t0 = Date.now();
+  if (!a.from) fs.writeFileSync(a.out, '');
+  if (!a.from) for (const deckA of decks) for (const deckB of decks) {
     if (deckA === deckB) continue; // Spiegel: sagt nichts über Decks
     for (let i = 0; i < +a.seeds; i += 1) {
       const x = play(env, deckA, deckB, +a.base + i, { botA: a.botA, botB: a.botB, playA, playB });
@@ -78,10 +79,12 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/arena/ladder.mjs'))
   }
   const ms = games.map((x) => x.ms).sort((p, q) => p - q);
   const decksOut = report(games, { ref: a.ref ?? null });
-  const meta = { date: new Date().toISOString().slice(0, 10), games: games.length, seeds: +a.seeds, base: +a.base, seedRule: 'seedWords(BigInt(base + i))',
-    botA: a.botA, botB: a.botB, stopTurn: 40, open: games.filter((x) => x.winner === null).length,
+  const meta = { date: new Date().toISOString().slice(0, 10), games: games.length, seeds: a.from ? new Set(games.map((x) => x.seed)).size : +a.seeds,
+    base: a.from ? Math.min(...games.map((x) => x.seed)) : +a.base, seedRule: 'seedWords(BigInt(base + i))',
+    botA: a.from ? [...new Set(games.map((x) => x.botA || 'aktuell'))].join(',') : a.botA, botB: a.from ? [...new Set(games.map((x) => x.botB || 'aktuell'))].join(',') : a.botB, ref: a.ref ?? null, stopTurn: 40, open: games.filter((x) => x.winner === null).length,
     msMean: Math.round(ms.reduce((s, x) => s + x, 0) / ms.length), msMedian: ms[ms.length >> 1], msP95: ms[Math.floor(ms.length * 0.95)], seconds: Math.round((Date.now() - t0) / 1000),
-    modes: { leope: 'Start 100, Sieg +2, Niederlage −1', elo: 'Start 1500, K 16, Mittel aus 50 Reihenfolgen', bt: 'EMPFOHLEN: Bradley-Terry-ML, bestes Deck = 1500, Rating = 1500 − Bot-Lücke; btSe = Standardfehler' } };
+    modes: { leope: 'Start 100, Sieg +2, Niederlage −1', elo: 'Start 1500, K 16, Mittel aus 50 Reihenfolgen',
+      bt: a.ref ? `EMPFOHLEN: Bradley-Terry-ML, Mittel von deck@${a.ref} = 1500 (Anker), btSe = Standardfehler` : 'EMPFOHLEN: Bradley-Terry-ML, bestes Deck = 1500, Rating = 1500 − Bot-Lücke; btSe = Standardfehler' } };
   fs.writeFileSync(a.ratings, JSON.stringify({ meta, decks: decksOut }, null, 2) + '\n');
   console.table(Object.fromEntries(Object.entries(decksOut).map(([k, o]) => [k, { leope: o.leope, elo: o.elo, bt: o.bt, '±': o.btSe, sieg: o.winRate, lo: o.winLo, hi: o.winHi, n: o.games }])));
   console.log(meta);

@@ -70,7 +70,15 @@ node --no-warnings scripts/arena/rating.test.mjs
 - Aus einer JSONL-Datei neu rechnen: `rateGames(lines)` aus `rating.mjs` (oder `report` aus `ladder.mjs` mit Wilson).
 - Simulation oben: Schleife mit `leopeUpdate` über n Zufallspartien mit Siegquote p, 200 Läufe gemittelt.
 
-## Ergebnis (aktueller Bot auf beiden Seiten, 40 Seeds × 42 Paare = 1680 Partien, 34 offen)
+## Stand nach Phase 2 (Datei `data/deck-ratings.json`)
+
+Die Datei hält jetzt den Abschlusslauf der Bot-Verbesserungen: aktueller Bot gegen `bot-v0` in beiden Richtungen, Seeds 9001–9040,
+3360 Partien, Anker Mittel(`deck@bot-v0`) = 1500 (`--ref bot-v0`, zusammengeführt mit `--from a.jsonl,b.jsonl`). Damit sind die Zahlen
+absolut zur Referenz: frogOtk 1471, gigavise 1483, gigaviseDamien 1481, jinzoOtk 1728, jinzoOtkCyberdueler 1744, blackwing 1849,
+blackwingLotario 1862 (bot-v0 auf denselben Decks: 1354, 1193, 1022, 1694, 1683, 1755, 1798). Vorher/nachher je Änderung:
+`docs/ai/deck-indicators.md`, Abschnitt „Phase 2: Verbesserungen“. Die Tabelle unten ist der ältere Selbstspiel-Lauf (Phase 1).
+
+## Ergebnis Phase 1 (aktueller Bot auf beiden Seiten, 40 Seeds × 42 Paare = 1680 Partien, 34 offen)
 
 | Deck | leope | elo | **bt (empfohlen)** | ± | Siegquote (95 % Wilson) | Partien |
 |---|---|---|---|---|---|---|
@@ -95,8 +103,8 @@ node --no-warnings scripts/arena/rating.test.mjs
 - **Annahme „alle Decks gleich stark“:** Ohne sie lassen sich Deck und Bot aus reinem Selbstspiel nicht trennen. Ist ein Deck
   wirklich schwächer, erscheint das hier als Bot-Lücke.
 - **Anker „bestes Deck = 1500“** ist eine Obergrenze: Auch Blackwing spielt der Bot nicht perfekt. Eine gleichmäßige Verbesserung
-  des Bots auf allen Decks ändert `bt` nicht. Abhilfe: Referenz-Bot in die Liga (`--botB bot-v0 --ref bot-v0`). Der eingefrorene
-  Bot braucht den git worktree `.arena/bot-v0` (legt `watch.mjs` beim ersten Aufruf an), in diesem Lauf nicht vorhanden.
+  des Bots auf allen Decks ändert `bt` nicht. Abhilfe: Referenz-Bot in die Liga (`--botB bot-v0 --ref bot-v0`, siehe Stand nach Phase 2). Der eingefrorene
+  Bot braucht den git worktree `.arena/bot-v0` (legt `watch.mjs` beim ersten Aufruf an).
 - **Nicht transitiv:** Bradley-Terry nimmt eine Stärke je Deck an. Echte Matchups sind einseitig (gigavise gegen blackwing 0/40)
   und teils Schere-Stein-Papier. Das Rating ist ein Mittel über das Feld der 7 Decks, keine Matchup-Tabelle.
 - **Selbstspiel-Spiegel:** Der Gegner ist immer derselbe Bot. Spielt der Bot ein Deck schlecht, spielt er es auch als Gegner

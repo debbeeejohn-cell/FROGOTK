@@ -191,3 +191,99 @@ Aktionsgrenze 15 für Frosch-Züge. Jede Änderung mit `scripts/bot-eval.mjs` (g
 - Seeds 1..30 je Paar sind für beide Seiten dieselben Partien (A und B derselben Partie sind nicht unabhängig).
 - comboFailed misst nur „Synchro-Ziel kam“; Linien ohne Synchro (Pot of Avarice + Des Frog) zählen als gescheitert.
 - `plan.removal[].waste` ist in der aktuellen Plan-Datei Prosa und wird nicht ausgewertet; nur die Wert-Heuristik greift.
+
+## Phase 2: Verbesserungen
+
+Stand 14.12.2026. Jede Änderung einzeln in `js/decide.js`, zuerst als Fall in `js/duel-core.test.mjs`, dann gemessen.
+
+**Messung:** gepaart, gleiche Seeds. Der aktuelle Bot spielt jedes Deck gegen den eingefrorenen `bot-v0` (alle 42 Paare ohne Spiegel,
+beide Richtungen: `ladder.mjs --botB bot-v0` und `--botA bot-v0`, je 30 Seeds ab 1001 = 2520 Partien je Lauf). Basis ist der Stand
+vor der Änderung. Ein Paar = dieselbe Partie (Deckpaar, Seite, Seed) mit Basis und Variante; „+/−“ zählt die Paare, die nur die
+Variante bzw. nur die Basis gewinnt, p = exakter Vorzeichentest (`scripts/arena/stats.mjs`). bt = Bradley-Terry mit Anker
+Mittel(`deck@bot-v0`) = 1500. Behalten nur, wenn insgesamt nicht schlechter und mindestens ein Deck klar besser.
+Abschlussmessung auf frischen Seeds 9001–9040 (3360 Partien), siehe unten.
+
+| # | Änderung | frogOtk | gigavise | gigaviseDamien | jinzoOtk | jinzoOtkCyberdueler | blackwing | blackwingLotario | gesamt +/− (p) | Ergebnis |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Tributbeschwörung Stufe 5+, wenn ATK > billigste Tribute (`tributeCost`); ohne Tribut angebotene (Sirocco, Gemini) immer; `SELECT_TRIBUTE` billigste zuerst | 28→35 % (+32/−7) | 14→21 % (+34/−10) | 13→21 % (+40/−9) | 66→68 % (+14/−7) | 66→70 % (+15/−3) | 79→84 % (+23/−5) | 76→83 % (+30/−6) | 188/47 (4e-21) | **behalten** (1c3ce90) |
+| 2 | `SPELL_WHEN`: Foolish Burial, One for One, Gold Sarcophagus, Reinforcement, Moray, Salvage ab 2 Zielen, Hidden Armory ohne lohnende Normalbeschwörung, Overload Fusion ab 3 Maschinen, Supervise mit Gemini, Mark of the Rose / Mind Control; Kartenwahl nur auf dem Gegnerfeld nach Wert | 35→40 % (+36/−17) | 21→34 % (+72/−23) | 21→33 % (+69/−26) | 68→72 % (+24/−11) | 70→74 % (+30/−15) | 84→85 % (+2/−1) | 83→83 % (+1/−3) | 234/96 (2e-14) | **behalten** (6c18a6a) |
+| 2a | dazu Allure of Darkness nur mit zweitem FINSTERNIS-Monster oder anderer Normalbeschwörung | gleich | gleich | gleich | gleich | 2/2 | **8:0 schlechter** (p 0,008) | 4/2 | – | **verworfen**, Allure bleibt „immer“ |
+| 3 | Synchros (Extra Deck) von `MAX_BOARD_INTO_BACKROW` ausnehmen | 2/2 | 7/4 | 4/3 | 1/0 | 1/0 | 1/2 | 1/3 | 17/14 (0,72) | **verworfen** (kein Deck klar besser) |
+| 4 | Effekte offener Dauerzauber (Miracle Fertilizer) als `effect` | gleich | 34→43 % (+31/−2) | 33→39 % (+24/−5) | +6/−2 | +1/−3 | gleich | gleich | 62/12 (3e-9) | **behalten** (cb0b484) |
+| 4a | dazu Friedhofseffekte (Fishborg Blaster, Plaguespreader) | 8/14 | 0/0 | 0/0 | 0/0 | 1/4 | 5/0 | 1/1 | 15/19 gegen 4 ohne (0,61) | **verworfen** (keine Wirkung, Frosch tendenziell schlechter; Abwurfkosten nimmt der Bot blind die erste Handkarte) |
+| 5 | Icarus Attack zusätzlich im eigenen Zug, wenn 2 Gegnerkarten und ein lohnendes Ziel da sind | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 1/2 | 5/3 | 6/5 (1,0) | **verworfen** |
+| 6 | Ziel über beide Felder (Dark Armed Dragon, Caius) nach Wert statt erste Gegnerkarte | 0/0 | 0/1 | 2/0 | 1/0 | 0/0 | 1/1 | 1/3 | 5/5 (1,0) | **verworfen** |
+| 7 | Heavy Storm nur mit Folgeangriff (Edison-Videos B1/F10/G8/J2) | 4/3 | 5/4 | 2/3 | 0/2 | 2/4 | 0/1 | 0/2 | 13/19 (0,38) | **verworfen** |
+| 8 | Höchstens eine gesetzte Falle (`MAX_BACKROW = 1`, Videos B5/J4) | 4/2 | 19/26 | 17/18 | 0/0 | 16/10 | **12/36** | **20/41** | 88/133 (0,003) | **verworfen** (schadet Blackwing klar) |
+
+Bei 1, 2 und 4 steht die Siegquote gegen bot-v0 vorher→nachher mit (+/−); sonst nur +/−. „Siegfenster für Icarus in der End Phase
+des Gegners“ lässt sich ohne Änderung an `js/duel-core.js` nicht bauen: `wantsChain` öffnet freiwillige Kettenfenster nur in der End
+Phase der Bot-Seite (Seite B). Verworfene Diffs liegen nicht im Repo, sie stehen hier beschrieben.
+
+### Abschluss: frische Seeds 9001–9040 gegen bot-v0 (Stand 1a1b297 → cb0b484)
+
+```
+node --no-warnings scripts/arena/ladder.mjs --seeds 40 --base 9001 --botB bot-v0 --ref bot-v0 --out /tmp/nv.jsonl --ratings /tmp/nv.json
+node --no-warnings scripts/arena/ladder.mjs --seeds 40 --base 9001 --botA bot-v0 --ref bot-v0 --out /tmp/vn.jsonl --ratings /tmp/vn.json
+node --no-warnings scripts/arena/ladder.mjs --from /tmp/nv.jsonl,/tmp/vn.jsonl --ref bot-v0      # → data/deck-ratings.json
+```
+
+| Deck | Siegquote gegen bot-v0 vorher | nachher | +/− Paare | p | bt vorher | bt nachher | ± |
+|---|---|---|---|---|---|---|---|
+| frogOtk | 27,1 % | 41,7 % | 88/18 | 3e-12 | 1299 | 1471 | 22 |
+| gigavise | 13,1 % | 39,0 % | 139/15 | 2e-26 | 1148 | 1483 | 21 |
+| gigaviseDamien | 10,6 % | 36,9 % | 132/6 | 5e-32 | 1106 | 1481 | 20 |
+| jinzoOtk | 70,0 % | 70,6 % | 31/28 | 0,79 | 1710 | 1728 | 21 |
+| jinzoOtkCyberdueler | 65,4 % | 72,1 % | 53/21 | 0,0003 | 1668 | 1744 | 21 |
+| blackwing | 75,6 % | 81,7 % | 36/7 | 9e-6 | 1767 | 1849 | 23 |
+| blackwingLotario | 78,7 % | 83,5 % | 33/10 | 0,0006 | 1802 | 1862 | 23 |
+| gesamt | | | 512/105 | 3e-65 | | | |
+
+Siegquote = Siege / alle 480 Partien des Decks (offene zählen als Nicht-Sieg). bt vorher und nachher sind zwei getrennte Fits mit
+demselben Anker (Mittel der sieben `deck@bot-v0` = 1500), also vergleichbar. jinzoOtk bewegt sich als einziges Deck nicht.
+
+### Indikatoren vorher (Phase 1) → nachher (cb0b484), `deck-report.mjs 30`, Selbstspiel, dieselben Seeds 1–30
+
+| Deck | Normalbeschwörung ungenutzt je Zug | Stufe 5+ ungenutzt je Zug | Schlüsselkarte tot (Partien) | Entfernung verschwendet je Ziel | Kill-Zug | Schaden/Zug | tote Hand bei Niederlage | offen |
+|---|---|---|---|---|---|---|---|---|
+| frogOtk | 18 → 5 % | 29 → 5 % | 96 → 81 % | 7 → 2 % | 9,1 → 7,4 | 468 → 587 | 4,7 → 2,9 | 3 → 0 % |
+| gigavise | 22 → 5 % | 65 → 7 % | 93 → 71 % | 5 → 3 % | 9,8 → 6,5 | 259 → 605 | 4,3 → 2,1 | 10 → 1 % |
+| gigaviseDamien | 21 → 5 % | 61 → 7 % | 93 → 74 % | 7 → 3 % | 9,5 → 6,4 | 273 → 668 | 4,3 → 2,6 | 7 → 0 % |
+| jinzoOtk | 19 → 8 % | 43 → 23 % | 80 → 58 % | 7 → 6 % | 6,0 → 5,4 | 1213 → 1241 | 3,4 → 2,7 | 0 → 0 % |
+| jinzoOtkCyberdueler | 21 → 7 % | 51 → 21 % | 73 → 40 % | 13 → 6 % | 5,7 → 4,9 | 1327 → 1388 | 2,7 → 1,5 | 0 → 0 % |
+| blackwing | 18 → 2 % | 34 → 4 % | 78 → 63 % | 7 → 6 % | 5,7 → 5,7 | 1384 → 1422 | 1,9 → 1,1 | 1 → 0 % |
+| blackwingLotario | 24 → 4 % | 39 → 11 % | 80 → 64 % | 7 → 4 % | 5,7 → 5,7 | 1422 → 1401 | 1,8 → 1,1 | 0 → 0 % |
+
+Dazu: „Sieg später als Plan“ gigavise 80 → 58 %, gigaviseDamien 79 → 51 %; Combo ohne Linie gigavise 73 → 61 %, jinzoOtk 45 → 37 %.
+Unverändert oder schlechter: Friedhofseffekt ungenutzt (bewusst, 4a), Extra Deck ungenutzt je Zug bei gigavise 12 → 24 % (mehr
+Gelegenheiten, weil Gigaplant jetzt liegt), Aktionsgrenze frogOtk 3 → 6 % (längere Züge). Die Siegquoten im Selbstspiel bleiben um
+50 % (beide Seiten wurden besser); die Verbesserung zeigt nur die Messung gegen bot-v0.
+
+### Edison-Videos (`/mnt/project-files/edison-replays/video-entscheidungen.md`)
+
+- Umgesetzt und gemessen: B1/F10/G8/J2 (Heavy Storm nur mit Folgeangriff, Nr. 7, verworfen), B5/J4 (eine Falle, Nr. 8, verworfen),
+  B8 teilweise (Icarus im eigenen Zug, Nr. 5, verworfen). G5 (Hidden Armory halten) ist in Nr. 2 als „nur ohne lohnende
+  Normalbeschwörung“ enthalten.
+- Neue Goldfälle in `data/scenarios/videos.json`: `video-b1-heavy-vor-angriff` (besteht), `video-b5-eine-falle` (offen),
+  `video-f4-avarice-froesche` (offen: der Bot gibt bei Pot of Avarice die ersten fünf Karten zurück; PR 7 baut dafür `KEEP`).
+- Nicht angefasst: Zählen vor dem OTK (F2/F3), um Gorz/Battle Fader spielen (F7/F9/F11), Kettenreihenfolge (G3), Feld statt Schaden
+  im ersten Zug (G2): brauchen Vorausrechnung oder Deckpläne (PR 7: `js/frog-plan.js`, `js/combo-search.js`).
+
+### Nächste Schritte (aus dem Indikatorbericht nach Phase 2)
+
+1. Abwurf- und Kostenwahl aus der eigenen Hand (Fishborg, One for One, Moray, Allure): heute die erste Karte. PR 7 bringt `KEEP` für
+   Frog-Karten; danach Friedhofseffekte (4a) neu messen.
+2. jinzoOtk: Bomben (Jinzo, Caius, Overload Fusion) noch in 67 % der Partien ungenutzt; Stufe 5+ ungenutzt 23 % je Zug.
+3. gigavise: Supervise als Bombe 206× ungenutzt, D.D.R. tot (171×).
+
+### Konfliktstellen mit PR 7 (`claude/frog-otk-plan`)
+
+- `SPELL_WHEN`: beide fügen Salvage, Moray of Greed, One for One, Foolish Burial hinzu, mit anderer dritter Parameterform
+  (PR 7: Liste der Handnamen, hier: Objekt `x` mit hand/gy/field/summonable). Beim Merge eine Form wählen (`x.hand` enthält die Daten).
+- `mainCandidates`: Zeile `m.summons.forEach` (hier Tribut-Regel) und Zeile `m.activates … L.MZONE` (PR 7: `|| L.GRAVE`, hier:
+  `|| faceUpST(c)`; Friedhof war hier ohne Wirkung).
+- `botPlay`: beide fügen vor `if (m.type === M.SELECT_CARD)` einen Block ein. PR 7 beantwortet `SELECT_TRIBUTE` mit `keepOrder`
+  (gibt für Karten ohne KEEP-Eintrag die Engine-Reihenfolge zurück, nie null). Dann greift die Regel „billigste Tribute“ hier nie:
+  `keepOrder` bei Gleichstand nach ATK ordnen oder die Tribut-Regel zuerst prüfen.
+- Kopfkommentar von `botPlay` („ponytail: no tribute summons …“) beide geändert.
+- `scripts/arena/scenarios.test.mjs`: beide heben die Grenze auf 40 (gleiche Zeile, gleicher Inhalt).
