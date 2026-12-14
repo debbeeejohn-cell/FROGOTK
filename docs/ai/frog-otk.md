@@ -18,6 +18,30 @@ Frog OTK ist kein Beatdown: Der Bot baut eine Linie auf und rennt absichtlich in
 - Zauber Salvage, Moray of Greed, One for One und Foolish Burial (die letzten zwei nur mit Frog-Futter auf der Hand), Effekte aus dem
   Friedhof (Fishborg), Aktionsgrenze 40 statt 15 (eine Linie braucht 25 bis 40 Aktionen), an der Grenze angreifen statt End Phase.
 
+- **Combo-Suche** (`js/combo-search.js`): Am Anfang der Hauptphase sucht der Bot in einer Probewelt eine Folge von Entscheidungen,
+  die den Gegner in diesem Zug auf 0 bringt, und spielt sie im echten Duell nach Kartennamen nach. Damit braucht nicht jede Line aus
+  der Tabelle eigenen Code: Die Suche probiert, die Regeln aus dem Video geben die Reihenfolge vor (Monstereffekte und Beschwörungen
+  vor Synchros; Synchro nach Lage: Monster in Angriff → Armory Arm, Colossal; verdeckt → Black Rose; leer → Goyo, Brionac; Tuner
+  auf dem Feld behalten; Colossal-Trigger annehmen; stärkster Angreifer zuerst). Probewelt: nur was der Bot sehen darf (js/lookahead.js
+  `snapshot`), Gegnerhand leer. Budget 60 Probeduelle (ca. 1,5 s), höchstens 2 Suchen je Zug, nur für Decks mit Frog-Karten.
+  Zum Messen: Umgebungsvariable `COMBO_BUDGET`.
+
+## Lines aus dem Video als Szenarien (`data/scenarios/frog-otk.json`)
+
+Hand jeweils so groß, wie die Zählregel für die Line verlangt.
+
+| Szenario | Line (CSV) | Ergebnis |
+|---|---|---|
+| `frog-open-8k` | Open 8k: Goyo + Brionac + Des + Swap | gewinnt |
+| `frog-lil-arm` | Lil-Arm: Gegner mit 500-ATK-Monster | gewinnt |
+| `frog-duped` | Duped!: Dupe Frog des Gegners in Angriff | gewinnt |
+| `frog-colossal-arm` | Colossal-Arm aus fertigem Aufbau | gewinnt (js/frog-plan.js) |
+| `frog-kiss-rose` | Kiss from a Rose: verdeckter Dupe Frog | offen: Suche findet sie erst mit ca. 1000 Probeduellen |
+| `frog-anti-tyt` | Anti-Tyt: 2800-ATK-Monster | offen |
+| `frog-colossal-gorz` | Colossal-Arm aus der Hand gegen Gorz | offen: erst Armory Arm, dann Colossal braucht Vorausplanung der Stufen |
+
+Nicht als Szenario: die Gorz-, Necro-, Kalut- und Tyt-Varianten (brauchen eine Gegnerhand in der Probewelt) und Amma-killahs.
+
 ## Messung (14.12.2026, gleiche Seeds, vorher = main b1c90c2)
 
 | Messung | vorher | nachher |
@@ -29,8 +53,12 @@ Frog OTK ist kein Beatdown: Der Bot baut eine Linie auf und rennt absichtlich in
 | `scripts/bot-eval.mjs 50`: frogOtk-Bot gegen Zufallsspieler | 14/50 | 22/50 |
 | `scripts/bot-eval.mjs 50`: gigavise-Bot | 2/27 beendete | 3/28 beendete |
 
+Mit Combo-Suche (Goldfish frogOtk, 100 Seeds): 78 Siege, Median-Siegzug 9, Siege im 2. Bot-Zug (Zug 3): 4. Ohne Suche: 71 / 11 / 0.
+Budget 250 statt 60 (40 Seeds): 34 statt 32 Siege, Median 7 statt 9, dreifache Rechenzeit (24 s statt 8 s je Partie).
+Andere Decks unverändert (Suche nur mit Frog-Karten).
+
 ## Offen
 
-- `frog-open-8k` (Szenario, `erwartet: offen`): die Standard-Linie über Des Frogs, Goyo und Brionac. Braucht Zählen der Materialien
-  vor dem Start (Zählregel aus dem Video) und einen Plan je Linie aus der CSV.
-- Kein Sieg bis Zug 4 im Goldfish: Der Bot startet die OTK noch nicht aus der Starthand.
+- Die drei offenen Szenarien oben. Ansatz: Suche zielgerichteter machen (Zielbrett aus der CSV als Bewertung statt nur Sieg ja/nein).
+- Im Goldfish gewinnt der Bot erst selten im 2. Zug: Viele Hände brauchen eine Line, die mit 60 Probeduellen nicht gefunden wird.
+- Gegnerhand (Gorz, Kalut, Crow) kennt die Probewelt nicht.

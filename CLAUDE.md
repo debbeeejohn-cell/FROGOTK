@@ -52,6 +52,9 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     deshalb prüft `speed()` sie selbst).
   - `js/decide.js`: Entscheidungen des aktiven Bots (Merkmale, Score, Angriffsregel).
   - `js/frog-plan.js`: Frog-OTK-Linie Colossal-Arm (rennt absichtlich in ein Monster), Regeln und Messung in `docs/ai/frog-otk.md`.
+  - `js/combo-search.js`: Frog-Bot sucht am Zuganfang in einer Probewelt eine Line, die diesen Zug gewinnt (Lines aus dem Video),
+    und spielt sie nach. Läuft vor `frog-plan.js`, Budget 60 Probeduelle (`COMBO_BUDGET`). Szenarien in `data/scenarios/frog-otk.json`
+    (Feld `botDeck`: Rest der Deckliste liegt im Deck).
     `scripts/arena/goldfish.mjs [deck] [n] [gegner]`: Bot gegen passiven Gegner, Siege und Sieg-Zug.
   - `js/guess.js`: Schätzung verdeckter Karten aus Decklist, offen gesehenen Karten, Zone und Setz-Tendenz
     (`data/set-tendencies.json`). Messung gegen die Engine: `node --no-warnings scripts/guess-eval.mjs`.

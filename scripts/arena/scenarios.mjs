@@ -22,7 +22,7 @@ async function load() {
   const id = new Map(json('cards.json').cards.map((c) => [c.name, c.id]));
   const decks = json('decks.json');
   const codes = (deck) => ({ main: deck.main.flatMap((c) => Array(c.count).fill(id.get(c.card))), extra: (deck.extra || []).flatMap((c) => Array(c.count).fill(id.get(c.card))) });
-  env = { lib: await loadCore(), table, scripts, id, me: codes(decks.frogOtk), bot: codes(decks.blackwing) };
+  env = { lib: await loadCore(), table, scripts, id, me: codes(decks.frogOtk), bot: codes(decks.blackwing), deck: (name) => codes(decks[name]) };
   return env;
 }
 
@@ -48,10 +48,18 @@ const CHECKS = {
 };
 
 export async function runScenario(spec, botOpts = { botPlays: true }) {
-  const { lib, table, scripts, id, me, bot } = await load();
+  const { lib, table, scripts, id, me, deck } = await load();
+  const bot = spec.botDeck ? deck(spec.botDeck) : (await load()).bot; // Deckliste des Bots (seine Combo-Suche kennt den Inhalt)
   const code = (name) => id.get(name) ?? (() => { throw new Error(`Karte unbekannt: ${name}`); })();
   const cards = spec.karten.map((k) => ({ side: k.seite, code: code(k.karte), location: LOC[k.ort], sequence: k.platz ?? 0, position: POS[k.lage] ?? P.FACEDOWN }));
   for (const side of ['me', 'bot']) for (let i = 0; i < 6; i += 1) cards.push({ side, code: code(FILLER[side]), location: L.DECK, sequence: 0, position: P.FACEDOWN_DEFENSE });
+  if (spec.botDeck) { // der Rest der echten Deckliste liegt unter den Szenario-Karten, statt Füllkarten
+    const rest = [...bot.main];
+    for (const c of cards.filter((x) => x.side === 'bot')) { const at = rest.indexOf(c.code); if (at >= 0) rest.splice(at, 1); }
+    cards.splice(0, cards.length, ...cards.filter((x) => !(x.side === 'bot' && x.code === code(FILLER.bot))));
+    cards.unshift(...rest.map((c) => ({ side: 'bot', code: c, location: L.DECK, sequence: 0, position: P.FACEDOWN_DEFENSE })));
+    if (!cards.some((x) => x.side === 'bot' && x.location === L.EXTRA)) cards.push(...bot.extra.map((c) => ({ side: 'bot', code: c, location: L.EXTRA, sequence: 0, position: P.FACEDOWN_DEFENSE })));
+  }
   const name = (c) => table.name(c.code);
   const steps = [...(spec.ich ?? [])];
   const ctx = { asked: [], table };

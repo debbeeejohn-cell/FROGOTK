@@ -1,6 +1,7 @@
 // Bot-Entscheidungen: wählt unter den legalen Aktionen, die die Engine anbietet. Die Regeln bestimmt die Engine.
 // Phase 1 des Entscheidungsmoduls: die bisherige Heuristik, unverändert, nur an einen eigenen Ort verschoben.
 import { frogPlan } from './frog-plan.js';
+import { comboPlay } from './combo-search.js';
 import { OcgLocation as L, OcgPosition as P, OcgMessageType as M, OcgResponseType as R, SelectIdleCMDAction as IDLE, SelectBattleCMDAction as BATTLE } from '../vendor/ocgcore/index.js';
 
 const ZONES = 5;
@@ -130,6 +131,10 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
  * ponytail: no tribute summons and no per-deck combo plans; add a plan table per deck when needed.
  */
 export function botPlay(m, table, g) {
+  // Frog OTK: erst eine Line suchen, die diesen Zug gewinnt (js/combo-search.js), dann Colossal-Arm, dann die Faustregeln
+  const isFrog = (g.isFrog ??= [...g.view()[g.bot].hand, ...g.view()[g.bot].extra].some((c) => /Frog|Fishborg|Substitoad/.test(table.name(c.code))));
+  const combo = isFrog ? comboPlay(m, table, g, g.opts) : undefined;
+  if (combo) return combo;
   const planned = frogPlan(m, table, g);
   if (planned) return planned;
   const view = g.view(); const mine = view[g.bot]; const theirs = view[g.me];

@@ -109,6 +109,7 @@ export function newGame(opts) {
     me: ME, bot: BOT, lp: [0, 1].map((p) => opts.start?.lp[p === ME ? 'me' : 'bot'] ?? 8000), turn: 0, active: null, phase: 0, winner: null,
     log: [], events: [], frames: [], errors: [], prompt: null, hint: '', error: ''
   };
+  Object.defineProperty(g, 'opts', { value: opts }); // für die Combo-Suche des Bots (js/combo-search.js), nicht aufzählbar
   const team = (p) => ({ drawCountPerTurn: 1, startingDrawCount: opts.start ? 0 : p === ME ? Math.max(0, 5 - hand.length) : 5, startingLP: g.lp[p] });
   const h = lib.createDuel({
     flags: OcgDuelMode.MODE_MR1, // Master Rule 1 = 2010 rules (Edison): first player draws, no Extra Monster Zones
@@ -146,6 +147,7 @@ export function newGame(opts) {
       case M.HINT:
         if (m.hint_type === HINT_SELECTMSG && m.player === ME) g.hint = table.text(m.hint);
         if (m.hint_type === HINT_SELECTMSG && m.player === BOT) g.botHint = Number(m.hint); // Art der nächsten Bot-Auswahl (js/decide.js keepOrder)
+        if (m.hint_type === HINT_SELECTMSG && m.player === ME) g.meHint = Number(m.hint); // dasselbe für meine Seite (js/combo-search.js)
         break;
       case M.NEW_TURN: g.botActs = 0; g.attackBy = null; g.attackInfo = null; g.turn += 1; g.active = m.player; say(`— Zug ${g.turn}: ${who(m.player)} —`); break;
       case M.NEW_PHASE: g.phase = m.phase; g.attackBy = null; g.attackInfo = null; break;
