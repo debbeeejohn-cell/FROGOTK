@@ -17,6 +17,6 @@
   },
   "riskMitigated": 0.3,
   "lethalMin": 0.75,
-  "lethalBudget": 100,
-  "live": "Nur für advisorHook({ live: true }) (js/advisor/live.js): risk = Gewicht des erwarteten Verlusts durch gesetzte Gegnerkarten, riskMitigated = Faktor, wenn der Bot eine Antwort hält, lethalMin = Mindestquote der Welten für einen Gewinnerzug, lethalBudget = Starts je Gewinnersuche."
+  "lethalBudget": 40,
+  "live": "Nur für advisorHook({ live: true }) (js/advisor/live.js): risk = Gewicht des erwarteten Verlusts durch gesetzte Gegnerkarten, riskMitigated = Faktor, wenn der Bot eine Antwort hält, lethalMin = Mindestquote der Welten für einen Gewinnerzug, lethalBudget = Starts der Gewinnersuche je Zug."
 }

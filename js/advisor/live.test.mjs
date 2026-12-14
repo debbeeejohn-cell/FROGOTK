@@ -143,6 +143,11 @@ assert.ok(toad.value > 0 && toad.threats[0].card === 'Bottomless Trap Hole', 'Su
 // Vorfilter: Monster aus der eigenen Decklist zählen mit (Frösche kommen aus dem Deck aufs Feld)
 const empty = { me: 0, bot: 1, phase: 4, lp: [8000, 8000], view: () => [side(), side()] };
 assert.ok(bound(empty, { type: M.SELECT_IDLECMD }, { table, bot: { main: many('Des Frog', 3) } }) >= 3 * 1900, 'deck monsters are in the bound');
+assert.equal(bound(empty, { type: M.SELECT_IDLECMD }, { table, bot: { main: many('Des Frog', 3) } }, kb), 0, 'without a searcher in hand or field no deck monster counts');
+const withHand = (codes) => ({ ...empty, view: () => [side(), side({ hand: codes.map((code) => ({ code })) })] });
+assert.equal(bound(withHand([n('Blackwing - Shura the Blue Flame')]), { type: M.SELECT_IDLECMD }, { table, bot: { main: [] } }, kb), 1800, 'one body from the hand');
+assert.equal(bound(withHand([n('Limiter Removal')]), { type: M.SELECT_IDLECMD }, { table, bot: { main: [] } }, kb), Infinity, 'an OTK enabler in hand always searches');
+assert.equal(bound(withHand([n('Dark Armed Dragon')]), { type: M.SELECT_IDLECMD }, { table, bot: { main: [] } }, kb), 2800, 'DAD is one body (its removal does not raise the bound)');
 
 function near(x, y, msg) { assert.ok(Math.abs(x - y) < 1e-9, `${msg}: ${x} !~ ${y}`); }
 

@@ -89,10 +89,12 @@ export function branch(opts, start, first, live = null) {
   const botHook = (m, g) => {
     const own = m.type === M.SELECT_IDLECMD || (live && m.type === M.SELECT_BATTLECMD);
     if (!own || g.turn !== 2 || after) return undefined;
-    if (live && k < live.trail.length) return replay(m, live.trail[k++], g) ?? fail(m);
+    // misfit: die Welt passt nicht zum echten Spiel (vor der Aktion), für jeden Kandidaten gleich; evaluateMain überspringt sie dann.
+    const misfit = (x) => { if (live) live.misfit = true; return fail(x); };
+    if (live && k < live.trail.length) return replay(m, live.trail[k++], g) ?? misfit(m);
     if (m.type !== M.SELECT_IDLECMD) return fail(m);
     if (!before) {
-      if (live && !live.check(g)) return fail(m);
+      if (live && !live.check(g)) return misfit(m);
       before = snap(g);
       return replay(m, first, g) ?? fail(m);
     }
@@ -101,7 +103,7 @@ export function branch(opts, start, first, live = null) {
   };
   let g = null;
   try {
-    g = newGame({ lib, table, scripts, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: STOP_TURN });
+    g = newGame({ lib, table, scripts, lean: true, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: STOP_TURN });
     const mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot }); // der Gegner, nach den Regeln des Bots gespielt
     let turn = 0;
     for (let i = 0; g.prompt && !after && !failed && i < MAX_STEPS; i += 1) {
@@ -131,8 +133,13 @@ export function evaluateMain(opts, g, m, ctx, { worlds = 4, live = null } = {}) 
   for (let w = 0; w < worlds; w += 1) {
     const rand = seededRandom(seedWords(...opts.seed, g.turn, w));
     const start = snapshot(view, info, rand);
+    const seen = new Map(); // gleiche Karte zweimal auf der Hand = gleiche erste Aktion: einmal messen
+    const here = live && { ...live, misfit: false };
     for (const c of list) {
-      const r = branch(opts, start, c.first, live);
+      if (here?.misfit) break;
+      const key = JSON.stringify(c.first);
+      if (!seen.has(key)) seen.set(key, branch(opts, start, c.first, here));
+      const r = seen.get(key);
       if (r) samples.get(c.key).push(measure(r.before, r.after, ctx));
     }
   }

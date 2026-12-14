@@ -76,7 +76,7 @@ Schalter: `advisorHook(opts, weights, { live: true, kb })`, Brücke `POST /new {
   (seine gezogenen Fallen aktiviert er). Jede gefundene Line wird in allen Welten nachgespielt: Quote = Siege / max(messbare
   Welten, Untergrenze), Untergrenze = max(min(Welten, 2), Welten/2). Zerbricht die Line in einer passenden Welt (Falle zerstört
   das Schlüsselmonster), zählt das als Niederlage; nur Welten, die nicht zum echten Spiel passen, fallen heraus.
-  Gewählt wird die robusteste Line (höchste Quote, dann die kürzere), gesammelt bis `lethalBudget` Starts oder 100 % in allen
+  Gewählt wird die robusteste Line (höchste Quote, dann die kürzere), gesammelt bis `lethalBudget` Starts je Zug oder 100 % in allen
   Welten. Ab
   `lethalMin` spielt der Bot sie, nichts überstimmt das (Log `kind: "lethal"`, „tödlich in 3 von 4 Welten“).
 - **Risiko aus der Kontext-Datenbank** (`data/card-context.json`, `js/advisor/context.js`). Je verdeckter Gegnerkarte in der

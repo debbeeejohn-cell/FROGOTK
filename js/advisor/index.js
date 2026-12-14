@@ -55,14 +55,15 @@ export function advisorHook(opts, weights, { worlds = 4, chain = true, live = fa
       // Der Hook antwortet selbst (auch im Rückfall), damit jede Antwort im Trail steht. Zuerst die Gewinnersuche: Ein gefundener
       // Gewinnerzug mit Quote >= lethalMin wird gespielt, keine andere Bewertung (auch nicht decide.js) überstimmt ihn.
       // Aktionslimit wie in decide.js (Effekt-Schleifen): darüber nur noch Faustregeln, ohne Suche und Messung.
-      if (g.liveTurn !== g.turn) { g.liveTurn = g.turn; g.liveActs = 0; }
+      if (g.liveTurn !== g.turn) { g.liveTurn = g.turn; g.liveActs = 0; g.lethalSpent = 0; }
       if (m.type === M.SELECT_IDLECMD) g.liveActs += 1;
       if (g.liveActs > MAX_ACTIONS_PER_TURN) {
         const r = botPlay(m, opts.table, g) ?? botAnswer(m, opts.table, g);
         record(g, m, r);
         return r;
       }
-      const lethal = findLethal(opts, g, m, ctx, { worlds, budget: weights.lethalBudget ?? 100 });
+      const left = (weights.lethalBudget ?? 100) - g.lethalSpent; // Budget je Zug: eine erfolglose Suche wiederholt sich sonst an jeder Frage
+      const lethal = left > 0 ? findLethal(opts, g, m, ctx, { worlds, budget: left, kb }) : null;
       const win = lethal && lethal.rate >= (weights.lethalMin ?? 0.75) ? replay(m, lethal.first, g) : null;
       if (lethal) (g.advisorLog ??= []).push(entry(g, 'lethal', { phase: g.phase, plan: lethal.plan, wins: lethal.wins, of: lethal.worlds, rate: lethal.rate, starts: lethal.starts, chosen: win ? `tödlich in ${lethal.wins} von ${lethal.worlds} Welten` : null }));
       const r = win ?? (m.type === M.SELECT_IDLECMD ? mainLive(g, m) : undefined)

@@ -1,5 +1,5 @@
 {
-  "Des Frog": {"id":84451804,"roles":["beater","wincon"],"value":2,"synergy":["Substitoad","Swap Frog","Dupe Frog"],"notes":"Kernkarte der Frog-OTK, wird über Substitoad/Swap Frog als Frosch aufs Feld gebracht"},
+  "Des Frog": {"id":84451804,"roles":["beater","wincon"],"value":2,"enables":["otk"],"synergy":["Substitoad","Swap Frog","Dupe Frog"],"notes":"Kernkarte der Frog-OTK, wird über Substitoad/Swap Frog als Frosch aufs Feld gebracht"},
   "Dupe Frog": {"id":46239604,"roles":["search","protection","floater"],"does":["lock"],"value":1,"synergy":["Swap Frog","Des Frog"],"notes":"Gegner kann nur ihn angreifen; sucht beim Verlassen des Feldes einen Frosch"},
   "Substitoad": {"id":20663556,"roles":["bomb","extender","protection"],"value":3,"enables":["otk","Des Frog"],"synergy":["Swap Frog","Des Frog","Treeborn Frog"],"notes":"Tribut für Frosch aus dem Deck, beliebig oft; Frösche überleben Kämpfe"},
   "Swap Frog": {"id":9126351,"roles":["starter","extender","search"],"value":2,"synergy":["Substitoad","Dupe Frog","Treeborn Frog"],"notes":"Starter: schickt Frosch ins Grab, zusätzliche Normalbeschwörung"},

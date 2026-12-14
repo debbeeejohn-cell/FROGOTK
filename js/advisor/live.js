@@ -184,25 +184,34 @@ const MAX_DEPTH = 3;
 const MAX_STEPS = 120;
 
 /**
- * Obere Schranke des Schadens in diesem Zug aus Daten, die der Bot kennt: ATK eigener Monster (bzw. der Angreifer in der Battle
- * Phase) + die stärksten Monster aus Hand, Extra Deck und eigener Decklist (Beschwörungen aus dem Deck: Substitoad, Swap Frog), so
- * weit Zonen frei sind, + das stärkste offene Gegnermonster (Übernahme wie Brain Control).
- * ponytail: ATK-Erhöhungen und Burn fehlen; Main 2 gilt als 0 (kein Angriff mehr). Mit der Decklist filtert das nur noch bei
- * hohen Gegner-LP; genauer wäre „nur Deckmonster, die eine Karte in Hand/Feld holen kann“.
+ * Obere Schranke des Schadens in diesem Zug aus Daten, die der Bot kennt. Körper = eigene Monster + Monster auf der Hand + je eine
+ * Karte, die suchen, ziehen oder nachlegen kann (Rolle in der Kontext-DB), höchstens 5. Ihr Wert: die stärksten ATK aus Feld, Hand,
+ * eigener Decklist (so viele wie Sucher) und Extra Deck (ein Synchro braucht 2 Körper, also höchstens Körper/2), dazu das stärkste
+ * offene Gegnermonster (Übernahme wie Brain Control). Gegnermonster blocken in der Schranke nicht, Entfernen ändert sie also nicht.
+ * Liegt eine Karte in Hand oder Feld, die laut Kontext-DB eine OTK ermöglicht und kein Entferner ist (Substitoad, Des Frog, Limiter
+ * Removal, Future/Overload Fusion, Return), zählt das Körperzählen nicht: dann sucht der Bot immer.
+ * ponytail: ATK-Erhöhungen und Burn anderer Karten fehlen; Main 2 gilt als 0.
  */
-export function bound(g, m, opts) {
+export function bound(g, m, opts, kb = null) {
   const { table } = opts;
   if (m.type === M.SELECT_IDLECMD && g.phase === MAIN2) return 0;
   const v = g.view(); const own = v[g.bot]; const foe = v[g.me];
   const atk = (c) => Math.max(0, c.attack ?? table.data.get(c.code)?.attack ?? 0);
   const sum = (xs) => xs.reduce((a, b) => a + b, 0);
   if (m.type === M.SELECT_BATTLECMD) return sum(m.attacks.map((c) => atk(own.mz[c.sequence] ?? c)));
-  const field = own.mz.filter(Boolean);
   const monster = (code) => !!(table.data.get(code)?.type & TYPE_MONSTER);
-  const more = [...own.hand.map((c) => c.code), ...own.extra.map((c) => c.code), ...opts.bot.main].filter(monster)
-    .map((code) => Math.max(0, table.data.get(code)?.attack ?? 0)).sort((a, b) => b - a).slice(0, 5 - field.length);
+  const atkOf = (codes, n) => codes.filter(monster).map((code) => Math.max(0, table.data.get(code)?.attack ?? 0)).sort((a, b) => b - a).slice(0, n);
+  const field = own.mz.filter(Boolean);
+  const hand = own.hand.map((c) => c.code);
+  const mine = [...hand, ...field.map((c) => c.code), ...own.st.filter(Boolean).map((c) => c.code), own.field?.code].filter(Boolean);
+  const roles = (code) => kb?.info(code)?.roles ?? [];
+  const otk = (code) => (kb.info(code)?.enables ?? []).includes('otk') && !roles(code).includes('removal');
+  if (!kb || mine.some(otk)) return Infinity;
+  const fetchers = mine.filter((code) => roles(code).some((r) => ['search', 'extender', 'draw', 'recursion'].includes(r))).length;
+  const bodies = Math.min(5, field.length + hand.filter(monster).length + fetchers);
+  const pool = [...field.map(atk), ...atkOf(hand, 5), ...atkOf(opts.bot.main, fetchers), ...atkOf(own.extra.map((c) => c.code), Math.floor(bodies / 2))];
   const steal = Math.max(0, ...foe.mz.filter((c) => c && !(c.position & P.FACEDOWN)).map(atk));
-  return sum(field.map(atk)) + sum(more) + steal;
+  return sum(pool.sort((a, b) => b - a).slice(0, bodies)) + steal;
 }
 
 /** Optionen der Suche an einer eigenen Frage: Aktivieren, Beschwören, Battle Phase; in der Battle Phase Angriffe und Aktivieren. */
@@ -241,7 +250,7 @@ export function playOut(opts, start, trail, plan, check) {
   };
   let g = null;
   try {
-    g = newGame({ lib, table, scripts, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: 3 });
+    g = newGame({ lib, table, scripts, lean: true, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: 3 });
     const mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot });
     let turn = 0;
     for (let i = 0; g.prompt && !(failed && !fits) && i < MAX_STEPS; i += 1) {
@@ -261,9 +270,9 @@ export function playOut(opts, start, trail, plan, check) {
  * oder eine Line in jeder Welt gewinnt. Ergebnis null (Vorfilter, keine Line) oder { plan, first, wins, worlds, rate, lines, starts }.
  * Liest nur die bereinigte Ansicht vom Zuganfang (g.liveStart) und Öffentliches.
  */
-export function findLethal(opts, g, m, ctx, { worlds = 4, budget = 100 } = {}) {
+export function findLethal(opts, g, m, ctx, { worlds = 4, budget = 100, kb = null } = {}) {
   remember(g, opts);
-  if (bound(g, m, opts) < g.lp[g.me]) return null;
+  if (bound(g, m, opts, kb) < g.lp[g.me]) return null;
   const real = print(g.view(), g.bot, g.me, g.lp, g.phase);
   const check = (x) => print(x.view(), x.bot, x.me, x.lp, x.phase) === real;
   const info = { bot: g.bot, me: g.me, lp: g.liveStart.lp, botMain: opts.bot.main, meMain: opts.me.main, table: opts.table, weights: ctx.tendencies ?? {} };
@@ -294,6 +303,7 @@ export function findLethal(opts, g, m, ctx, { worlds = 4, budget = 100 } = {}) {
     for (const o of r.options) { if (done()) return; dfs(start, [...plan, o]); }
   };
   for (const start of starts) { if (done()) break; dfs(start, []); }
+  g.lethalSpent = (g.lethalSpent ?? 0) + used; // das Budget gilt je Zug (index.js), nicht je Frage
   if (!best) return null;
   const { all, ...line } = best;
   return { ...line, lines: tried.size, starts: used };
