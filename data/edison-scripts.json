@@ -4,6 +4,12 @@
     "c7391448.lua": [
       ["Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsAttribute,ATTRIBUTE_EARTH),1,1,Synchro.NonTuner(nil),1,99)",
        "Synchro.AddProcedure(c,nil,1,1,Synchro.NonTuner(nil),1,99)"]
+    ],
+    "c29071332.lua": [
+      ["\tDuel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,bc:GetAttack())",
+       "\tDuel.SetTargetParam(bc:GetAttack())\n\tDuel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,bc:GetAttack())"],
+      ["\tlocal bc=eg:GetFirst()\n\tif bc:IsRelateToEffect(e) then\n\t\tlocal atk=bc:GetAttack()\n\t\tif atk<=0 then return end",
+       "\t-- Edison: Schaden auch, wenn das zerstoerte Monster den Friedhof schon verlassen hat (Colossal-Fighter-Schleife)\n\tdo\n\t\tlocal atk=Duel.GetChainInfo(0,CHAININFO_TARGET_PARAM)\n\t\tif atk<=0 then return end"]
     ]
   }
 }

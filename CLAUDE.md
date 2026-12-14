@@ -51,6 +51,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     sind Eingaben gesperrt, ein Klick oder Escape überspringt. Respektiert „Animationen“ (`data-anim-mode`) und `prefers-reduced-motion` (die gelten nicht für die Web Animations API,
     deshalb prüft `speed()` sie selbst).
   - `js/decide.js`: Entscheidungen des aktiven Bots (Merkmale, Score, Angriffsregel).
+  - `js/frog-plan.js`: Frog-OTK-Linie Colossal-Arm (rennt absichtlich in ein Monster), Regeln und Messung in `docs/ai/frog-otk.md`.
+    `scripts/arena/goldfish.mjs [deck] [n] [gegner]`: Bot gegen passiven Gegner, Siege und Sieg-Zug.
   - `js/guess.js`: Schätzung verdeckter Karten aus Decklist, offen gesehenen Karten, Zone und Setz-Tendenz
     (`data/set-tendencies.json`). Messung gegen die Engine: `node --no-warnings scripts/guess-eval.mjs`.
   - `js/lookahead.js`: Bot rechnet am Zuganfang seine 3 besten Kandidaten in je 4 Probewelten durch (neues Duell

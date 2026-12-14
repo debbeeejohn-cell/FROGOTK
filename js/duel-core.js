@@ -143,7 +143,10 @@ export function newGame(opts) {
 
   function onMessage(m) {
     switch (m.type) {
-      case M.HINT: if (m.hint_type === HINT_SELECTMSG && m.player === ME) g.hint = table.text(m.hint); break;
+      case M.HINT:
+        if (m.hint_type === HINT_SELECTMSG && m.player === ME) g.hint = table.text(m.hint);
+        if (m.hint_type === HINT_SELECTMSG && m.player === BOT) g.botHint = Number(m.hint); // Art der nächsten Bot-Auswahl (js/decide.js keepOrder)
+        break;
       case M.NEW_TURN: g.botActs = 0; g.attackBy = null; g.attackInfo = null; g.turn += 1; g.active = m.player; say(`— Zug ${g.turn}: ${who(m.player)} —`); break;
       case M.NEW_PHASE: g.phase = m.phase; g.attackBy = null; g.attackInfo = null; break;
       case M.DRAW: say(m.player === ME ? `Du ziehst ${m.drawn.map((c) => named(c.code)).join(', ')}` : `Bot zieht ${m.drawn.length} Karte(n)`); break;

@@ -10,7 +10,7 @@ import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE } from '../../js
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const POS = { offenAngriff: P.FACEUP_ATTACK, offenVerteidigung: P.FACEUP_DEFENSE, verdeckt: P.FACEDOWN, verdecktVerteidigung: P.FACEDOWN_DEFENSE };
-const LOC = { hand: L.HAND, mz: L.MZONE, st: L.SZONE, deck: L.DECK, gy: L.GRAVE };
+const LOC = { hand: L.HAND, mz: L.MZONE, st: L.SZONE, deck: L.DECK, gy: L.GRAVE, extra: L.EXTRA };
 const FILLER = { me: 'Des Frog', bot: 'Black Whirlwind' }; // Zugkarten, damit niemand durch leeres Deck verliert
 const MAX_STEPS = 300;
 
