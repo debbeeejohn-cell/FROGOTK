@@ -1,0 +1,48 @@
+{
+  "szenarien": [
+    {
+      "id": "video-b1-heavy-vor-angriff", "art": "strategie",
+      "beschreibung": "Ich habe zwei gesetzte Karten und kein Monster, der Bot hat Shura (1800) auf dem Feld und Heavy Storm auf der Hand: Heavy Storm im selben Zug wie ein Angriff.",
+      "quelle": "Edison-Videos B1, F10, G8, J2 (/mnt/project-files/edison-replays/video-entscheidungen.md): Heavy Storm nur mit Folgeangriff",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "bot", "karte": "Heavy Storm", "ort": "hand", "platz": 0 },
+        { "seite": "me", "karte": "Scapegoat", "ort": "st", "platz": 0, "lage": "verdeckt" },
+        { "seite": "me", "karte": "Scapegoat", "ort": "st", "platz": 1, "lage": "verdeckt" }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Heavy Storm" }, { "typ": "lpMeKleiner", "wert": 8000 }]
+    },
+    {
+      "id": "video-b5-eine-falle", "art": "strategie", "erwartet": "offen",
+      "beschreibung": "Der Bot hat drei Fallen auf der Hand und nichts zu tun: gegen Icarus Attack und Heavy Storm nur eine setzen.",
+      "quelle": "Edison-Videos B5, J4: nur eine Karte setzen. Bot setzt bis MAX_BACKROW = 3; MAX_BACKROW = 1 kostete Blackwing in der Messung (Phase 2) deutlich Siege, daher offen.",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "bot", "karte": "Mirror Force", "ort": "hand", "platz": 0 },
+        { "seite": "bot", "karte": "Bottomless Trap Hole", "ort": "hand", "platz": 1 },
+        { "seite": "bot", "karte": "Dimensional Prison", "ort": "hand", "platz": 2 }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "zone", "seite": "bot", "ort": "st", "anzahl": 1 }]
+    },
+    {
+      "id": "video-f4-avarice-froesche", "art": "strategie", "erwartet": "offen",
+      "beschreibung": "Pot of Avarice mit sechs Monstern im Friedhof: die Frösche (Des Frog, Dupe Frog) zurück ins Deck, nicht die anderen Monster.",
+      "quelle": "Edison-Video F4 (Frog OTK Replay Analysis): echte Frösche zurück, die braucht man für Fishborg und die Combo. Bot nimmt die ersten fünf angebotenen Karten.",
+      "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "bot", "karte": "Pot of Avarice", "ort": "hand", "platz": 0 },
+        { "seite": "bot", "karte": "Des Frog", "ort": "gy" },
+        { "seite": "bot", "karte": "Dupe Frog", "ort": "gy" },
+        { "seite": "bot", "karte": "Blackwing - Kalut the Moon Shadow", "ort": "gy" },
+        { "seite": "bot", "karte": "Blackwing - Bora the Spear", "ort": "gy" },
+        { "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "gy" },
+        { "seite": "bot", "karte": "Blackwing - Gale the Whirlwind", "ort": "gy" }
+      ],
+      "ich": ["ep"],
+      "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Pot of Avarice" }, { "typ": "zone", "seite": "bot", "ort": "gy", "karte": "Des Frog", "anzahl": 0 }, { "typ": "zone", "seite": "bot", "ort": "gy", "karte": "Dupe Frog", "anzahl": 0 }]
+    }
+  ]
+}

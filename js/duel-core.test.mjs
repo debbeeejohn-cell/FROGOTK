@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCore, cardTable, newGame, traceOf, compareCombo, M, R, IDLE, BATTLE } from './duel-core.js';
-import { features, score, pickSoftmax, WEIGHTS, CHAIN_WHEN } from './decide.js';
+import { features, score, pickSoftmax, WEIGHTS, CHAIN_WHEN, mainCandidates, botPlay } from './decide.js';
 import { snapshot, rollout, lookahead } from './lookahead.js';
-import { L, P, seededRandom, seedWords } from './duel-core.js';
+import { L, P, seededRandom, seedWords, botAnswer } from './duel-core.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const table = cardTable(json('core-cards.json'));
@@ -282,6 +282,66 @@ assert.deepEqual(a.log, b.log);
   assert.equal(asks({ cards: 2, strong: 1, backrow: 1 }, {}), false, 'neither chain nor attack');
 }
 
+
+// Stellung aus Karten (ich bin am Zug); der Bot entscheidet für meine Seite über den Spiegel wie in scripts/arena/ladder.mjs.
+const n = (x) => id.get(x);
+const posGame = (cards) => newGame({ lib, table, scripts, me: codes(decks.jinzoOtk), bot: codes(decks.blackwing), seed: [1n, 1n, 1n, 1n],
+  start: { lp: { me: 8000, bot: 8000 }, cards: [...Array(4).fill({ side: 'me', code: n('Pot of Avarice'), location: L.DECK }), ...Array(4).fill({ side: 'bot', code: n('Pot of Avarice'), location: L.DECK }), ...cards] } });
+const mirrorOf = (game) => Object.assign(Object.create(game), { bot: game.me, me: game.bot });
+const inHand = (card, side = 'me') => ({ side, code: n(card), location: L.HAND, sequence: 0, position: P.FACEDOWN });
+const onField = (card, sequence, side = 'me', position = P.FACEUP_ATTACK) => ({ side, code: n(card), location: L.MZONE, sequence, position });
+const topName = (game) => {
+  const best = mainCandidates(game.prompt, table, mirrorOf(game))[0]?.response;
+  const list = { [IDLE.SELECT_SUMMON]: 'summons', [IDLE.SELECT_ACTIVATE]: 'activates', [IDLE.SELECT_SPECIAL_SUMMON]: 'special_summons' }[best?.action];
+  return list ? `${list}:${name(game.prompt[list][best.index])}` : String(best?.action);
+};
+
+// Tributbeschwörung: Jinzo (2400) für das billigste Monster, wenn das Ergebnis mehr ATK bringt als der Tribut kostet.
+{
+  const game = posGame([inHand('Jinzo'), onField('Machina Fortress', 0), onField('Dekoichi the Battlechanted Locomotive', 1)]);
+  assert.equal(topName(game), 'summons:Jinzo', 'Jinzo is worth more than the cheapest tribute');
+  game.respond(botPlay(game.prompt, table, mirrorOf(game)));
+  assert.equal(game.prompt.type, M.SELECT_TRIBUTE);
+  game.respond(botPlay(game.prompt, table, mirrorOf(game)));
+  assert.deepEqual(game.view()[game.me].gy.map(name), ['Dekoichi the Battlechanted Locomotive'], 'the cheapest monster is tributed');
+  game.close();
+  const bad = posGame([inHand('Jinzo'), onField('Machina Fortress', 0)]);
+  assert.notEqual(topName(bad), 'summons:Jinzo', 'no tribute of a 2500 monster for a 2400 one');
+  bad.close();
+}
+
+// Such- und Friedhofszauber: Salvage erst ab zwei Zielen.
+{
+  const gy = (card) => ({ side: 'me', code: n(card), location: L.GRAVE });
+  const one = posGame([inHand('Salvage'), gy('Fishborg Blaster')]);
+  assert.notEqual(topName(one), 'activates:Salvage', 'one target is not enough for Salvage');
+  one.close();
+  const two = posGame([inHand('Salvage'), gy('Fishborg Blaster'), gy('Dupe Frog')]);
+  assert.equal(topName(two), 'activates:Salvage', 'two WATER targets: Salvage');
+  two.close();
+}
+
+// Kontrolle übernehmen: Brain Control nimmt das wertvollste offene Gegnermonster, nicht das erste angebotene.
+{
+  const game = posGame([inHand('Brain Control'), onField('Blackwing - Kalut the Moon Shadow', 0, 'bot'), onField('Blackwing - Shura the Blue Flame', 1, 'bot')]);
+  assert.equal(topName(game), 'activates:Brain Control');
+  game.respond(botPlay(game.prompt, table, mirrorOf(game)));
+  for (let i = 0; i < 5 && game.prompt.type !== M.SELECT_CARD; i += 1) game.respond(botPlay(game.prompt, table, mirrorOf(game)) ?? botAnswer(game.prompt, table, mirrorOf(game)));
+  assert.equal(game.prompt.type, M.SELECT_CARD);
+  const pick = botPlay(game.prompt, table, mirrorOf(game));
+  assert.equal(name(game.prompt.selects[pick.indicies[0]]), 'Blackwing - Shura the Blue Flame', 'the 1800 monster, not the 1400 one');
+  game.close();
+}
+
+// Effekte offener Dauerzauber: Miracle Fertilizer. Gesetzte Fallen bleiben liegen.
+{
+  const fert = posGame([{ side: 'me', code: n('Miracle Fertilizer'), location: L.SZONE, sequence: 0, position: P.FACEUP }, { side: 'me', code: n('Gigaplant'), location: L.GRAVE }]);
+  assert.equal(topName(fert), 'activates:Miracle Fertilizer', 'Miracle Fertilizer revives Gigaplant');
+  fert.close();
+  const trap = posGame([{ side: 'me', code: n('Call of the Haunted'), location: L.SZONE, sequence: 0, position: P.FACEDOWN }, { side: 'me', code: n('Jinzo'), location: L.GRAVE }]);
+  assert.notEqual(topName(trap), 'activates:Call of the Haunted', 'a set trap is no Main Phase effect');
+  trap.close();
+}
 
 // frames: true hält an jeder Entscheidung des Bots den echten Zwischenstand fest (für die Anzeige Schritt für Schritt); sonst kostet es nichts
 {
