@@ -101,8 +101,19 @@ const randomSeed = () => Array.from(crypto.getRandomValues(new BigUint64Array(4)
  *         botHook(m, g) -> response or undefined (asked before the bot's own rules; js/lookahead.js),
  *         stopTurn: the duel stops when this turn begins }
  */
+// Probewelten (opts.lean) laden die Regeln nicht, die es 2010 nicht gab: Xyz, Pendel, Link, Rush, Maximum, Skills, Ritual,
+// inoffizielle Karten. Das spart rund ein Viertel des Lua-Vorspanns je Duell (der größte Einzelposten einer Probewelt).
+// utility.lua fragt IsMaximumMode zur Laufzeit ab, daher der Ersatz. Prüfung: gleiche Entscheidungen mit und ohne (profile.mjs).
+const LEAN = ['debug_utility.lua', 'proc_ritual.lua', 'proc_xyz.lua', 'proc_pendulum.lua', 'proc_link.lua', 'proc_skill.lua', 'proc_rush.lua', 'proc_unofficial.lua'];
+const leanCache = new WeakMap();
+const leanOf = (scripts) => {
+  if (!leanCache.has(scripts)) leanCache.set(scripts, { ...scripts, ...Object.fromEntries(LEAN.map((f) => [f, ''])), 'proc_maximum.lua': 'function Card.IsMaximumMode() return false end' });
+  return leanCache.get(scripts);
+};
+
 export function newGame(opts) {
-  const { lib, table, scripts, me, bot, preset = {}, hand = [], second = false } = opts;
+  const { lib, table, me, bot, preset = {}, hand = [], second = false } = opts;
+  const scripts = opts.lean ? leanOf(opts.scripts) : opts.scripts;
   opts.seed ??= randomSeed(); // kept so the same duel can be replayed (undo)
   const ME = second ? 1 : 0; const BOT = 1 - ME;
   const g = {

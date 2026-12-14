@@ -5,7 +5,8 @@
     "quality": 0.5,
     "tempo": 0.25,
     "graveyard": 0.4,
-    "future": 0.6
+    "future": 0.6,
+    "risk": 1
   },
   "quality": {
     "extraDeck": 0.5,
@@ -13,5 +14,12 @@
     "atkFrom": 1500,
     "atkPer1000": 0.3,
     "atkCap": 0.75
-  }
+  },
+  "riskMitigated": 0.3,
+  "lethalMin": 0.75,
+  "lethalBudget": 40,
+  "live": "Nur für advisorHook({ live: true }) (js/advisor/live.js): risk = Gewicht des erwarteten Verlusts durch gesetzte Gegnerkarten, riskMitigated = Faktor, wenn der Bot eine Antwort hält, lethalMin = Mindestquote der Welten für einen Gewinnerzug, lethalBudget = Starts der Gewinnersuche je Zug. whatIfBudget = playOuts je Zug für „Was wäre wenn“ (Kandidat × Szenario bis Zugende, 0 = aus), caution = Vorsicht λ in E − λ(E − W) (0 = nur Erwartung, 1 = nur schlimmster Fall; halbiert, wenn der Bot hinten liegt, mal 1,5 vorn), lp = Wert von 1000 LP Schaden in den Zellen.",
+  "whatIfBudget": 14,
+  "caution": 0.5,
+  "lp": 0.5
 }

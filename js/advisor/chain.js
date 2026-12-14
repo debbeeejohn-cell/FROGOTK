@@ -75,7 +75,7 @@ export function branchChain(opts, start, stim, answerCode) {
 
   let g = null;
   try {
-    g = newGame({ lib, table, scripts, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, askAllChains: stim.kind === 'attack', stopTurn: 4 });
+    g = newGame({ lib, table, scripts, lean: true, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, askAllChains: stim.kind === 'attack', stopTurn: 4 });
     const mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot });
     for (let i = 0; g.prompt && !after && !failed && i < MAX_STEPS; i += 1) {
       const m = g.prompt;

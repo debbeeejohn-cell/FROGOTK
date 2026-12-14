@@ -29,6 +29,7 @@ const rows = await leakRows(4, PAIRS);
 const row = (start) => rows.find((r) => r.name.startsWith(start));
 assert.equal(row('Verdeckte Information, alter Bot').ok, true, row('Verdeckte Information, alter Bot').detail);
 assert.equal(row('Verdeckte Information, advisor').ok, true, row('Verdeckte Information, advisor').detail);
+assert.equal(row('Verdeckte Information, advisor live').ok, true, row('Verdeckte Information, advisor live').detail);
 assert.equal(row('Gegenprobe').ok, true, 'the control bot that reads the foe hand is caught');
 
 // Schiedsrichter, harte Regel an einer gebauten Stellung: 2500 direkter Schaden gegen 1000 LP und trotzdem die Battle Phase verlassen

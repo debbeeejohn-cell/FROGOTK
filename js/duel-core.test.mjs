@@ -317,4 +317,25 @@ assert.deepEqual(a.log, b.log);
   assert.equal(worlds.size, 4 * 2 * 4, 'every seed part, turn and world number changes the world seed');
 }
 
+// Return from the Different Dimension (nicht in den Decks, Skript über EXTRA_CARDS in scripts/fetch-core.mjs):
+// halbe LP zahlen, alle eigenen verbannten Monster kommen zurück.
+{
+  const n = (x) => id.get(x);
+  const cards = [
+    { side: 'me', code: n('Return from the Different Dimension'), location: L.SZONE, sequence: 0, position: P.FACEDOWN },
+    { side: 'me', code: n('Armageddon Knight'), location: L.REMOVED, position: P.FACEUP },
+    { side: 'me', code: n('Blackwing - Sirocco the Dawn'), location: L.REMOVED, position: P.FACEUP },
+    ...Array(5).fill({ side: 'me', code: n('Dark Grepher'), location: L.DECK }),
+    ...Array(5).fill({ side: 'bot', code: n('Des Frog'), location: L.DECK })
+  ];
+  g = newGame({ lib, table, scripts, me: codes(decks.blackwing), bot: codes(decks.frogOtk), start: { lp: { me: 8000, bot: 8000 }, cards }, botPlays: true, stopTurn: 3, seed: [1n, 1n, 1n, 1n] });
+  g.respond({ type: R.SELECT_IDLECMD, action: IDLE.SELECT_ACTIVATE, index: g.prompt.activates.findIndex((c) => name(c) === 'Return from the Different Dimension') });
+  assert.equal(g.prompt.type, M.SELECT_CARD);
+  g.respond({ type: R.SELECT_CARD, indicies: g.prompt.selects.map((_, i) => i) });
+  while (g.prompt?.type === M.SELECT_POSITION) g.respond({ type: R.SELECT_POSITION, position: P.FACEUP_ATTACK });
+  assert.equal(g.lp[g.me], 4000, 'half the LP paid');
+  assert.deepEqual(g.view()[g.me].mz.filter(Boolean).map(name).sort(), ['Armageddon Knight', 'Blackwing - Sirocco the Dawn']);
+  g.close();
+}
+
 console.log('duel-core: all checks passed');

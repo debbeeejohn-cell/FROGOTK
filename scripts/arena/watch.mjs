@@ -2,7 +2,7 @@
 // Live im Terminal zusehen: Bot gegen Bot, ASCII-Brett nach jeder Entscheidung.
 //   node --no-warnings scripts/arena/watch.mjs [deckA] [deckB] [seed] [variante B] [ms]
 //   Beispiel: node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400
-// A (unten) spielt immer den aktuellen aktiven Bot, B (oben) die Variante: aktiv | lookahead | advisor | bot-v0 (eingefroren).
+// A (unten) spielt immer den aktuellen aktiven Bot, B (oben) die Variante: aktiv | lookahead | advisor | live (js/advisor/live.js) | bot-v0 (eingefroren).
 // ms = Pause je Schritt (0 = nur Endstand). Der Zuschauer sieht alles, verdeckte Karten stehen in Klammern.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -21,6 +21,7 @@ import { loadCore, cardTable, newGame, seedWords, botAnswer, PHASE } from '../..
 import { botPlay } from '../../js/decide.js';
 import { lookahead } from '../../js/lookahead.js';
 import { advisorHook } from '../../js/advisor/index.js';
+import { makeContext } from '../../js/advisor/context.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const decks = json('decks.json');
@@ -64,9 +65,12 @@ export async function watch({ deckA = 'frogOtk', deckB = 'blackwing', seed = 1, 
   const opts = { lib, table, scripts: json('core-scripts.json').scripts, me: deckCodes(decks[deckA]), bot: deckCodes(decks[deckB]), seed: seedWords(BigInt(seed)), botPlays: true };
   const setWeights = Object.fromEntries(Object.entries(json('set-tendencies.json').weights).map(([n, w]) => [byName.get(n), w]));
   if (variant === 'lookahead') opts.botHook = lookahead(opts, setWeights);
-  else if (variant === 'advisor') { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, json('advisor-weights.json'), { chain: true }); }
+  else if (variant === 'advisor' || variant === 'live') {
+    opts.tendencies = setWeights;
+    opts.botHook = advisorHook(opts, json('advisor-weights.json'), { chain: true, live: variant === 'live', kb: makeContext(json('card-context.json'), table) });
+  }
   else if (VERSIONS[variant]) { const old = await frozen(variant); opts.botHook = (m, g) => old(m, table, g); }
-  else if (variant !== 'aktiv') throw new Error(`Variante: aktiv | lookahead | advisor | ${Object.keys(VERSIONS).join(' | ')}`);
+  else if (variant !== 'aktiv') throw new Error(`Variante: aktiv | lookahead | advisor | live | ${Object.keys(VERSIONS).join(' | ')}`);
   const inner = opts.botHook;
   opts.botHook = (m, g) => { onStep(g); return inner?.(m, g); };
   const g = newGame(opts);

@@ -28,7 +28,7 @@ function draw(bag, count, rand, weight = () => 1) {
   }
   return out;
 }
-const counted = (codes) => [...codes.reduce((map, c) => map.set(c, (map.get(c) ?? 0) + 1), new Map())].map(([card, count]) => ({ card, count }));
+export const counted = (codes) => [...codes.reduce((map, c) => map.set(c, (map.get(c) ?? 0) + 1), new Map())].map(([card, count]) => ({ card, count }));
 
 /**
  * Startstellung einer Probewelt. view = g.view(), bot/me = Spielerindex. Von meiner Seite werden nur öffentliche
@@ -89,7 +89,7 @@ export function rollout(opts, start, first) {
     return index < 0 ? undefined : { type: R.SELECT_IDLECMD, action: first.action, index };
   };
   try {
-    g = newGame({ lib: opts.lib, table: opts.table, scripts: opts.scripts, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: STOP_TURN });
+    g = newGame({ lib: opts.lib, table: opts.table, scripts: opts.scripts, lean: true, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: STOP_TURN });
     const mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot }); // ich, gespielt nach den Regeln des Bots
     let turn = 0;
     for (let i = 0; g.prompt && i < MAX_STEPS; i += 1) {

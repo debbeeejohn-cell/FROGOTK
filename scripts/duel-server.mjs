@@ -9,7 +9,9 @@
 //   POST /new    { deck, opp, hand: [names], first: true, bot: "aktiv"|"passiv", askAll: false, seed: [4 numbers as strings],
 //                  lookahead: false (the active bot tries its best moves in sampled worlds first, js/lookahead.js),
 //                  advisor: false | true | "main" (card advantage and strategic value, measured by the engine in sampled worlds,
-//                           js/advisor/; "main" = first Main Phase action only, true = also answers in chain windows) }
+//                           js/advisor/; "main" = first Main Phase action only, true = also answers in chain windows,
+//                           "live" = like true, but every Main/Battle Phase decision of the bot's turn, lethal search first and
+//                           risk from data/card-context.json, js/advisor/live.js) }
 //   POST /answer { choice: id } | { pick: [ids] } | { name: "Card Name" }
 //   POST /undo
 //   GET  /state                 (also resends all card facts, for a client that reconnects)
@@ -22,6 +24,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { lookahead } from '../js/lookahead.js';
 import { advisorHook } from '../js/advisor/index.js';
+import { makeContext } from '../js/advisor/context.js';
 import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE, PLACE, PHASE, ZONE } from '../js/duel-core.js';
 
 const MAX_BODY = 64 * 1024;
@@ -35,6 +38,7 @@ const coreRow = new Map(coreCards.cards.map((row) => [row[9], row])); // name ->
 const { scripts } = json('core-scripts.json');
 const lib = await loadCore();
 const advisorWeights = json('advisor-weights.json');
+const context = makeContext(json('card-context.json'), table); // Kontext-Datenbank für advisor: "live"
 // Setz-Tendenzen nach Passcode, für die Probewelten des Lookahead
 const setWeights = Object.fromEntries(Object.entries(json('set-tendencies.json').weights).map(([name, w]) => [byName.get(name)?.id, w]));
 
@@ -195,7 +199,7 @@ function start(body) {
   const opts = { lib, table, scripts, me: deckCodes(deck), bot: deckCodes(opp), hand: codes(hand), seed, second: body.first === false, askAllChains: !!body.askAll, botPlays: body.bot !== 'passiv' };
   if (body.lookahead && body.advisor) return fail('lookahead und advisor schließen sich aus.');
   if (body.lookahead && opts.botPlays) opts.botHook = lookahead(opts, setWeights);
-  if (body.advisor && opts.botPlays) { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, advisorWeights, { chain: body.advisor !== 'main' }); }
+  if (body.advisor && opts.botPlays) { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, advisorWeights, { chain: body.advisor !== 'main', live: body.advisor === 'live', kb: context }); }
   s = { g: newGame(opts), opts, answers: [], sent: 0, pending: null, known: new Set() };
   return state();
 }
