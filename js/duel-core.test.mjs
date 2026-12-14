@@ -333,6 +333,16 @@ const topName = (game) => {
   game.close();
 }
 
+// Effekte offener Dauerzauber: Miracle Fertilizer. Gesetzte Fallen bleiben liegen.
+{
+  const fert = posGame([{ side: 'me', code: n('Miracle Fertilizer'), location: L.SZONE, sequence: 0, position: P.FACEUP }, { side: 'me', code: n('Gigaplant'), location: L.GRAVE }]);
+  assert.equal(topName(fert), 'activates:Miracle Fertilizer', 'Miracle Fertilizer revives Gigaplant');
+  fert.close();
+  const trap = posGame([{ side: 'me', code: n('Call of the Haunted'), location: L.SZONE, sequence: 0, position: P.FACEDOWN }, { side: 'me', code: n('Jinzo'), location: L.GRAVE }]);
+  assert.notEqual(topName(trap), 'activates:Call of the Haunted', 'a set trap is no Main Phase effect');
+  trap.close();
+}
+
 // frames: true hält an jeder Entscheidung des Bots den echten Zwischenstand fest (für die Anzeige Schritt für Schritt); sonst kostet es nichts
 {
   const play = (extra) => {

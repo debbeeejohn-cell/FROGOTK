@@ -120,7 +120,10 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
   if (mine.mz.filter(Boolean).length < (foe.backrow >= 2 ? MAX_BOARD_INTO_BACKROW : ZONES)) {
     m.special_summons.forEach((c, i) => add('special', 'special_summons', i, act(IDLE.SELECT_SPECIAL_SUMMON, i)));
   }
-  m.activates.forEach((c, i) => { if (c.location === L.MZONE) add('effect', 'activates', i, act(IDLE.SELECT_ACTIVATE, i)); });
+  // Effekte von Monstern und von offenen Karten der Zauberzone (Miracle Fertilizer). Friedhofseffekte (Fishborg Blaster,
+  // Plaguespreader) brachten in der Messung nichts (Frosch 8:14 Paare, Abwurf = erste Handkarte) und bleiben aus.
+  const faceUpST = (c) => c.location === L.SZONE && (mine.st[c.sequence] ?? mine.field) && !((mine.st[c.sequence] ?? mine.field).position & P.FACEDOWN);
+  m.activates.forEach((c, i) => { if (c.location === L.MZONE || faceUpST(c)) add('effect', 'activates', i, act(IDLE.SELECT_ACTIVATE, i)); });
   if (own.backrow < MAX_BACKROW) {
     m.spell_sets.forEach((c, i) => { if (data(c)?.type & TYPE_TRAP) add('set', 'spell_sets', i, act(IDLE.SELECT_SPELL_SET, i)); });
   }
