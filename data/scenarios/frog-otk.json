@@ -537,7 +537,6 @@
     {
       "id": "frog-kiss-rose",
       "art": "strategie",
-      "erwartet": "offen",
       "beschreibung": "Kiss from a Rose: Ich habe einen verdeckten Dupe Frog in Verteidigung. Hand: Open-8k-Hand + Salvage + Swap Frog, nach Zählregel genug für die Line (Tabelle: 8+ (3 Des) Materialien) (mit Dandylion). Line laut Tabelle: Black Rose dreht ihn in Angriff mit 0 ATK, dann Black Rose + Goyo + Des + Swap + Sub = 8200.",
       "quelle": "Video „How to Play Frog OTK“, data/Forgs_Lines_OTK.csv Zeile Kiss from a Rose",
       "seed": [

@@ -23,8 +23,11 @@ Frog OTK ist kein Beatdown: Der Bot baut eine Linie auf und rennt absichtlich in
   der Tabelle eigenen Code: Die Suche probiert, die Regeln aus dem Video geben die Reihenfolge vor (Monstereffekte und Beschwörungen
   vor Synchros; Synchro nach Lage: Monster in Angriff → Armory Arm, Colossal; verdeckt → Black Rose; leer → Goyo, Brionac; Tuner
   auf dem Feld behalten; Colossal-Trigger annehmen; stärkster Angreifer zuerst). Probewelt: nur was der Bot sehen darf (js/lookahead.js
-  `snapshot`), Gegnerhand leer. Budget 60 Probeduelle (ca. 1,5 s), höchstens 2 Suchen je Zug, nur für Decks mit Frog-Karten.
-  Zum Messen: Umgebungsvariable `COMBO_BUDGET`.
+  `snapshot`), Gegnerhand leer. Grenzen je Suche: 3000 Entscheidungen oder 2 s. Eine Suche je Zug, eine zweite nur, wenn der Plan im echten Duell abweicht.
+  Nur für Decks mit Frog-Karten. Zum Messen: Umgebungsvariablen `COMBO_BUDGET`, `COMBO_MS`.
+- **Rechenzeit** (14.12.2026): Ein neues Probeduell kostet ca. 17 ms (die Engine lädt `utility.lua`), ein Schritt darin unter 1 ms,
+  und die Engine kann kein Duell kopieren. Die Suche spielt deshalb den Hauptpfad im selben Duell weiter und startet nur für
+  Abweichungen neu. Gleiche Suche: Open 8k 1041 ms → 54 ms, Lil-Arm 1499 → 68 ms. Probeduelle laden kein Xyz/Pendel/Link (ca. 10 %).
 
 ## Lines aus dem Video als Szenarien (`data/scenarios/frog-otk.json`)
 
@@ -36,9 +39,9 @@ Hand jeweils so groß, wie die Zählregel für die Line verlangt.
 | `frog-lil-arm` | Lil-Arm: Gegner mit 500-ATK-Monster | gewinnt |
 | `frog-duped` | Duped!: Dupe Frog des Gegners in Angriff | gewinnt |
 | `frog-colossal-arm` | Colossal-Arm aus fertigem Aufbau | gewinnt (js/frog-plan.js) |
-| `frog-kiss-rose` | Kiss from a Rose: verdeckter Dupe Frog | offen: Suche findet sie erst mit ca. 1000 Probeduellen |
-| `frog-anti-tyt` | Anti-Tyt: 2800-ATK-Monster | offen |
-| `frog-colossal-gorz` | Colossal-Arm aus der Hand gegen Gorz | offen: erst Armory Arm, dann Colossal braucht Vorausplanung der Stufen |
+| `frog-kiss-rose` | Kiss from a Rose: verdeckter Dupe Frog | gewinnt (Suche ca. 2 s) |
+| `frog-anti-tyt` | Anti-Tyt: 2800-ATK-Monster | offen: Suche findet sie in 2,4 s, knapp über der Grenze |
+| `frog-colossal-gorz` | Colossal-Arm aus der Hand gegen Gorz | offen: Suche findet sie in ca. 14 s |
 
 Nicht als Szenario: die Gorz-, Necro-, Kalut- und Tyt-Varianten (brauchen eine Gegnerhand in der Probewelt) und Amma-killahs.
 
@@ -56,6 +59,9 @@ Nicht als Szenario: die Gorz-, Necro-, Kalut- und Tyt-Varianten (brauchen eine G
 Mit Combo-Suche (Goldfish frogOtk, 100 Seeds): 78 Siege, Median-Siegzug 9, Siege im 2. Bot-Zug (Zug 3): 4. Ohne Suche: 71 / 11 / 0.
 Budget 250 statt 60 (40 Seeds): 34 statt 32 Siege, Median 7 statt 9, dreifache Rechenzeit (24 s statt 8 s je Partie).
 Andere Decks unverändert (Suche nur mit Frog-Karten).
+
+Nach der Beschleunigung (Goldfish frogOtk, 100 Seeds, 4 Prozesse parallel): 85 Siege, Median-Siegzug 7, Siege in Zug 3: 12,
+Rechenzeit je Partie im Median 3,7 s (vorher 10,2 s). Mit 1 s statt 2 s je Suche: 2,1 s je Partie, aber nur 9 statt 12 Siege in Zug 3.
 
 ## Offen
 

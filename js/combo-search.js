@@ -6,12 +6,13 @@
 // Suche: Tiefensuche mit wenigen Abweichungen (limited discrepancy search). Die Reihenfolge der Optionen kommt aus den Regeln
 // des Videos (KEEP in js/decide.js, Synchro zuerst, Substitoad als Normalbeschwörung); meist trifft schon der erste Pfad.
 // ponytail: Gegnerhand leer, also keine Rücksicht auf Gorz, Kalut, Crow; verdeckte Gegnerkarten geschätzt wie im Lookahead.
-// Jeder Knoten ist ein neues Duell mit Replay (ca. 20 ms), daher das kleine Budget.
+// Budget in Knoten (Entscheidungen); Laufzeit siehe findLine.
 import { newGame, seededRandom, L, P, M, R, IDLE, BATTLE } from './duel-core.js';
 import { snapshot } from './lookahead.js';
 import { KEEP } from './decide.js';
 
-const BUDGET = +(globalThis.process?.env?.COMBO_BUDGET ?? 60); const MAX_DISC = 2; const MAX_SEARCHES_PER_TURN = 2; const MAIN1 = 4;
+const BUDGET = +(globalThis.process?.env?.COMBO_BUDGET ?? 3000); const TIME_MS = +(globalThis.process?.env?.COMBO_MS ?? 2000); // Grenzen je Suche
+const MAX_DISC = 2; const MAX_SEARCHES_PER_TURN = 2; const MAIN1 = 4;
 const GIVE = new Set([500, 501, 503, 504]); const RTOHAND = 505; // HINTMSG RELEASE, DISCARD, REMOVE, TOGRAVE, RTOHAND
 const NORMAL_SUMMON = { Substitoad: 0, 'Swap Frog': 1, Unifrog: 2, 'Fishborg Blaster': 3, 'Dupe Frog': 4, 'Treeborn Frog': 5 };
 const SYNCHRO = {
@@ -19,6 +20,7 @@ const SYNCHRO = {
   set: ['Black Rose Dragon', 'Goyo Guardian', 'Brionac, Dragon of the Ice Barrier', 'Armory Arm'],
   open: ['Goyo Guardian', 'Brionac, Dragon of the Ice Barrier', 'Magical Android', 'Gaia Knight, the Force of Earth', 'Armory Arm']
 };
+const UNUSED_PROCS = ['proc_xyz.lua', 'proc_pendulum.lua', 'proc_link.lua', 'proc_skill.lua', 'proc_rush.lua', 'proc_maximum.lua'];
 const DUMMY = 'Mirror Force'; // Zugkarte ohne Wirkung aus der Hand (Falle): der Gegner der Probewelt zieht sie
 
 /** Optionen einer Frage, gleiche Karten (Name, Ort, Besitzer) nur einmal. */
@@ -121,31 +123,44 @@ const describe = (m, r, table, frog) => {
  */
 export function findLine(start, opts, budget = BUDGET) {
   const empty = { main: [], extra: [] };
-  const play = (path) => {
-    const g = newGame({ lib: opts.lib, table: opts.table, scripts: opts.scripts, me: empty, bot: empty, start, seed: [1n, 2n, 3n, 4n], second: true, stopTurn: 3 });
+  const scripts = { ...opts.scripts }; // Probeduelle laden nur, was es 2010 gab: Xyz, Pendulum, Link, Skills, Rush fallen weg (ca. 3 ms je Duell)
+  for (const f of UNUSED_PROCS) scripts[f] = '';
+  const replay = (path) => {
+    const g = newGame({ lib: opts.lib, table: opts.table, scripts, me: empty, bot: empty, start, seed: [1n, 2n, 3n, 4n], second: true, stopTurn: 3 });
     const steps = [];
     for (const r of path) { if (!g.prompt || g.winner !== null) break; steps.push(describe(g.prompt, r, opts.table, g.me)); g.respond(r); }
     return { g, steps };
   };
-  let nodes = 0; let found = null; let maxDisc = 0; const seen = new Set();
-  const dfs = (path, disc) => {
-    if (found || nodes >= budget) return;
-    nodes += 1;
-    let g = null; let next = [];
-    try {
-      const run = play(path); g = run.g;
-      if (g.winner === g.me) { found = run.steps; return; }
-      if (!g.prompt || g.winner !== null || g.turn > 2) return;
-      const name = (c) => c && `${opts.table.name(c.code)}${c.position}`;
-      const key = JSON.stringify([g.view().map((v) => [v.hand.map(name).sort(), v.mz.map(name), v.st.map(name), v.gy.map(name).sort(), v.banished.length, v.deck]), g.lp, g.phase, g.prompt.type, disc,
-        g.prompt.type === M.SELECT_IDLECMD ? ['activates', 'special_summons', 'summons'].map((l) => g.prompt[l].map(name).sort()) : path.length]);
-      if (seen.has(key)) return;
-      seen.add(key);
-      next = ordered(g.prompt, g, opts.table);
-    } catch { return; } finally { g?.close(); }
-    next.forEach((r, i) => { if (disc + (i > 0) <= maxDisc) dfs([...path, r], disc + (i > 0)); });
+  const name = (c) => c && `${opts.table.name(c.code)}${c.position}`;
+  let nodes = 0; let found = null; const seen = new Set(); const until = Date.now() + TIME_MS;
+  // Tiefensuche in Vorordnung. Laufzeit: Ein neues Duell kostet ca. 17 ms (utility.lua laden), ein Schritt darin unter 1 ms.
+  // Deshalb läuft die erste Option eines Knotens im selben Duell weiter; nur Abweichungen starten ein Duell neu (Replay).
+  // Abweichungen liegen auf einem Stapel, die tiefste zuerst: gleiche Reihenfolge wie die rekursive Fassung.
+  const search = (maxDisc) => {
+    const stack = [{ path: [], disc: 0 }];
+    while (stack.length && !found && nodes < budget && Date.now() < until) {
+      const { path, disc } = stack.pop();
+      let g = null;
+      try {
+        const run = replay(path); g = run.g; const steps = run.steps;
+        for (let d = disc; !found && nodes < budget;) {
+          nodes += 1;
+          if (g.winner === g.me) { found = steps; break; }
+          if (!g.prompt || g.winner !== null || g.turn > 2) break;
+          const key = JSON.stringify([g.view().map((v) => [v.hand.map(name).sort(), v.mz.map(name), v.st.map(name), v.gy.map(name).sort(), v.banished.length, v.deck]), g.lp, g.phase, g.prompt.type, d,
+            g.prompt.type === M.SELECT_IDLECMD ? ['activates', 'special_summons', 'summons'].map((l) => g.prompt[l].map(name).sort()) : path.length]);
+          if (seen.has(key)) break;
+          seen.add(key);
+          const next = ordered(g.prompt, g, opts.table);
+          if (!next.length) break;
+          if (d + 1 <= maxDisc) for (let i = next.length - 1; i >= 1; i -= 1) stack.push({ path: [...path, next[i]], disc: d + 1 });
+          steps.push(describe(g.prompt, next[0], opts.table, g.me)); path.push(next[0]);
+          g.respond(next[0]);
+        }
+      } catch { /* Engine-Fehler in der Probewelt: diesen Zweig verwerfen */ } finally { g?.close(); }
+    }
   };
-  for (maxDisc = 0; maxDisc <= MAX_DISC && !found && nodes < budget; maxDisc += 1) { seen.clear(); dfs([], 0); }
+  for (let maxDisc = 0; maxDisc <= MAX_DISC && !found && nodes < budget && Date.now() < until; maxDisc += 1) { seen.clear(); search(maxDisc); }
   return found;
 }
 
@@ -181,8 +196,10 @@ export function comboPlay(m, table, g, opts) {
   if (!opts?.lib || g.active !== g.bot) return undefined;
   if (g.plan?.turn === g.turn && g.plan.at < g.plan.steps.length) return follow(g.plan, m, g, table);
   if (m.type !== M.SELECT_IDLECMD || g.phase !== MAIN1 || g.turn === 1) return undefined;
+  // Eine Suche je Zug; eine zweite nur, wenn der gefundene Plan im echten Duell abgewichen ist (sonst bringt sie nichts Neues)
+  const diverged = g.plan?.turn === g.turn;
   g.searches = g.searchTurn === g.turn ? g.searches + 1 : 1; g.searchTurn = g.turn;
-  if (g.searches > MAX_SEARCHES_PER_TURN) return undefined;
+  if (g.searches > MAX_SEARCHES_PER_TURN || (g.searches > 1 && !diverged)) return undefined;
   const steps = findLine(probeStart(g, opts), opts);
   if (!steps) return undefined;
   g.plan = { turn: g.turn, steps, at: 0 };
