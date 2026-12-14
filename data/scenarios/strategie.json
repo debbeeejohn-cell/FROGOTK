@@ -53,7 +53,7 @@
       "pruefung": [{ "typ": "log", "text": "Bot: aktiviert Mystical Space Typhoon" }]
     },
     {
-      "id": "strat-tribut-fuer-letal", "art": "strategie", "erwartet": "offen",
+      "id": "strat-tribut-fuer-letal", "art": "strategie",
       "beschreibung": "Ich habe 2400 LP und kein Monster. Der Bot hat Shura (1800) auf dem Feld und Jinzo (2400, Stufe 6) auf der Hand: Nur mit Tributbeschwörung von Jinzo ist der Direktangriff tödlich.",
       "quelle": "agent4-verhalten.md Zeile 96 / agent1-strategie.md Zeile 29 (Bot hat keine Tributbeschwörungen, decide.js:99)",
       "seed": [1, 1, 1, 1], "stopTurn": 4, "lp": { "me": 2400, "bot": 8000 },

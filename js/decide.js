@@ -26,6 +26,12 @@ export const CHAIN_WHEN = {
   'Icarus Attack': (own, foe, g) => foe.cards >= 2 && foe.strong + foe.backrow >= 1 && (g.chainBy === g.me || g.attackBy === g.me)
 };
 const STRONG_ATK = 1500;
+// Tribut-Kosten einer Normalbeschwörung ab Stufe 5: Stufe 5–6 ein Tribut, ab 7 zwei, billigste eigene Monster zuerst (ATK).
+// Karte schon auf dem Feld (Gemini wie Gigaplant) oder weniger eigene Monster als nötig (Sirocco ohne Tribut): kostet nichts.
+export function tributeCost(c, level, mine) {
+  const need = level >= 7 ? 2 : 1; const own = mine.mz.filter(Boolean).map((x) => x.attack ?? 0).sort((a, b) => a - b);
+  return c.location === L.MZONE || own.length < need ? 0 : own.slice(0, need).reduce((a, b) => a + b, 0);
+}
 
 // Phase 3: Bewertung der Hauptphase. Die Gewichte sind so gewählt, dass die Kategorie-Reihenfolge der bisherigen
 // Heuristik (Zauber, Beschwörung, Spezialbeschwörung, Effekt, Falle, Battle Phase) gilt. Die Bewertung entscheidet
@@ -71,12 +77,16 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
   const feats = features(m, table, g, g.bot);
   const f = (kind, index) => feats.find((x) => x.kind === kind && x.index === index) ?? {};
   const cands = [];
-  const add = (cat, kind, index, response) => cands.push({ response, score: score(cat, f(kind, index)) });
+  const add = (cat, kind, index, response, cost = 0) => cands.push({ response, score: score(cat, f(kind, index)) - WEIGHTS.board * cost });
   m.activates.forEach((c, i) => {
     const spell = c.location === L.HAND && data(c)?.type & TYPE_SPELL;
     if (spell && (data(c).type & (TYPE_CONTINUOUS | TYPE_FIELD) || SPELL_WHEN[table.name(c.code)]?.(own, foe))) add('spell', 'activates', i, act(IDLE.SELECT_ACTIVATE, i));
   });
-  m.summons.forEach((c, i) => { if (data(c)?.level <= 4) add('summon', 'summons', i, act(IDLE.SELECT_SUMMON, i)); });
+  m.summons.forEach((c, i) => {
+    const d = data(c); if (!d) return;
+    if (d.level <= 4) add('summon', 'summons', i, act(IDLE.SELECT_SUMMON, i));
+    else { const cost = tributeCost(c, d.level, mine); if (d.attack > cost) add('summon', 'summons', i, act(IDLE.SELECT_SUMMON, i), cost); }
+  });
   if (mine.mz.filter(Boolean).length < (foe.backrow >= 2 ? MAX_BOARD_INTO_BACKROW : ZONES)) {
     m.special_summons.forEach((c, i) => add('special', 'special_summons', i, act(IDLE.SELECT_SPECIAL_SUMMON, i)));
   }
@@ -96,7 +106,8 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
  *   3. Special Summon whatever the engine offers (Bora, Gale, Dark Armed Dragon, Synchros),
  *   4. use monster effects on the field (Gale, Dark Armed Dragon), 5. set traps, 6. attack.
  * Attack order is always lowest ATK first, so an opposing Gorz gets the smallest token.
- * ponytail: no tribute summons and no per-deck combo plans; add a plan table per deck when needed.
+ * Level 5+ Normal Summons only when the monster is worth more ATK than its cheapest tributes (tributeCost).
+ * ponytail: no per-deck combo plans; add a plan table per deck when needed.
  */
 export function botPlay(m, table, g) {
   const view = g.view(); const mine = view[g.bot]; const theirs = view[g.me];
@@ -125,6 +136,12 @@ export function botPlay(m, table, g) {
       chosen: next ? { atk: next.atk, direct: !!next.direct } : null
     });
     if (next) { g.botAtk = next.atk; return { type: R.SELECT_BATTLECMD, action: BATTLE.SELECT_BATTLE, index: next.index }; }
+  }
+  if (m.type === M.SELECT_TRIBUTE) {
+    // Billigste eigene Monster zuerst (wie tributeCost).
+    const atk = (c) => (c.controller === g.bot && c.location === L.MZONE ? mine.mz[c.sequence]?.attack ?? 0 : Infinity);
+    const order = m.selects.map((c, index) => ({ index, v: atk(c) })).sort((a, b) => a.v - b.v);
+    return { type: R.SELECT_TRIBUTE, indicies: order.slice(0, Math.min(Math.max(m.min, 1), m.selects.length)).map((x) => x.index) };
   }
   if (m.type === M.SELECT_CARD) {
     const count = Math.min(Math.max(m.min, 1), m.selects.length);

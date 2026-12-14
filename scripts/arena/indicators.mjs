@@ -203,7 +203,7 @@ export function gameIndicators(g, rec, errors = []) {
   put('normalSummonUnused', nsMiss.length ? 1 : 0, nsTurns.length ? 1 : 0, nsMiss[0]?.turn, nsMiss[0] ? `angeboten: ${nsMiss[0].nsOffered.join(', ')}` : '');
   ind.normalSummonUnused.rate = [nsMiss.length, nsTurns.length];
   ind.normalSummonUnused.names = nsMiss.flatMap((t) => t.nsOffered);
-  // tributeSummonUnused: davon Züge, in denen eine Stufe-5+-Karte normal beschworen werden konnte (decide.js beschwört nur Stufe ≤ 4)
+  // tributeSummonUnused: davon Züge, in denen eine Stufe-5+-Karte normal beschworen werden konnte (vor Phase 2 beschwor decide.js nur Stufe ≤ 4)
   const hi = nsTurns.filter((t) => t.nsHigh); const hiMiss = hi.filter((t) => !t.nsUsed);
   put('tributeSummonUnused', hiMiss.length ? 1 : 0, hi.length ? 1 : 0, hiMiss[0]?.turn, hiMiss[0] ? `angeboten: ${hiMiss[0].nsOffered.join(', ')}` : '');
   ind.tributeSummonUnused.rate = [hiMiss.length, hi.length];
