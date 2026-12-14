@@ -8,15 +8,36 @@ const TYPE_SPELL = 2; const TYPE_TRAP = 4; const TYPE_CONTINUOUS = 0x20000; cons
 const MAX_BACKROW = 3; // do not overcommit into Heavy Storm
 const MAX_BOARD_INTO_BACKROW = 3; // ... or into Mirror Force / Torrential Tribute when I have 2+ set cards
 const MAX_ACTIONS_PER_TURN = 15; // stops effect loops (e.g. Swap Frog bouncing itself forever)
-// Normal Spells the bot may play from its hand, each with the board it needs (foe = my side as seen by the bot).
+// Zauber aus der Hand, die der Bot spielt, je mit der Lage, die sie brauchen (foe = meine Seite, wie der Bot sie sieht;
+// x = eigene Sicht: Hand, Friedhof, Feld als Kartendaten, summonable = eine lohnende Normalbeschwörung ist angeboten).
+const ATTR_WATER = 0x2; const RACE_MACHINE = 0x20n; const TYPE_MONSTER = 1; const TYPE_GEMINI = 0x800;
+const monsters = (list) => list.filter((d) => d.type & TYPE_MONSTER);
 const SPELL_WHEN = {
+  // Allure immer: die Sperre „nur mit zweitem FINSTERNIS-Monster“ kostete Blackwing Siege (Messung Phase 2, docs/ai/deck-indicators.md).
   'Allure of Darkness': () => true,
   'Pot of Avarice': () => true,
   'Mystical Space Typhoon': (own, foe) => foe.backrow > 0,
   'Heavy Storm': (own, foe) => foe.backrow >= 2 && foe.backrow > own.backrow,
   'Giant Trunade': (own, foe) => foe.backrow >= 2 && own.backrow === 0,
-  'Brain Control': (own, foe) => foe.faceUp > 0
+  'Brain Control': (own, foe) => foe.faceUp > 0,
+  'Mark of the Rose': (own, foe) => foe.faceUp > 0,
+  'Mind Control': (own, foe) => foe.faceUp > 0,
+  'Foolish Burial': () => true,
+  'One for One': () => true,
+  'Gold Sarcophagus': () => true,
+  'Reinforcement of the Army': () => true,
+  'Moray of Greed': () => true,
+  'Salvage': (own, foe, x) => monsters(x.gy).filter((d) => d.attribute & ATTR_WATER && d.attack <= 1500).length >= 2,
+  // Hidden Armory verbietet die Normalbeschwörung in diesem Zug: nur, wenn keine lohnende angeboten ist.
+  'Hidden Armory': (own, foe, x) => !x.summonable,
+  // Chimeratech Overdragon: Cyber Dragon plus weitere Maschinen aus Feld und Friedhof, ab 3 Material (2400 ATK).
+  'Overload Fusion': (own, foe, x) => {
+    const pool = monsters([...x.gy, ...x.field]);
+    return pool.some((d) => d.code === CYBER_DRAGON) && pool.filter((d) => d.race & RACE_MACHINE).length >= 3;
+  },
+  'Supervise': (own, foe, x) => x.faceUpField.some((d) => d.type & TYPE_GEMINI)
 };
+const CYBER_DRAGON = 70095154;
 // Karten, die der Bot nur in einer lohnenden Lage ankettet (foe = meine Seite, g = Spiel). Alles andere kettet er wie bisher an.
 // Icarus Attack ist eine Reaktion, keine Beschwörungsstrafe: Sie zerstört 2 Karten und kommt nur, wenn beide Ziele meine
 // Karten sein können, mindestens eines davon etwas wert ist (offenes Monster ab 1500 ATK oder eine Zauber-/Fallenkarte)
@@ -63,6 +84,15 @@ function logBattle(g, entry) {
   (g.botLog ??= []).push(entry);
 }
 
+// Wert einer Karte auf dem Gegnerfeld als Ziel: Spielstein 0, offenes Monster ATK, verdeckt geschätzt (nicht spicken).
+const TYPE_TOKEN = 0x4000;
+const targetValue = (c, view, data) => {
+  const card = c.location === L.MZONE ? view.mz[c.sequence] : c.location === L.SZONE ? view.st[c.sequence] ?? view.field : null;
+  if (!card) return 0;
+  if (c.location !== L.MZONE) return card.position & P.FACEDOWN ? 1000 : 1200;
+  return card.position & P.FACEDOWN ? FACEDOWN_GUESS : data(card)?.type & TYPE_TOKEN ? 0 : card.attack;
+};
+
 const act = (action, index) => ({ type: R.SELECT_IDLECMD, action, index });
 const sideOf = (v) => ({
   cards: [...v.mz, ...v.st, v.field].filter(Boolean).length, backrow: v.st.filter(Boolean).length,
@@ -77,16 +107,16 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
   const feats = features(m, table, g, g.bot);
   const f = (kind, index) => feats.find((x) => x.kind === kind && x.index === index) ?? {};
   const cands = [];
+  const datas = (list) => list.filter(Boolean).map(data).filter(Boolean);
+  const summonCost = (c) => { const d = data(c); return !d ? null : d.level <= 4 ? 0 : d.attack > tributeCost(c, d.level, mine) ? tributeCost(c, d.level, mine) : null; };
+  const x = { hand: datas(mine.hand), gy: datas(mine.gy), field: datas(mine.mz), faceUpField: datas(mine.mz.filter((c) => c && !(c.position & P.FACEDOWN))),
+    summonable: m.summons.some((c) => summonCost(c) != null) };
   const add = (cat, kind, index, response, cost = 0) => cands.push({ response, score: score(cat, f(kind, index)) - WEIGHTS.board * cost });
   m.activates.forEach((c, i) => {
     const spell = c.location === L.HAND && data(c)?.type & TYPE_SPELL;
-    if (spell && (data(c).type & (TYPE_CONTINUOUS | TYPE_FIELD) || SPELL_WHEN[table.name(c.code)]?.(own, foe))) add('spell', 'activates', i, act(IDLE.SELECT_ACTIVATE, i));
+    if (spell && (data(c).type & (TYPE_CONTINUOUS | TYPE_FIELD) || SPELL_WHEN[table.name(c.code)]?.(own, foe, x))) add('spell', 'activates', i, act(IDLE.SELECT_ACTIVATE, i));
   });
-  m.summons.forEach((c, i) => {
-    const d = data(c); if (!d) return;
-    if (d.level <= 4) add('summon', 'summons', i, act(IDLE.SELECT_SUMMON, i));
-    else { const cost = tributeCost(c, d.level, mine); if (d.attack > cost) add('summon', 'summons', i, act(IDLE.SELECT_SUMMON, i), cost); }
-  });
+  m.summons.forEach((c, i) => { const cost = summonCost(c); if (cost != null) add('summon', 'summons', i, act(IDLE.SELECT_SUMMON, i), cost); });
   if (mine.mz.filter(Boolean).length < (foe.backrow >= 2 ? MAX_BOARD_INTO_BACKROW : ZONES)) {
     m.special_summons.forEach((c, i) => add('special', 'special_summons', i, act(IDLE.SELECT_SPECIAL_SUMMON, i)));
   }
@@ -150,6 +180,11 @@ export function botPlay(m, table, g) {
       const atk = g.botAtk; g.botAtk = null;
       const beat = m.selects.map((c, index) => ({ index, v: value(theirs.mz[c.sequence]) })).filter((t) => t.v < atk).sort((a, b) => b.v - a.v)[0];
       if (beat) return { type: R.SELECT_CARD, indicies: [beat.index] };
+    }
+    // Nur Gegnerkarten auf dem Feld nach eigener Aktivierung (Brain Control, Mark of the Rose, Brionac): die wertvollsten zuerst.
+    if (m.selects.every((c) => c.controller === g.me && c.location & (L.MZONE | L.SZONE))) {
+      const order = m.selects.map((c, index) => ({ index, v: targetValue(c, theirs, data) })).sort((a, b) => b.v - a.v);
+      return { type: R.SELECT_CARD, indicies: order.slice(0, count).map((t) => t.index).sort((a, b) => a - b) };
     }
     // A choice across both fields is removal (Icarus Attack, Dark Armed Dragon): hit my cards, not its own.
     const sides = new Set(m.selects.map((c) => c.controller));
