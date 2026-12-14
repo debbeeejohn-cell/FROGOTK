@@ -69,16 +69,24 @@ Schalter: `advisorHook(opts, weights, { live: true, kb })`, Brücke `POST /new {
   gleicht (`print`). Passt keine (der echte Gegner hat im Zug etwas getan, z. B. Reckless Greed), misst der Advisor vom jetzigen
   Stand aus (Log `anchor: "jetzt"`, wie bisher am Zuganfang: ohne die Merker des Zuges). Ein Kandidat braucht Wert > 0;
   Gleichstand bei 0 (z. B. Setzen) entscheiden die Faustregeln mit ihren Grenzen (MAX_BACKROW).
-- **Gewinnersuche zuerst.** Billiger Vorfilter aus öffentlichen Daten (ATK eigener Monster + stärkste beschwörbare aus Hand und
-  Extra Deck + stärkstes offenes Gegnermonster gegen Gegner-LP). Dann Tiefensuche (Tiefe 3) über eigene Haupt- und Battle-Phase-
+- **Aktionslimit** wie `js/decide.js`: ab 15 Hauptphasen-Aktionen im Zug nur noch Faustregeln, ohne Suche und Messung.
+- **Gewinnersuche zuerst.** Billiger Vorfilter aus Daten, die der Bot kennt (ATK eigener Monster + stärkste Monster aus Hand,
+  Extra Deck und eigener Decklist für die freien Zonen + stärkstes offenes Gegnermonster gegen Gegner-LP). Dann Tiefensuche (Tiefe 3) über eigene Haupt- und Battle-Phase-
   Aktionen; jeder Knoten ist ein Start der Probewelt, den Rest des Zuges spielen die Faustregeln, der Gegner reagiert in der Welt
-  (seine gezogenen Fallen aktiviert er). Jede gefundene Line wird in allen Welten nachgespielt: Quote = Siege / messbare Welten.
-  Gewählt wird die robusteste Line (höchste Quote, dann die kürzere), gesammelt bis `lethalBudget` Starts oder 100 %. Ab
+  (seine gezogenen Fallen aktiviert er). Jede gefundene Line wird in allen Welten nachgespielt: Quote = Siege / max(messbare
+  Welten, Untergrenze), Untergrenze = max(min(Welten, 2), Welten/2). Zerbricht die Line in einer passenden Welt (Falle zerstört
+  das Schlüsselmonster), zählt das als Niederlage; nur Welten, die nicht zum echten Spiel passen, fallen heraus.
+  Gewählt wird die robusteste Line (höchste Quote, dann die kürzere), gesammelt bis `lethalBudget` Starts oder 100 % in allen
+  Welten. Ab
   `lethalMin` spielt der Bot sie, nichts überstimmt das (Log `kind: "lethal"`, „tödlich in 3 von 4 Welten“).
 - **Risiko aus der Kontext-Datenbank** (`data/card-context.json`, `js/advisor/context.js`). Je verdeckter Gegnerkarte in der
-  Zauber-/Fallenzone: Belief aus dem Restpool seiner Decklist (`guess.js`, nur Nicht-Monster). Risiko = P(mindestens eine trifft,
-  `1 − Π(1 − p_i)`) × Verlust (`kb.value` der Karte, bei Torrential das ganze Feld eigen minus Gegner), × `riskMitigated`, wenn
-  der Bot eine Antwort hält (`kb.answers`, z. B. Return from the Different Dimension gegen „banish“). Teilwert `parts.risk`,
+  Zauber-/Fallenzone: Belief aus dem Restpool seiner Decklist (`guess.js`, nur Nicht-Monster), nur Bedrohungen mit `from: "set"`.
+  Offene Karten sind bekannt (p = 1), nur Bedrohungen mit `from: "field"` (aktive Royal Oppression; eine verdeckte wirkt noch
+  nicht). Aktionen mit Beschwörungseffekt (Kontext-DB `does: special` oder Rolle `extender`, z. B. Substitoad) werden zusätzlich
+  als Spezialbeschwörung eines unbekannten Monsters geprüft. Risiko = P(mindestens eine trifft, `1 − Π(1 − p_i)`) × Verlust
+  (`kb.value` der Karte, bei Torrential das ganze Feld eigen minus Gegner), × `riskMitigated`, wenn der Bot eine Antwort aktivieren
+  kann (`kb.answers` einer Karte in seiner Zauber-/Fallenzone oder eines Schnellzaubers auf der Hand, z. B. gesetzte Return from
+  the Different Dimension gegen „banish“; ob die Falle schon aktivierbar ist, wird nicht geprüft). Teilwert `parts.risk`,
   Erklärung `risk.threats` (Karte, Wahrscheinlichkeit, Wirkung, Verlust). Gewicht `weights.risk`.
 - **Keine Doppelzählung.** In den Mess-Welten passt der Gegner während des Bot-Zuges; die Messung zeigt den ungestörten Ertrag,
   Fallen stehen nur im analytischen Risiko. Gewählt, weil gezogene Fallen in 4 Welten verrauschen und die Probewelt jede Falle
@@ -87,11 +95,14 @@ Schalter: `advisorHook(opts, weights, { live: true, kb })`, Brücke `POST /new {
 - `scripts/audit-leak.mjs` vergleicht jetzt jede Haupt- und Battle-Phase-Entscheidung des Bot-Zuges, solange das öffentliche Brett
   in beiden Welten gleich ist, und prüft die Variante „advisor live“ mit.
 
-Grenzen: Weicht der echte Zug von den Faustregeln der Welt ab (Ziele, Kosten, Reaktion des Gegners), fällt die Welt weg; das
+Grenzen: Angriffs-Bedrohungen (Mirror Force, Dimensional Prison) stehen nicht im Risiko; Battle-Phase-Entscheidungen trifft live
+nur über die Gewinnersuche, sonst `botPlay`. `bombProgress`/`isBomb` der Kontext-DB sind noch nicht angebunden (offen: Abzug,
+wenn eine Aktion Ressourcen einer Bomb verbraucht, z. B. Allure verbannt DAD, obwohl ein anderes FINSTERNIS-Monster auf der Hand
+ist; Unterfragen wie diese trifft heute `botAnswer`). Weicht der echte Zug von den Faustregeln der Welt ab (Ziele, Kosten, Reaktion des Gegners), fällt die Welt weg; das
 kostet die Merker des Zuges. Angriffsziele verzweigt die Gewinnersuche nicht. Der Risiko-Term sieht nur einen Schritt: „erst
 Köder, dann Schlüsselmonster“ belohnt er, weil der Köder weniger Wert riskiert, aber nicht als geplante Folge (das tut nur die
 Gewinnersuche). Beliefs je gesetzter Karte gelten als unabhängig; Handfallen zählen nicht; Burn und ATK-Erhöhungen fehlen im
-Vorfilter. Laufzeit (frogOtk gegen blackwing, Seeds 1–5): advisor 1,7–4,2 s, live 7–15 s je Partie.
+Laufzeit (Bot blackwing gegen frogOtk, Seeds 1–5, Rechner unter Last): advisor 2,1–3,7 s, live 11–17 s je Partie.
 
 ## Grenzen (bekannt)
 

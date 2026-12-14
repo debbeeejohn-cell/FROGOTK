@@ -32,7 +32,7 @@ import { counted, snapshot } from '../lookahead.js';
 import { sanitize, LIST, evaluateMain, actionOf, replay, endTurn } from './probe.js';
 
 const MAIN1 = 4; const MAIN2 = 256;
-const TYPE_MONSTER = 1; const TYPE_SPELL = 2; const TYPE_TRAP = 4;
+const TYPE_MONSTER = 1; const TYPE_SPELL = 2; const TYPE_TRAP = 4; const TYPE_QUICKPLAY = 0x10000;
 
 /** Haupt- oder Battle-Phase-Frage im Bot-Zug, die live entscheidet (Zug 1 nicht, wie beim bisherigen Advisor). */
 export const isLive = (m, g) => g.active === g.bot && g.turn !== 1
@@ -72,24 +72,41 @@ const NONE = { value: 0, p: 0, threats: [] };
 const LOSES = ['banish', 'destroy', 'negate', 'bounce', 'control', 'spin', 'send_gy'];
 
 /**
- * Erwarteter Verlust (in kb.value-Einheiten, Standard 1 = eine Karte) einer Aktion durch gesetzte Gegnerkarten.
+ * Erwarteter Verlust (in kb.value-Einheiten, Standard 1 = eine Karte) einer Aktion durch Gegnerkarten in der Zauber-/Fallenzone.
+ * Verdeckte Karten: Belief aus dem Restpool, nur Bedrohungen, die aus dem Gesetzten kommen (from 'set'). Offene Karten (z. B. eine
+ * aktive Royal Oppression) sind bekannt: p = 1, nur Bedrohungen vom Feld (from 'field'). Eine verdeckte Royal Oppression wirkt
+ * also noch nicht. Aktionen, die etwas beschwören (Kontext-DB: does 'special' oder Rolle 'extender'), werden zusätzlich als
+ * Spezialbeschwörung eines unbekannten Monsters geprüft (Verlust 1).
  * Ergebnis { value, p (mindestens eine trifft), threats: [{ card, p, does, loss }] } für Log und Erklärung.
  */
 export function riskOf(first, g, opts, ctx, kb) {
   const { table } = opts;
   const event = kb && eventOf(first, table);
   if (!event) return NONE;
-  const v = g.view(); const foe = v[g.me]; const own = v[g.bot];
-  const down = foe.st.filter((c) => c && c.position & P.FACEDOWN);
-  if (!down.length) return NONE;
-  let beliefs;
-  if (opts.perfectInfo === true) beliefs = down.map((c) => [{ card: c.code, p: 1 }]); // nur Tests/Gegenproben
-  else {
-    const seen = [...foe.mz, ...foe.st, foe.field].filter((c) => c && !(c.position & P.FACEDOWN)).concat(foe.gy, foe.banished).map((c) => c.code);
-    const odds = faceDownOdds(unseenPool(counted(opts.me.main), seen), ctx.tendencies ?? {}, (code) => !(table.data.get(code)?.type & TYPE_MONSTER));
-    beliefs = down.map(() => odds);
+  const info = kb.info(first.code);
+  const events = [event];
+  if (event.kind.startsWith('activate') && (info?.does?.includes('special') || info?.roles?.includes('extender'))) {
+    events.push({ kind: 'special', code: first.code, atk: -1, type: TYPE_MONSTER, summoned: true }); // ATK unbekannt: Bedingungen gelten als erfüllt
   }
-  const mine = [...own.hand, ...own.mz, ...own.st, own.field].filter(Boolean).map((c) => c.code);
+  const v = g.view(); const foe = v[g.me]; const own = v[g.bot];
+  const zone = [...foe.st, foe.field].filter(Boolean);
+  const down = zone.filter((c) => c.position & P.FACEDOWN);
+  const up = zone.filter((c) => !(c.position & P.FACEDOWN));
+  let odds = [];
+  if (opts.perfectInfo !== true && down.length) {
+    const seen = [...foe.mz, ...foe.st, foe.field].filter((c) => c && !(c.position & P.FACEDOWN)).concat(foe.gy, foe.banished).map((c) => c.code);
+    odds = faceDownOdds(unseenPool(counted(opts.me.main), seen), ctx.tendencies ?? {}, (code) => !(table.data.get(code)?.type & TYPE_MONSTER));
+  }
+  const beliefs = [
+    ...down.map((c) => ({ from: 'set', odds: opts.perfectInfo === true ? [{ card: c.code, p: 1 }] : odds })), // perfectInfo: nur Tests/Gegenproben
+    ...up.map((c) => ({ from: 'field', odds: [{ card: c.code, p: 1 }] }))
+  ];
+  if (!beliefs.length) return NONE;
+  // Antworten: nur, was der Bot jetzt aktivieren kann: eigene Karten in der Zauber-/Fallenzone und Schnellzauber auf der Hand.
+  // ponytail: ob eine gesetzte Falle schon aktivierbar ist (nicht diesen Zug gesetzt) und ihre Bedingungen erfüllt sind, prüft das
+  // nicht; Return from the Different Dimension genügt, weil die Bedrohung selbst verbannt.
+  const quick = (c) => (table.data.get(c.code)?.type & (TYPE_SPELL | TYPE_QUICKPLAY)) === (TYPE_SPELL | TYPE_QUICKPLAY);
+  const mine = [...own.st, own.field].filter(Boolean).concat(own.hand.filter(quick)).map((c) => c.code);
   mine.splice(mine.indexOf(first.code), mine.includes(first.code) ? 1 : 0); // die gespielte Karte antwortet nicht auf sich selbst
   const field = own.mz.filter(Boolean).map((c) => c.code);
   const foeField = foe.mz.filter(Boolean).map((c) => (c.position & P.FACEDOWN ? null : c.code)); // verdeckt: Wert 1, Identität unbekannt
@@ -98,20 +115,21 @@ export function riskOf(first, g, opts, ctx, kb) {
   // Verlust: die betroffene Karte. scope 'all' ohne Bedingung (Torrential Tribute) räumt das ganze Feld, eigene minus gegnerische.
   // ponytail: scope 'all' MIT Bedingung (Bottomless Trap Hole) gilt als „alle gerade beschworenen“ = nur diese Karte; ein eigenes
   // Schema-Feld (scope 'summoned' vs. 'field') wäre sauberer.
-  const lossOf = (e) => {
-    const loss = e.scope === 'all' && !e.if ? Math.max(0, worth([...field, event.code]) - worth(foeField)) : kb.value(event.code);
+  const lossOf = ({ e, ev }) => {
+    const self = ev.summoned ? 1 : kb.value(ev.code);
+    const loss = e.scope === 'all' && !e.if ? Math.max(0, worth(field) + self - worth(foeField)) : self;
     return mine.some((code) => kb.answers(code, e.does)) ? loss * mitigated : loss;
   };
   const threats = new Map(); let miss = 1; let mass = 0; let weighted = 0;
-  for (const odds of beliefs) {
+  for (const { from, odds: belief } of beliefs) {
     let p = 0;
-    for (const { card, p: q } of odds) {
-      const hits = q > 0 ? kb.hits(card, event).filter((e) => LOSES.includes(e.does)) : [];
+    for (const { card, p: q } of belief) {
+      const hits = q > 0 ? events.flatMap((ev) => kb.hits(card, ev).filter((e) => LOSES.includes(e.does) && (e.from ?? from) === from).map((e) => ({ e, ev }))) : [];
       if (!hits.length) continue;
-      const worst = hits.reduce((a, e) => (lossOf(e) > lossOf(a) ? e : a));
+      const worst = hits.reduce((a, h) => (lossOf(h) > lossOf(a) ? h : a));
       const loss = lossOf(worst);
       p += q; mass += q; weighted += q * loss;
-      const t = threats.get(card) ?? { miss: 1, does: worst.does, loss };
+      const t = threats.get(card) ?? { miss: 1, does: worst.e.does, loss };
       t.miss *= 1 - q; threats.set(card, t);
     }
     miss *= 1 - p;
@@ -153,8 +171,10 @@ export function evaluateLive(opts, g, m, ctx, { worlds = 4, kb = null } = {}) {
 // Vor der normalen Bewertung: Gibt es eine Folge eigener Aktionen, die den Gegner DIESEN Zug auf 0 LP bringt, mit dem, was der
 // Bot weiß? (1) Billiger Vorfilter nur aus öffentlichen Daten (bound). (2) Tiefensuche über eigene Haupt- und Battle-Phase-
 // Aktionen in Probewelten: Jeder Knoten ist ein Start (Zuganfang + Trail + Plan nachgespielt), danach spielen die Faustregeln
-// den Zug zu Ende und der Gegner reagiert in der Welt (botPlay/botAnswer). Abbruch beim ersten Sieg, Budget = Starts.
-// (3) Jede gefundene Line wird in ALLEN Welten nachgespielt: Quote = Siege / messbare Welten, ehrlich („tödlich in 3 von 4“).
+// den Zug zu Ende und der Gegner reagiert in der Welt (botPlay/botAnswer). Budget = Starts (je Knoten geprüft; das Nachspielen
+// einer gefundenen Line in allen Welten läuft zu Ende, das Budget kann also um bis zu `worlds` überschritten werden).
+// (3) Jede gefundene Line wird in ALLEN Welten nachgespielt: Quote = Siege / max(messbare Welten, Untergrenze), ehrlich
+// („tödlich in 3 von 4“). Zerbricht die Line in einer passenden Welt, ist das eine Niederlage, kein Ausfall.
 // Sichere Lines: Gewählt wird die robusteste Line (höchste Quote, dann die kürzere), nicht die erste. Welten mit gezogenen
 // Fallen zählen mit, der Gegner aktiviert sie dort (botAnswer). So gewinnt z. B. „erst Köder, dann Schlüsselmonster“ gegen
 // Torrential Tribute oder Brionac (gesetzte Karte zurück auf die Hand) gegen Goyo, wenn es die Quote hebt.
@@ -164,19 +184,23 @@ const MAX_DEPTH = 3;
 const MAX_STEPS = 120;
 
 /**
- * Obere Schranke des Schadens in diesem Zug aus öffentlichen Daten: ATK eigener Monster (bzw. der Angreifer in der Battle Phase)
- * + die stärksten beschwörbaren Monster aus Hand und Extra Deck, so weit Zonen frei sind, + das stärkste offene Gegnermonster
- * (Übernahme wie Brain Control). ponytail: ATK-Erhöhungen und Burn fehlen; Main 2 gilt als 0 (kein Angriff mehr).
+ * Obere Schranke des Schadens in diesem Zug aus Daten, die der Bot kennt: ATK eigener Monster (bzw. der Angreifer in der Battle
+ * Phase) + die stärksten Monster aus Hand, Extra Deck und eigener Decklist (Beschwörungen aus dem Deck: Substitoad, Swap Frog), so
+ * weit Zonen frei sind, + das stärkste offene Gegnermonster (Übernahme wie Brain Control).
+ * ponytail: ATK-Erhöhungen und Burn fehlen; Main 2 gilt als 0 (kein Angriff mehr). Mit der Decklist filtert das nur noch bei
+ * hohen Gegner-LP; genauer wäre „nur Deckmonster, die eine Karte in Hand/Feld holen kann“.
  */
-export function bound(g, m, table) {
+export function bound(g, m, opts) {
+  const { table } = opts;
   if (m.type === M.SELECT_IDLECMD && g.phase === MAIN2) return 0;
   const v = g.view(); const own = v[g.bot]; const foe = v[g.me];
   const atk = (c) => Math.max(0, c.attack ?? table.data.get(c.code)?.attack ?? 0);
   const sum = (xs) => xs.reduce((a, b) => a + b, 0);
   if (m.type === M.SELECT_BATTLECMD) return sum(m.attacks.map((c) => atk(own.mz[c.sequence] ?? c)));
   const field = own.mz.filter(Boolean);
-  const monster = (c) => !!(table.data.get(c.code)?.type & TYPE_MONSTER);
-  const more = [...own.hand.filter(monster), ...own.extra].map((c) => Math.max(0, table.data.get(c.code)?.attack ?? 0)).sort((a, b) => b - a).slice(0, 5 - field.length);
+  const monster = (code) => !!(table.data.get(code)?.type & TYPE_MONSTER);
+  const more = [...own.hand.map((c) => c.code), ...own.extra.map((c) => c.code), ...opts.bot.main].filter(monster)
+    .map((code) => Math.max(0, table.data.get(code)?.attack ?? 0)).sort((a, b) => b - a).slice(0, 5 - field.length);
   const steal = Math.max(0, ...foe.mz.filter((c) => c && !(c.position & P.FACEDOWN)).map(atk));
   return sum(field.map(atk)) + sum(more) + steal;
 }
@@ -197,16 +221,18 @@ function options(m) {
 
 /**
  * Eine Welt bis Zugende: Trail, dann check, dann Plan nachspielen; danach Faustregeln (Bot) und Reaktionen (Gegner).
- * Ergebnis { won, next (erste Aktion nach dem Plan), options (an dieser Stelle) } oder null (Welt passt nicht, Plan nicht spielbar).
+ * Ergebnis { won, next (erste Aktion nach dem Plan), options (an dieser Stelle) }, oder null nur, wenn die Welt nicht zum echten
+ * Spiel passt (Trail nicht nachspielbar, check falsch, Engine-Fehler davor). Zerbricht der Plan danach (z. B. eine Falle hat das
+ * Schlüsselmonster zerstört, der Angriff fehlt), ist das eine Niederlage der Line: { won: false }.
  */
 export function playOut(opts, start, trail, plan, check) {
   const { lib, table, scripts } = opts;
-  let k = 0; let failed = false; let next = null; let opts2 = null;
+  let k = 0; let failed = false; let fits = false; let next = null; let opts2 = null;
   const prefix = [...trail, ...plan];
   const fail = (m) => { failed = true; return endTurn(m); };
   const botHook = (m, g) => {
     if ((m.type !== M.SELECT_IDLECMD && m.type !== M.SELECT_BATTLECMD) || g.turn !== 2 || failed) return undefined;
-    if (k === trail.length && !check(g)) return fail(m);
+    if (k === trail.length && !fits) { if (!check(g)) return fail(m); fits = true; }
     if (k < prefix.length) { const r = replay(m, prefix[k], g); k += 1; return r ?? fail(m); }
     k += 1;
     const r = botPlay(m, table, g) || botAnswer(m, table, g);
@@ -218,15 +244,15 @@ export function playOut(opts, start, trail, plan, check) {
     g = newGame({ lib, table, scripts, me: opts.me, bot: opts.bot, start, seed: [1n, 1n, 1n, 1n], botPlays: true, botHook, stopTurn: 3 });
     const mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot });
     let turn = 0;
-    for (let i = 0; g.prompt && !failed && i < MAX_STEPS; i += 1) {
+    for (let i = 0; g.prompt && !(failed && !fits) && i < MAX_STEPS; i += 1) {
       const m = g.prompt;
       if (g.turn !== turn) { turn = g.turn; mirror.botActs = 0; }
       const pass = m.type === M.SELECT_CHAIN && !m.forced ? { type: R.SELECT_CHAIN, index: null } : m.type === M.SELECT_EFFECTYN ? { type: R.SELECT_EFFECTYN, yes: false } : null;
       g.respond(g.turn === 1 ? pass ?? botAnswer(m, table, mirror) : botPlay(m, table, mirror) || botAnswer(m, table, mirror));
     }
-    if (failed || k < prefix.length) return null;
-    return { won: g.winner === g.bot, next, options: opts2 ?? [] };
-  } catch { return null; } finally { g?.close(); }
+    if (!fits) return null;
+    return { won: g.winner === g.bot, next, options: failed ? [] : opts2 ?? [] };
+  } catch { return fits && g ? { won: g.winner === g.bot, next, options: [] } : null; } finally { g?.close(); }
 }
 
 /**
@@ -237,13 +263,14 @@ export function playOut(opts, start, trail, plan, check) {
  */
 export function findLethal(opts, g, m, ctx, { worlds = 4, budget = 100 } = {}) {
   remember(g, opts);
-  if (bound(g, m, opts.table) < g.lp[g.me]) return null;
+  if (bound(g, m, opts) < g.lp[g.me]) return null;
   const real = print(g.view(), g.bot, g.me, g.lp, g.phase);
   const check = (x) => print(x.view(), x.bot, x.me, x.lp, x.phase) === real;
   const info = { bot: g.bot, me: g.me, lp: g.liveStart.lp, botMain: opts.bot.main, meMain: opts.me.main, table: opts.table, weights: ctx.tendencies ?? {} };
   const starts = Array.from({ length: worlds }, (_, w) => snapshot(g.liveStart.view, info, seededRandom(seedWords(...opts.seed, g.turn, w, 2)))); // 2 = Gewinnersuche
   const trail = g.liveTrail;
   let used = 0; let best = null; const tried = new Set();
+  const floor = Math.max(Math.min(worlds, 2), Math.ceil(worlds / 2)); // so viele Welten muss eine Line mindestens gemessen haben
   const judge = (plan, home) => { // die Line in allen Welten nachspielen
     const key = JSON.stringify(plan);
     if (tried.has(key)) return;
@@ -253,12 +280,12 @@ export function findLethal(opts, g, m, ctx, { worlds = 4, budget = 100 } = {}) {
       const r = s === home ? { won: true } : (used += 1, playOut(opts, s, trail, plan, check));
       if (r) { measured += 1; wins += r.won ? 1 : 0; }
     }
-    const line = { plan, first: plan[0], wins, worlds: measured, rate: wins / measured };
+    // Nicht messbare Welten zählen bis zur Untergrenze als verloren: 1 von 1 ist kein Beweis.
+    const line = { plan, first: plan[0], wins, worlds: measured, rate: wins / Math.max(measured, floor), all: measured === worlds };
     if (!best || line.rate > best.rate + 1e-9 || (Math.abs(line.rate - best.rate) <= 1e-9 && plan.length < best.plan.length)) best = line;
   };
-  const done = () => used >= budget || best?.rate === 1;
+  const done = () => used >= budget || (best?.rate === 1 && best.all);
   const dfs = (start, plan) => {
-    if (done()) return;
     used += 1;
     const r = playOut(opts, start, trail, plan, check);
     if (!r) return;
@@ -267,5 +294,7 @@ export function findLethal(opts, g, m, ctx, { worlds = 4, budget = 100 } = {}) {
     for (const o of r.options) { if (done()) return; dfs(start, [...plan, o]); }
   };
   for (const start of starts) { if (done()) break; dfs(start, []); }
-  return best && { ...best, lines: tried.size, starts: used };
+  if (!best) return null;
+  const { all, ...line } = best;
+  return { ...line, lines: tried.size, starts: used };
 }

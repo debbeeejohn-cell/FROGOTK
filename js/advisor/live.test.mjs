@@ -5,7 +5,7 @@ import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE } from '../duel-
 import { advisorHook } from './index.js';
 import { branch } from './probe.js';
 import { makeContext } from './context.js';
-import { playOut } from './live.js';
+import { playOut, riskOf, bound } from './live.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const table = cardTable(json('core-cards.json'));
@@ -82,8 +82,11 @@ assert.equal(cand(plain, AK).parts.risk, 0, '1400 ATK does not trigger it');
 // Der Belief liest die echte verdeckte Karte nicht: eine harmlose echte Karte ändert nichts
 assert.deepEqual(first(play({ cards: riskCards('Pot of Avarice'), me: bthList, bot: riskBot })).candidates.map((c) => c.total), plain.candidates.map((c) => c.total));
 
-// Mit Return from the Different Dimension auf der Hand ist das Verbannen beantwortet: Sirocco wird kaum noch bestraft
-const back = first(play({ cards: riskCards('Bottomless Trap Hole', [hand('bot', 'Return from the Different Dimension', 2)]), me: bthList, bot: riskBot }));
+// Mit gesetzter Return from the Different Dimension ist das Verbannen beantwortet: Sirocco wird kaum noch bestraft.
+// Auf der Hand zählt sie nicht (eine Falle aus der Hand lässt sich nicht aktivieren).
+const inHand = first(play({ cards: riskCards('Bottomless Trap Hole', [hand('bot', 'Return from the Different Dimension', 2)]), me: bthList, bot: riskBot }));
+near(cand(inHand, SIR).parts.risk, sir.parts.risk, 'a trap in hand is no answer');
+const back = first(play({ cards: riskCards('Bottomless Trap Hole', [set('bot', 'Return from the Different Dimension', 0)]), me: bthList, bot: riskBot }));
 near(cand(back, SIR).parts.risk, sir.parts.risk * weights.riskMitigated, 'risk scaled by riskMitigated');
 
 // Perfekte Information (nur Debug): echte BTH -> AK, echte harmlose Karte -> Sirocco
@@ -119,6 +122,27 @@ assert.equal(playOut(lopts, lstart, [], [...ss('Goyo Guardian'), { action: IDLE.
 assert.equal(playOut(lopts, lstart, [], ss('Goyo Guardian'), () => true).won, false, 'Goyo Guardian runs into Mirror Force');
 assert.equal(playOut(lopts, lstart, [], [{ action: IDLE.TO_BP, code: null }], () => true).won, false, 'attacking right away too');
 console.log(`  Gewinnersuche: ${lethal.chosen}, ${lethal.starts} Starts, ganze Partie ${(ms / 1000).toFixed(1)} s`);
+
+// Plan zerbricht in einer passenden Welt (der zweite Angriff fehlt, Goyo ist zerstört): Niederlage der Line, kein Ausfall
+assert.deepEqual(playOut(lopts, lstart, [], [...ss('Goyo Guardian'), { action: IDLE.TO_BP, code: null }, { action: BATTLE.SELECT_BATTLE, code: n('Goyo Guardian'), battle: true }, { action: BATTLE.SELECT_BATTLE, code: n('Goyo Guardian'), battle: true }], () => true)?.won, false);
+assert.equal(playOut(lopts, lstart, [], [], () => false), null, 'a world that does not fit stays out');
+
+// Risiko ohne Engine, an gebauten Ansichten: Royal Oppression wirkt erst offen (dann sicher), Beschwörungseffekte zählen als Beschwörung
+const side = (o = {}) => ({ hand: [], mz: [null, null, null, null, null], st: [null, null, null, null, null], field: null, gy: [], banished: [], extra: [], deck: 30, ...o });
+const fake = (foeSt) => ({ me: 0, bot: 1, phase: 4, lp: [8000, 8000], view: () => [side({ st: [foeSt, null, null, null, null] }), side()] });
+const ropts = { table, me: { main: many('Royal Oppression', 3) }, perfectInfo: true };
+const rctx = { weights, tendencies: {} };
+const spSirocco = { action: IDLE.SELECT_SPECIAL_SUMMON, code: n('Blackwing - Sirocco the Dawn') };
+assert.equal(riskOf(spSirocco, fake({ code: n('Royal Oppression'), position: P.FACEDOWN }), ropts, rctx, kb).value, 0, 'set Royal Oppression is not active yet');
+const ro = riskOf(spSirocco, fake({ code: n('Royal Oppression'), position: P.FACEUP }), { ...ropts, perfectInfo: false }, rctx, kb);
+assert.ok(ro.value > 0 && ro.p === 1, `active Royal Oppression negates for sure: ${JSON.stringify(ro)}`);
+const bthDown = fake({ code: n('Bottomless Trap Hole'), position: P.FACEDOWN });
+const toad = riskOf({ action: IDLE.SELECT_ACTIVATE, code: n('Substitoad') }, bthDown, ropts, rctx, kb);
+assert.ok(toad.value > 0 && toad.threats[0].card === 'Bottomless Trap Hole', 'Substitoad summons: BTH may hit the summoned frog');
+
+// Vorfilter: Monster aus der eigenen Decklist zählen mit (Frösche kommen aus dem Deck aufs Feld)
+const empty = { me: 0, bot: 1, phase: 4, lp: [8000, 8000], view: () => [side(), side()] };
+assert.ok(bound(empty, { type: M.SELECT_IDLECMD }, { table, bot: { main: many('Des Frog', 3) } }) >= 3 * 1900, 'deck monsters are in the bound');
 
 function near(x, y, msg) { assert.ok(Math.abs(x - y) < 1e-9, `${msg}: ${x} !~ ${y}`); }
 
