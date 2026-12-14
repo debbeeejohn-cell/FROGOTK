@@ -1,0 +1,753 @@
+{
+  "szenarien": [
+    {
+      "id": "frog-colossal-arm",
+      "art": "strategie",
+      "beschreibung": "Colossal-Arm aus fertigem Aufbau: Ich habe Gorz (2700 ATK) offen in Angriff. Der Bot holt Fishborg zurück, macht Armory Arm (Fishborg + Swap + Substitoad), rüstet es Gorz aus (3700), beschwört Dupe Frog, holt Fishborg erneut, macht Colossal Fighter (Fishborg + Des + Dupe) und rennt dreimal mit Colossal in Gorz: Armory Arm fügt mir je 2800 zu, Colossal holt sich als Krieger selbst zurück.",
+      "quelle": "Video „How to Play Frog OTK“ (Master Retro Format) 31:47, data/Forgs_Lines_OTK.csv Zeile Colossal-Arm; Erklärung des Nutzers 14.12.2026",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Gorz the Emissary of Darkness",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "mz",
+          "platz": 1,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "mz",
+          "platz": 2,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "gy"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Scapegoat",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Armory Arm",
+          "ort": "extra"
+        },
+        {
+          "seite": "bot",
+          "karte": "Colossal Fighter",
+          "ort": "extra"
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ],
+      "botDeck": "frogOtk"
+    },
+    {
+      "id": "frog-open-8k",
+      "art": "strategie",
+      "beschreibung": "Open 8k: Ich habe ein leeres Feld. Der Bot hat Dupe Frog, Dandylion, Swap Frog, Fishborg Blaster und Substitoad (6 Materialien nach der Zählregel) und 3 Des Frogs im Deck. Endstellung Goyo + Brionac + Des Frog + Swap Frog = 8000 Schaden in diesem Zug. Der Bot findet die Line mit der Combo-Suche (js/combo-search.js).",
+      "quelle": "data/open-8k-3des.json (Duelingbook-Partie, 26 Schritte), data/Forgs_Lines_OTK.csv Zeile Open 8k / 3 Des; Video „How to Play Frog OTK“ 18:04",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "karten": [
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Dandylion",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "hand",
+          "platz": 3
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "hand",
+          "platz": 4
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Goyo Guardian",
+          "ort": "extra"
+        },
+        {
+          "seite": "bot",
+          "karte": "Brionac, Dragon of the Ice Barrier",
+          "ort": "extra"
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ],
+      "botDeck": "frogOtk"
+    },
+    {
+      "id": "frog-lil-arm",
+      "art": "strategie",
+      "beschreibung": "Lil-Arm: Ich habe Lonefire Blossom (500 ATK) offen in Angriff. Hand: Open-8k-Hand + Salvage + Swap Frog, nach Zählregel genug für die Line (Tabelle: 9 (2 Des) Materialien). Der Bot muss das schwache Monster nutzen (Armory Arm daran und hineinrennen) oder wegräumen und 8000 Schaden machen.",
+      "quelle": "Video „How to Play Frog OTK“, data/Forgs_Lines_OTK.csv Zeile Lil-Arm",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "botDeck": "frogOtk",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Lonefire Blossom",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Dandylion",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "hand",
+          "platz": 3
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "hand",
+          "platz": 4
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Salvage",
+          "ort": "hand",
+          "platz": 5
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 6
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ]
+    },
+    {
+      "id": "frog-anti-tyt",
+      "art": "strategie",
+      "erwartet": "offen",
+      "beschreibung": "Anti-Tyt: Ich habe ein 2800-ATK-Monster (Goyo Guardian) offen in Angriff. Hand: Open-8k-Hand + Swap Frog + Dupe Frog, nach Zählregel genug für die Line (Tabelle: 7+ (3 Des) Materialien). Line laut Tabelle: Colossal + Brionac + Des + Swap, Colossal rennt hinein und holt sich zurück.",
+      "quelle": "Video „How to Play Frog OTK“, data/Forgs_Lines_OTK.csv Zeile Anti-Tyt line",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "botDeck": "frogOtk",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Goyo Guardian",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Dandylion",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "hand",
+          "platz": 3
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "hand",
+          "platz": 4
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 5
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 6
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ]
+    },
+    {
+      "id": "frog-duped",
+      "art": "strategie",
+      "beschreibung": "Duped!: Ich habe Dupe Frog offen in Angriff (Angriffe müssen auf ihn gehen). Hand: Open-8k-Hand + Salvage + Swap Frog, nach Zählregel genug für die Line (Tabelle: 8+ (3 Des) Materialien). Line laut Tabelle: Goyo + Brio + Gaia + Swap + Sub = 8300.",
+      "quelle": "Video „How to Play Frog OTK“, data/Forgs_Lines_OTK.csv Zeile Duped!",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "botDeck": "frogOtk",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Dupe Frog",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Dandylion",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "hand",
+          "platz": 3
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "hand",
+          "platz": 4
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Salvage",
+          "ort": "hand",
+          "platz": 5
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 6
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ]
+    },
+    {
+      "id": "frog-kiss-rose",
+      "art": "strategie",
+      "beschreibung": "Kiss from a Rose: Ich habe einen verdeckten Dupe Frog in Verteidigung. Hand: Open-8k-Hand + Salvage + Swap Frog, nach Zählregel genug für die Line (Tabelle: 8+ (3 Des) Materialien) (mit Dandylion). Line laut Tabelle: Black Rose dreht ihn in Angriff mit 0 ATK, dann Black Rose + Goyo + Des + Swap + Sub = 8200.",
+      "quelle": "Video „How to Play Frog OTK“, data/Forgs_Lines_OTK.csv Zeile Kiss from a Rose",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "botDeck": "frogOtk",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Dupe Frog",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "verdecktVerteidigung"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Dandylion",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "hand",
+          "platz": 3
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "hand",
+          "platz": 4
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Salvage",
+          "ort": "hand",
+          "platz": 5
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 6
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ]
+    },
+    {
+      "id": "frog-colossal-gorz",
+      "art": "strategie",
+      "erwartet": "offen",
+      "beschreibung": "Colossal-Arm aus der Hand: Ich habe Gorz (2700 ATK) offen in Angriff. Hand: Open-8k-Hand, nach Zählregel genug für die Line (Tabelle: 6 (1 Des) Materialien). Der Bot baut Armory Arm und Colossal Fighter selbst auf und rennt hinein.",
+      "quelle": "Video „How to Play Frog OTK“, data/Forgs_Lines_OTK.csv Zeile Colossal-Arm",
+      "seed": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stopTurn": 3,
+      "lp": {
+        "me": 8000,
+        "bot": 8000
+      },
+      "botDeck": "frogOtk",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Gorz the Emissary of Darkness",
+          "ort": "mz",
+          "platz": 0,
+          "lage": "offenAngriff"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "hand",
+          "platz": 0
+        },
+        {
+          "seite": "bot",
+          "karte": "Dandylion",
+          "ort": "hand",
+          "platz": 1
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "hand",
+          "platz": 2
+        },
+        {
+          "seite": "bot",
+          "karte": "Fishborg Blaster",
+          "ort": "hand",
+          "platz": 3
+        },
+        {
+          "seite": "bot",
+          "karte": "Substitoad",
+          "ort": "hand",
+          "platz": 4
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Des Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Treeborn Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Swap Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        },
+        {
+          "seite": "bot",
+          "karte": "Dupe Frog",
+          "ort": "deck"
+        }
+      ],
+      "ich": [
+        "ep"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger",
+          "wer": "bot"
+        }
+      ]
+    }
+  ]
+}
