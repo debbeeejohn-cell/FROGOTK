@@ -62,7 +62,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     stehen in `docs/ADVISOR.md`, Gewichte in `data/advisor-weights.json`. Vergleich: `scripts/advisor-eval.mjs`; Vergleichsbasis
     ist der Tag `bot-baseline` (`data/bot-baseline.json`).
   - `scripts/arena/`: Übungsumgebung. `watch.mjs` zeigt Bot gegen Bot live als ASCII-Brett
-    (`node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400`: Deck A, Deck B, Seed, Variante B, ms je Schritt),
+    (`node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400`: Deck A, Deck B, Seed, Variante B, ms je Schritt;
+    Variante `bot-v0` = eingefrorener Bot aus Commit d84437b per git worktree unter `.arena/`, Liste `VERSIONS`),
     `scenarios.mjs` + `data/scenarios/*.json` Goldfälle, `stats.mjs` Wilson/Vorzeichentest, `trace.mjs` Entscheidungsprotokoll.
   - `scripts/bot-audit.mjs`: Prüfwerkzeug mit Ampeln (`--quick` ca. 6 min, `--full`), schreibt `docs/AUDIT_REPORT.md`.
     Prüft alle Tests, Einrückung, Links, Legalität, Determinismus, Laufzeit und Stärke (alt gegen Advisor, gleiche Seeds,

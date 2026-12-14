@@ -18,3 +18,6 @@ assets/cards-small/
 # eigene Monster-Designs: nur lokal (siehe godot/art/sprites/README.md)
 godot/art/sprites/*
 !godot/art/sprites/README.md
+
+# eingefrorene Bot-Versionen für die Arena (git worktree, scripts/arena/watch.mjs)
+.arena/

@@ -7,5 +7,7 @@ const one = await run(); const two = await run();
 assert.notEqual(one.r.winner, null, 'Partie endet');
 assert.deepEqual(one.r, two.r, 'gleicher Seed, gleiche Partie');
 assert.match(one.text, /LP \d+/); assert.match(one.text, /Mon \|/);
+const frozen = await watch({ deckA: 'frogOtk', deckB: 'blackwing', seed: 7, variant: 'bot-v0' });
+assert.notEqual(frozen.winner, null, 'eingefrorener Bot spielt zu Ende'); frozen.close();
 await assert.rejects(() => watch({ variant: 'quatsch' }), /Variante/);
 console.log('arena-watch: all checks passed');

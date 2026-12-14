@@ -2,9 +2,21 @@
 // Live im Terminal zusehen: Bot gegen Bot, ASCII-Brett nach jeder Entscheidung.
 //   node --no-warnings scripts/arena/watch.mjs [deckA] [deckB] [seed] [variante B] [ms]
 //   Beispiel: node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400
-// A (unten) spielt immer den alten aktiven Bot, B (oben) die Variante: aktiv | lookahead | advisor.
+// A (unten) spielt immer den aktuellen aktiven Bot, B (oben) die Variante: aktiv | lookahead | advisor | bot-v0 (eingefroren).
 // ms = Pause je Schritt (0 = nur Endstand). Der Zuschauer sieht alles, verdeckte Karten stehen in Klammern.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+// Eingefrorene Bots: Commit auf main (Tags lassen sich aus dieser Umgebung nicht pushen). Neue Version = neue Zeile nach einer Annahme.
+export const VERSIONS = { 'bot-v0': 'd84437b' };
+/** botPlay + botAnswer des eingefrorenen Stands, geladen aus einem git worktree unter .arena/ (gitignored). */
+export async function frozen(name) {
+  const dir = new URL(`../../.arena/${name}/`, import.meta.url);
+  if (!fs.existsSync(dir)) execFileSync('git', ['worktree', 'add', '--detach', fileURLToPath(dir), VERSIONS[name]], { stdio: 'ignore' });
+  const [d, c] = await Promise.all([import(new URL('js/decide.js', dir)), import(new URL('js/duel-core.js', dir))]);
+  return (m, table, g) => d.botPlay(m, table, g) || c.botAnswer(m, table, g);
+}
 import { loadCore, cardTable, newGame, seedWords, botAnswer, PHASE } from '../../js/duel-core.js';
 import { botPlay } from '../../js/decide.js';
 import { lookahead } from '../../js/lookahead.js';
@@ -53,7 +65,8 @@ export async function watch({ deckA = 'frogOtk', deckB = 'blackwing', seed = 1, 
   const setWeights = Object.fromEntries(Object.entries(json('set-tendencies.json').weights).map(([n, w]) => [byName.get(n), w]));
   if (variant === 'lookahead') opts.botHook = lookahead(opts, setWeights);
   else if (variant === 'advisor') { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, json('advisor-weights.json'), { chain: true }); }
-  else if (variant !== 'aktiv') throw new Error('Variante: aktiv | lookahead | advisor');
+  else if (VERSIONS[variant]) { const old = await frozen(variant); opts.botHook = (m, g) => old(m, table, g); }
+  else if (variant !== 'aktiv') throw new Error(`Variante: aktiv | lookahead | advisor | ${Object.keys(VERSIONS).join(' | ')}`);
   const inner = opts.botHook;
   opts.botHook = (m, g) => { onStep(g); return inner?.(m, g); };
   const g = newGame(opts);
