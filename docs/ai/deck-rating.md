@@ -59,7 +59,7 @@ Fazit: Als Zähler für „wie viel geübt“ taugt sie, als Rating nicht.
 ## Benutzen
 
 ```
-node --no-warnings scripts/arena/ladder.mjs --seeds 40 --out /tmp/ladder.jsonl      # schreibt data/deck-ratings.json
+node --no-warnings scripts/arena/ladder.mjs --seeds 40 --out /tmp/ladder.jsonl      # schreibt /tmp/deck-ratings.json; ins Repo nur mit --ratings data/deck-ratings.json
 node --no-warnings scripts/arena/rating.test.mjs
 ```
 

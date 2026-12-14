@@ -156,6 +156,8 @@ export function botPlay(m, table, g) {
     if (fits !== 0) return { type: R.SELECT_CHAIN, index: fits > 0 && g.chainBy !== g.bot ? fits : null };
   }
   const value = (c) => (c.position & P.FACEDOWN ? FACEDOWN_GUESS : c.position & P.DEFENSE ? c.defense : c.attack);
+  // Angriffskontext gilt bis zur nächsten Phasenfrage, auch für eine zweite Zielwahl nach einem Replay (Battle Fader, Scapegoat).
+  if (m.type === M.SELECT_BATTLECMD || m.type === M.SELECT_IDLECMD) g.botAtk = null;
   if (m.type === M.SELECT_BATTLECMD) {
     const weakest = Math.min(...foes.map(value));
     const weakestCard = foes.reduce((x, y) => (value(y) < value(x) ? y : x), foes[0] ?? {});
@@ -180,9 +182,10 @@ export function botPlay(m, table, g) {
     const count = Math.min(Math.max(m.min, 1), m.selects.length);
     // Attack target: the strongest monster this attacker still beats.
     if (g.botAtk != null && m.selects.every((c) => c.controller === g.me && c.location === L.MZONE)) {
-      const atk = g.botAtk; g.botAtk = null;
+      const atk = g.botAtk;
       const beat = m.selects.map((c, index) => ({ index, v: value(theirs.mz[c.sequence]) })).filter((t) => t.v < atk).sort((a, b) => b.v - a.v)[0];
-      if (beat) return { type: R.SELECT_CARD, indicies: [beat.index] };
+      // Kein schlagbares Ziel: wie bisher botAnswer (erste Karte), nicht die Wertwahl unten (die nähme das stärkste Monster).
+      return beat ? { type: R.SELECT_CARD, indicies: [beat.index] } : undefined;
     }
     // Nur Gegnerkarten auf dem Feld nach eigener Aktivierung (Brain Control, Mark of the Rose, Brionac): die wertvollsten zuerst.
     if (m.selects.every((c) => c.controller === g.me && c.location & (L.MZONE | L.SZONE))) {

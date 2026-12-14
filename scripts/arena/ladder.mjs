@@ -62,7 +62,7 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/arena/ladder.mjs'))
   const { values: a } = parseArgs({ options: {
     seeds: { type: 'string', default: '20' }, base: { type: 'string', default: '1' }, out: { type: 'string', default: '/tmp/ladder.jsonl' },
     botA: { type: 'string', default: '' }, botB: { type: 'string', default: '' }, decks: { type: 'string' },
-    ratings: { type: 'string', default: new URL('../../data/deck-ratings.json', import.meta.url).pathname }, ref: { type: 'string' }, from: { type: 'string' }
+    ratings: { type: 'string', default: '/tmp/deck-ratings.json' } /* data/deck-ratings.json nur bewusst per --ratings überschreiben */, ref: { type: 'string' }, from: { type: 'string' }
   } });
   const env = await setup();
   const decks = a.decks?.split(',') ?? Object.keys(JSON.parse(fs.readFileSync(new URL('../../data/decks.json', import.meta.url))));
