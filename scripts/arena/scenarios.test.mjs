@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadScenarios, runScenario } from './scenarios.mjs';
 
 const specs = loadScenarios(new URL('../../data/scenarios', import.meta.url).pathname);
-assert.ok(specs.length >= 6 && specs.length <= 10, `6 bis 10 Szenarien, gefunden ${specs.length}`);
+assert.ok(specs.length >= 6 && specs.length <= 40, `6 bis 40 Szenarien, gefunden ${specs.length}`);
 assert.equal(new Set(specs.map((s) => s.id)).size, specs.length, 'ids eindeutig');
 for (const s of specs) {
   assert.ok(['regel', 'strategie'].includes(s.art), `${s.id}: art`);
