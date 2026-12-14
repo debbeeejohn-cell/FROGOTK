@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "date": "2026-12-14",
+    "games": 1680,
+    "seeds": 40,
+    "base": 1,
+    "seedRule": "seedWords(BigInt(base + i))",
+    "botA": "",
+    "botB": "",
+    "stopTurn": 40,
+    "open": 34,
+    "msMean": 61,
+    "msMedian": 55,
+    "msP95": 107,
+    "seconds": 103,
+    "modes": {
+      "leope": "Start 100, Sieg +2, Niederlage −1",
+      "elo": "Start 1500, K 16, Mittel aus 50 Reihenfolgen",
+      "bt": "EMPFOHLEN: Bradley-Terry-ML, bestes Deck = 1500, Rating = 1500 − Bot-Lücke; btSe = Standardfehler"
+    }
+  },
+  "decks": {
+    "blackwing": {
+      "games": 478,
+      "wins": 385,
+      "losses": 93,
+      "draws": 0,
+      "open": 2,
+      "winRate": 0.805,
+      "leope": 777,
+      "elo": 1803,
+      "bt": 1500,
+      "btSe": 22,
+      "winLo": 0.768,
+      "winHi": 0.838
+    },
+    "blackwingLotario": {
+      "games": 479,
+      "wins": 380,
+      "losses": 99,
+      "draws": 0,
+      "open": 1,
+      "winRate": 0.793,
+      "leope": 761,
+      "elo": 1784,
+      "bt": 1487,
+      "btSe": 22,
+      "winLo": 0.755,
+      "winHi": 0.827
+    },
+    "frogOtk": {
+      "games": 469,
+      "wins": 135,
+      "losses": 334,
+      "draws": 0,
+      "open": 11,
+      "winRate": 0.288,
+      "leope": 100,
+      "elo": 1307,
+      "bt": 990,
+      "btSe": 24,
+      "winLo": 0.249,
+      "winHi": 0.33
+    },
+    "gigavise": {
+      "games": 453,
+      "wins": 61,
+      "losses": 392,
+      "draws": 0,
+      "open": 27,
+      "winRate": 0.135,
+      "leope": 100,
+      "elo": 1146,
+      "bt": 822,
+      "btSe": 28,
+      "winLo": 0.106,
+      "winHi": 0.169
+    },
+    "gigaviseDamien": {
+      "games": 453,
+      "wins": 57,
+      "losses": 396,
+      "draws": 0,
+      "open": 27,
+      "winRate": 0.126,
+      "leope": 100,
+      "elo": 1140,
+      "bt": 808,
+      "btSe": 28,
+      "winLo": 0.098,
+      "winHi": 0.16
+    },
+    "jinzoOtk": {
+      "games": 480,
+      "wins": 310,
+      "losses": 170,
+      "draws": 0,
+      "open": 0,
+      "winRate": 0.646,
+      "leope": 550,
+      "elo": 1652,
+      "bt": 1346,
+      "btSe": 21,
+      "winLo": 0.602,
+      "winHi": 0.687
+    },
+    "jinzoOtkCyberdueler": {
+      "games": 480,
+      "wins": 318,
+      "losses": 162,
+      "draws": 0,
+      "open": 0,
+      "winRate": 0.662,
+      "leope": 574,
+      "elo": 1669,
+      "bt": 1362,
+      "btSe": 21,
+      "winLo": 0.619,
+      "winHi": 0.703
+    }
+  }
+}

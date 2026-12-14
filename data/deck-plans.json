@@ -1,0 +1,301 @@
+{
+  "frogOtk": {
+    "winCon": "OTK aus der Hand: Frog-Schleife (Swap Frog, Substitoad, Fishborg) baut Synchros (Goyo, Brionac, Colossal, Armory Arm) und greift für 8000 an",
+    "otk": true,
+    "targetKillTurn": 2,
+    "keyCards": ["Swap Frog", "Substitoad", "Fishborg Blaster", "Dandylion", "Salvage", "Pot of Avarice", "Moray of Greed", "One for One", "Foolish Burial", "Dupe Frog"],
+    "bombs": ["Substitoad", "Brionac, Dragon of the Ice Barrier", "Goyo Guardian", "Armory Arm", "Colossal Fighter", "Black Rose Dragon", "Heavy Storm", "Giant Trunade", "Brain Control", "Gorz the Emissary of Darkness"],
+    "removal": [
+      {"card": "Brionac, Dragon of the Ice Barrier", "bestTargets": "Blocker und gesetzte Fallen im OTK-Zug; Abwurf: Fishborg/Füller, die wiederkommen", "waste": "Synchro ohne Abwurffutter oder ohne Angriff danach; Des Frog abwerfen"},
+      {"card": "Black Rose Dragon", "bestTargets": "volles Gegnerfeld oder verdeckter Dupe Frog (Kiss from a Rose: Dandylion verbannen, ATK 0)", "waste": "eigenes Feld mit Goyo/Brionac zerstören, wenn Gegner nur 1 Karte hat"},
+      {"card": "Heavy Storm", "bestTargets": "2+ gesetzte Gegnerkarten direkt vor dem OTK", "waste": "Gegner ohne Backrow oder eigenes gesetztes Reckless Greed noch unbenutzt"},
+      {"card": "Giant Trunade", "bestTargets": "gesetzte Fallen im OTK-Zug (Mirror Force, Dimensional Prison, Bottomless)", "waste": "außerhalb des Kill-Zugs, da der Gegner alles neu setzt"},
+      {"card": "Brain Control", "bestTargets": "Gegnermonster als Synchro-Material oder Blocker entfernen im Kill-Zug", "waste": "ohne Plan für das Monster bis Zugende; auf Gegner mit leerer Hand im Nicht-Kill-Zug"},
+      {"card": "Mist Wurm", "bestTargets": "bis zu 3 Gegnerkarten (Blocker, Fallen) im Kill-Zug", "waste": "auf Token oder wenn 3 Materialien den Kill kosten"},
+      {"card": "Goyo Guardian", "bestTargets": "stärkstes besiegbares Gegnermonster übernehmen", "waste": "Angriff in größeres Monster ohne Armory Arm"},
+      {"card": "Flip Flop Frog", "bestTargets": "mehrere Gegnermonster zurück auf die Hand bei vielen offenen Fröschen", "waste": "Flip mit nur 1 offenem Frosch, wenn kein Gegnermonster stört"}
+    ],
+    "comboPieces": [
+      ["Swap Frog", "Fishborg Blaster", "Substitoad"],
+      ["Goyo Guardian", "Brionac, Dragon of the Ice Barrier", "Des Frog", "Swap Frog"],
+      ["Colossal Fighter", "Armory Arm"],
+      ["Armory Arm", "Armory Arm", "Des Frog", "Goyo Guardian"],
+      ["Black Rose Dragon", "Dandylion"],
+      ["Dandylion", "Foolish Burial"],
+      ["Salvage", "Substitoad", "Fishborg Blaster"],
+      ["Pot of Avarice", "Des Frog"]
+    ],
+    "synchroTargets": ["Goyo Guardian", "Brionac, Dragon of the Ice Barrier", "Colossal Fighter", "Armory Arm", "Black Rose Dragon", "Mist Wurm", "Flamvell Uruquizas", "Red Dragon Archfiend"],
+    "holdCards": ["Gorz the Emissary of Darkness", "Battle Fader", "Tragoedia", "Scapegoat"],
+    "mistakes": [
+      "Kein Sieg bis zum 2. eigenen Zug, obwohl das Gegnerfeld leer ist und der Zählwert der Hand mindestens 6 beträgt.",
+      "Des Frog mit Swap Frog, Substitoad oder als Abwurf aus dem Deck in den Friedhof geschickt (ohne Pot of Avarice danach).",
+      "Letzter Swap Frog aus dem Deck geschickt.",
+      "Swap Frog durch Abwerfen einer anderen Karte als Fishborg Blaster beschworen, obwohl Fishborg auf der Hand war.",
+      "Fishborg Blaster im Friedhof, offenes WASSER-Monster Stufe <=3 auf dem Feld, Effekt nicht genutzt.",
+      "Salvage, Moray of Greed, One for One oder Foolish Burial bis Spielende nie aktiviert, obwohl gezogen.",
+      "Synchro-Material aus Des Frog statt aus Fishborg, Token oder Füllern gewählt.",
+      "Pot of Avarice mischt Fishborg Blaster ins Deck zurück.",
+      "Reckless Greed gesetzt und gepasst, obwohl ein OTK möglich war.",
+      "Goyo greift bei möglichem Gorz nicht als erstes an.",
+      "Gorz, Battle Fader oder Tragoedia im eigenen Zug als Monster beschworen statt gehalten.",
+      "Angriff in ein Gegnermonster ohne Rechnung (Frog mit weniger ATK, kein Armory Arm, kein Substitoad-Schutz)."
+    ]
+  },
+  "gigavise": {
+    "winCon": "Gigaplant + Supervise als Motor: jede Runde Pflanzen wiederbeleben, Synchros (Brionac, Black Rose, Stardust, Power Tool) aufbauen und über Kartenvorteil gewinnen",
+    "otk": false,
+    "targetKillTurn": 5,
+    "keyCards": ["Gigaplant", "Supervise", "Hidden Armory", "Lonefire Blossom", "Miracle Fertilizer", "Dandylion", "Cyber Valley", "Gold Sarcophagus", "D.D.R. - Different Dimension Reincarnation", "Super Solar Nutrient", "One for One", "Foolish Burial"],
+    "bombs": ["Gigaplant", "Supervise", "Brionac, Dragon of the Ice Barrier", "Black Rose Dragon", "Mark of the Rose", "Heavy Storm", "Brain Control", "Mirror Force", "Torrential Tribute", "Stardust Dragon"],
+    "removal": [
+      {"card": "Brionac, Dragon of the Ice Barrier", "bestTargets": "gesetzte Fallen und Gegnermonster jede Runde; Abwurf Pflanzen, die Gigaplant zurückholt", "waste": "Supervise oder letzte Pflanze abwerfen ohne Rückholung"},
+      {"card": "Black Rose Dragon", "bestTargets": "Gegner hat mehr Karten auf dem Feld als ich", "waste": "eigenes Gigaplant + Supervise zerstören, wenn Gegnerfeld klein ist"},
+      {"card": "Mark of the Rose", "bestTargets": "stärkstes offenes Gegnermonster als Synchro-Material oder Angreifer", "waste": "ohne Pflanze im Friedhof gezielt planen oder auf Token"},
+      {"card": "Mind Control", "bestTargets": "Gegnermonster als Synchro-Material (kein Angriff, kein Tribut)", "waste": "ohne Tuner auf dem Feld, sodass das Monster nur zurückkehrt"},
+      {"card": "Brain Control", "bestTargets": "Blocker oder Synchro-Material im eigenen Zug", "waste": "auf schwaches Monster ohne Folgenutzen"},
+      {"card": "Heavy Storm", "bestTargets": "2+ Gegner-Backrow, eigenes Supervise nicht auf dem Feld", "waste": "Gegner ohne Backrow oder eigenes Supervise/Miracle Fertilizer liegt"},
+      {"card": "Mystical Space Typhoon", "bestTargets": "gesetzte Falle vor dem Aufbau, Dauerkarten wie Royal Oppression", "waste": "Bluff-Karte ohne Not, wenn der Gegner keine Ressourcen hat"},
+      {"card": "Raigeki Break", "bestTargets": "Bedrohung beim Gegner; Abwurf Pflanze für Gigaplant", "waste": "Abwurf von Supervise oder Gigaplant ohne Rückweg"},
+      {"card": "Mirror Force", "bestTargets": "2+ Angreifer in Angriffsposition", "waste": "ein einzelner schwacher Angreifer"},
+      {"card": "Torrential Tribute", "bestTargets": "Gegner hat mehr Monster als ich", "waste": "eigenes Gigaplant-Feld mit abräumen"},
+      {"card": "Trap Dustshoot", "bestTargets": "frühe Gegnerhand mit Bombe (Gegner hat >=4 Handkarten)", "waste": "spät, wenn nur Füller zu erwarten sind"}
+    ],
+    "comboPieces": [
+      ["Gigaplant", "Supervise"],
+      ["Hidden Armory", "Supervise"],
+      ["Lonefire Blossom", "Gigaplant"],
+      ["Gigaplant", "Dandylion"],
+      ["Gigaplant", "Copy Plant"],
+      ["Gigaplant", "Nettles"],
+      ["Gold Sarcophagus", "D.D.R. - Different Dimension Reincarnation"],
+      ["Cyber Valley", "Dandylion"],
+      ["Miracle Fertilizer", "Gigaplant"]
+    ],
+    "synchroTargets": ["Brionac, Dragon of the Ice Barrier", "Black Rose Dragon", "Power Tool Dragon", "Stardust Dragon", "Goyo Guardian", "Ancient Fairy Dragon", "Black Brutdrago", "Colossal Fighter", "Armory Arm"],
+    "holdCards": [],
+    "mistakes": [
+      "Gigaplant liegt offen ohne Supervise und ohne zweite Normalbeschwörung, obwohl Supervise oder Hidden Armory auf der Hand war.",
+      "Hidden Armory nach der Normalbeschwörung des Zugs nicht spielbar gemacht (Normalbeschwörung vor Hidden Armory gewählt).",
+      "Lonefire Blossom offen, Effekt (Tribut, Pflanze aus dem Deck) im Zug nicht genutzt.",
+      "Gigaplant-Effekt (Pflanze aus Hand/Friedhof) in einem eigenen Zug mit effektivem Gigaplant nicht genutzt.",
+      "Miracle Fertilizer aktiviert, bevor die gewünschte Normalbeschwörung gemacht wurde.",
+      "Black Rose Dragon zerstört mehr eigene als gegnerische Karten.",
+      "Brionac wirft Supervise oder Gigaplant ab, obwohl Füllerpflanzen auf der Hand waren.",
+      "Cyber Valley auf dem Feld, Zieh-Effekt (mit Token/Monster verbannen) in Spielen über 4 Züge nie genutzt.",
+      "Heavy Storm zerstört eigenes Supervise oder Miracle Fertilizer bei höchstens 1 Gegner-Backrow."
+    ]
+  },
+  "gigaviseDamien": {
+    "winCon": "Gigaplant + Supervise als Motor: jede Runde Pflanzen wiederbeleben, Synchros (Brionac, Black Rose, Stardust, Power Tool) aufbauen und über Kartenvorteil gewinnen",
+    "otk": false,
+    "targetKillTurn": 5,
+    "keyCards": ["Gigaplant", "Supervise", "Hidden Armory", "Lonefire Blossom", "Miracle Fertilizer", "Dandylion", "Cyber Valley", "Gold Sarcophagus", "D.D.R. - Different Dimension Reincarnation", "Super Solar Nutrient", "One for One", "Foolish Burial"],
+    "bombs": ["Gigaplant", "Supervise", "Brionac, Dragon of the Ice Barrier", "Black Rose Dragon", "Mark of the Rose", "Heavy Storm", "Brain Control", "Mirror Force", "Torrential Tribute", "Solemn Judgment"],
+    "removal": [
+      {"card": "Brionac, Dragon of the Ice Barrier", "bestTargets": "gesetzte Fallen und Gegnermonster jede Runde; Abwurf Pflanzen, die Gigaplant zurückholt", "waste": "Supervise oder letzte Pflanze abwerfen ohne Rückholung"},
+      {"card": "Black Rose Dragon", "bestTargets": "Gegner hat mehr Karten auf dem Feld als ich", "waste": "eigenes Gigaplant + Supervise zerstören, wenn Gegnerfeld klein ist"},
+      {"card": "Mark of the Rose", "bestTargets": "stärkstes offenes Gegnermonster als Synchro-Material oder Angreifer", "waste": "auf Token oder ohne Pflanze im Friedhof"},
+      {"card": "Mind Control", "bestTargets": "Gegnermonster als Synchro-Material", "waste": "ohne Tuner auf dem Feld"},
+      {"card": "Brain Control", "bestTargets": "Blocker oder Synchro-Material im eigenen Zug", "waste": "auf schwaches Monster ohne Folgenutzen"},
+      {"card": "Heavy Storm", "bestTargets": "2+ Gegner-Backrow, eigenes Supervise nicht auf dem Feld", "waste": "Gegner ohne Backrow oder eigenes Supervise/Miracle Fertilizer liegt"},
+      {"card": "Mystical Space Typhoon", "bestTargets": "gesetzte Falle vor dem Aufbau, Dauerkarten", "waste": "Bluff-Karte ohne Not"},
+      {"card": "Raigeki Break", "bestTargets": "Bedrohung beim Gegner; Abwurf Pflanze für Gigaplant", "waste": "Abwurf von Supervise oder Gigaplant ohne Rückweg"},
+      {"card": "Mirror Force", "bestTargets": "2+ Angreifer in Angriffsposition", "waste": "ein einzelner schwacher Angreifer"},
+      {"card": "Torrential Tribute", "bestTargets": "Gegner hat mehr Monster als ich", "waste": "eigenes Gigaplant-Feld mit abräumen"},
+      {"card": "Solemn Judgment", "bestTargets": "Synchro-Bombe des Gegners, Heavy Storm, Dark Armed Dragon", "waste": "kleine Normalbeschwörung bei niedrigen eigenen LP"},
+      {"card": "Trap Dustshoot", "bestTargets": "frühe Gegnerhand mit Bombe (Gegner hat >=4 Handkarten)", "waste": "spät, wenn nur Füller zu erwarten sind"}
+    ],
+    "comboPieces": [
+      ["Gigaplant", "Supervise"],
+      ["Hidden Armory", "Supervise"],
+      ["Lonefire Blossom", "Gigaplant"],
+      ["Gigaplant", "Dandylion"],
+      ["Gigaplant", "Copy Plant"],
+      ["Gigaplant", "Nettles"],
+      ["Gold Sarcophagus", "D.D.R. - Different Dimension Reincarnation"],
+      ["Cyber Valley", "Dandylion"],
+      ["Miracle Fertilizer", "Gigaplant"]
+    ],
+    "synchroTargets": ["Brionac, Dragon of the Ice Barrier", "Black Rose Dragon", "Power Tool Dragon", "Stardust Dragon", "Goyo Guardian", "Ancient Fairy Dragon", "Black Brutdrago", "Colossal Fighter", "Armory Arm"],
+    "holdCards": [],
+    "mistakes": [
+      "Gigaplant liegt offen ohne Supervise und ohne zweite Normalbeschwörung, obwohl Supervise oder Hidden Armory auf der Hand war.",
+      "Hidden Armory nach der Normalbeschwörung des Zugs nicht spielbar gemacht (Normalbeschwörung vor Hidden Armory gewählt).",
+      "Lonefire Blossom offen, Effekt (Tribut, Pflanze aus dem Deck) im Zug nicht genutzt.",
+      "Gigaplant-Effekt (Pflanze aus Hand/Friedhof) in einem eigenen Zug mit effektivem Gigaplant nicht genutzt.",
+      "Miracle Fertilizer aktiviert, bevor die gewünschte Normalbeschwörung gemacht wurde.",
+      "Black Rose Dragon zerstört mehr eigene als gegnerische Karten.",
+      "Brionac wirft Supervise oder Gigaplant ab, obwohl Füllerpflanzen auf der Hand waren.",
+      "Solemn Judgment auf eine Karte mit Stufe <=4 ohne Effekt bei eigenen LP unter 4000.",
+      "Heavy Storm zerstört eigenes Supervise oder Miracle Fertilizer bei höchstens 1 Gegner-Backrow."
+    ]
+  },
+  "jinzoOtk": {
+    "winCon": "Future Fusion schickt Jinzo - Returner und Maschinen in den Friedhof, Returner holen Jinzo zurück, Jinzos sperren Fallen und greifen mit Limiter Removal oder Overload-Overdragon für 8000 an",
+    "otk": true,
+    "targetKillTurn": 2,
+    "keyCards": ["Future Fusion", "Overload Fusion", "Machina Gearframe", "Machina Fortress", "Jinzo - Returner", "Pot of Avarice", "Gold Sarcophagus", "Dekoichi the Battlechanted Locomotive", "Black Salvo"],
+    "bombs": ["Future Fusion", "Overload Fusion", "Limiter Removal", "Jinzo", "Chimeratech Overdragon", "Heavy Storm", "Giant Trunade", "Machina Fortress", "Brionac, Dragon of the Ice Barrier", "Caius the Shadow Monarch"],
+    "removal": [
+      {"card": "Heavy Storm", "bestTargets": "Schnellzauber/Dauerkarten des Gegners vor dem OTK (Fallen sperrt Jinzo ohnehin)", "waste": "nur gesetzte Fallen zerstören, wenn Jinzo schon offen liegt"},
+      {"card": "Giant Trunade", "bestTargets": "gesetzte Fallen/Schnellzauber im Kill-Zug", "waste": "außerhalb des Kill-Zugs"},
+      {"card": "Mystical Space Typhoon", "bestTargets": "Book of Moon oder Dauerkarte, Fallen nur vor Jinzo", "waste": "gesetzte Falle, während Jinzo offen liegt"},
+      {"card": "Book of Moon", "bestTargets": "einzigen Blocker vor dem Kill verdecken oder gegnerische Synchro stoppen", "waste": "auf ein Monster, das ohnehin überrannt wird"},
+      {"card": "Caius the Shadow Monarch", "bestTargets": "gesetzte Karte oder FINSTERNIS-Bedrohung verbannen", "waste": "Tribut eines Jinzo dafür"},
+      {"card": "Machina Fortress", "bestTargets": "im Kampf zerstört: gefährlichste Gegnerkarte zerstören", "waste": "Effekt auf Token"},
+      {"card": "Ryko, Lightsworn Hunter", "bestTargets": "gesetzte Falle oder starkes Monster", "waste": "auf leere Felder, nur Mühle"},
+      {"card": "Brionac, Dragon of the Ice Barrier", "bestTargets": "Blocker vor dem Kill", "waste": "Abwurf von Jinzo oder Limiter Removal"},
+      {"card": "Chimeratech Overdragon", "bestTargets": "Gegnerfeld mit vielen Monstern (mehrere Angriffe)", "waste": "beschwören, wenn eigene Jinzos und Limiter Removal dadurch auf den Friedhof gehen und der Kill nicht reicht"}
+    ],
+    "comboPieces": [
+      ["Future Fusion", "Jinzo - Returner", "Jinzo", "Limiter Removal"],
+      ["Future Fusion", "Overload Fusion", "Cyber Dragon"],
+      ["Machina Gearframe", "Machina Fortress", "Machina Force"],
+      ["Black Salvo", "Machina Gearframe"],
+      ["Jinzo", "Limiter Removal"],
+      ["Gold Sarcophagus", "Future Fusion"]
+    ],
+    "synchroTargets": ["Chimeratech Overdragon", "Chimeratech Fortress Dragon", "Arcanite Magician", "Goyo Guardian", "Brionac, Dragon of the Ice Barrier", "Black Rose Dragon"],
+    "holdCards": ["Limiter Removal", "Book of Moon"],
+    "mistakes": [
+      "Future Fusion schickt keine Jinzo - Returner in den Friedhof, obwohl welche im Deck sind.",
+      "Jinzo - Returner im Friedhof gelandet, Jinzo im Friedhof, Effekt nicht genutzt.",
+      "Limiter Removal aktiviert, ohne dass der Schaden dieses Zugs die Gegner-LP erreicht.",
+      "Kein Sieg bis zum 2. eigenen Zug, obwohl Future Fusion und mindestens 1 Jinzo-Quelle verfügbar waren.",
+      "Angriff gegen 2+ gesetzte Gegnerkarten ohne offenen Jinzo und ohne vorherige Räumung.",
+      "Machina Fortress auf der Hand, 8+ Stufen Maschinen abwerfbar, nicht spezialbeschworen.",
+      "Machina Gearframe normalbeschworen, Suche nach Machina Fortress nicht genommen.",
+      "Overload Fusion mit weniger als 4 Maschinen im Friedhof aktiviert (Overdragon unter 3200 ATK).",
+      "Heavy Storm gespielt, während eigener Jinzo offen liegt und der Gegner nur gesetzte Fallen hat."
+    ]
+  },
+  "jinzoOtkCyberdueler": {
+    "winCon": "Future Fusion + Jinzo - Returner bringt mehrere Jinzos, die Fallen sperren; Limiter Removal macht den Kill; sonst Machina Fortress und Dark Armed Dragon als Beatdown mit Fallen-Rückhalt",
+    "otk": true,
+    "targetKillTurn": 3,
+    "keyCards": ["Future Fusion", "Machina Gearframe", "Machina Fortress", "Jinzo - Returner", "Armageddon Knight", "Dark Grepher", "Emergency Teleport", "Reinforcement of the Army", "Allure of Darkness", "Gold Sarcophagus"],
+    "bombs": ["Future Fusion", "Limiter Removal", "Jinzo", "Dark Armed Dragon", "Heavy Storm", "Brain Control", "Mirror Force", "Torrential Tribute", "Brionac, Dragon of the Ice Barrier", "Dark End Dragon"],
+    "removal": [
+      {"card": "Dark Armed Dragon", "bestTargets": "gesetzte Fallen und Blocker im Kill-Zug, je eine FINSTERNIS verbannen", "waste": "FINSTERNIS verbannen ohne lohnendes Ziel; Jinzo - Returner verbannen, die Jinzo noch holen sollen"},
+      {"card": "Heavy Storm", "bestTargets": "2+ Gegner-Backrow, eigene Fallen schon benutzt", "waste": "eigene Mirror Force/Torrential mitzerstören"},
+      {"card": "Lightning Vortex", "bestTargets": "2+ offene Gegnermonster vor dem Angriff", "waste": "auf ein einzelnes Monster, das ohnehin überrannt wird"},
+      {"card": "Brain Control", "bestTargets": "Blocker oder Tribut für Jinzo", "waste": "auf schwaches Monster ohne Folgenutzen"},
+      {"card": "Mirror Force", "bestTargets": "2+ Gegner-Angreifer (eigener Jinzo darf nicht offen sein)", "waste": "gesetzt, während eigener Jinzo offen liegt (nicht aktivierbar)"},
+      {"card": "Torrential Tribute", "bestTargets": "Gegner hat mehr Monster als ich", "waste": "mit eigenem Jinzo auf dem Feld (gesperrt) oder eigenes Feld größer"},
+      {"card": "Solemn Judgment", "bestTargets": "Heavy Storm, Synchro-Bombe, Dark Armed Dragon des Gegners", "waste": "kleine Beschwörung bei niedrigen eigenen LP"},
+      {"card": "Trap Dustshoot", "bestTargets": "frühe Gegnerhand mit Bombe", "waste": "spät mit wenig Gegnerhand"},
+      {"card": "Machina Fortress", "bestTargets": "im Kampf zerstört: gefährlichste Gegnerkarte", "waste": "Effekt auf Token"},
+      {"card": "Dark End Dragon", "bestTargets": "stärkstes Gegnermonster in den Friedhof", "waste": "auf Token"},
+      {"card": "Chimeratech Fortress Dragon", "bestTargets": "gegnerische Maschinen mitfressen", "waste": "nur eigene Monster als Material ohne Not"}
+    ],
+    "comboPieces": [
+      ["Future Fusion", "Jinzo - Returner", "Jinzo", "Limiter Removal"],
+      ["Armageddon Knight", "Dark Armed Dragon"],
+      ["Dark Grepher", "Dark Armed Dragon"],
+      ["Machina Gearframe", "Machina Fortress"],
+      ["Emergency Teleport", "Krebons"],
+      ["Reinforcement of the Army", "Armageddon Knight"],
+      ["Jinzo", "Limiter Removal"],
+      ["Gold Sarcophagus", "Future Fusion"]
+    ],
+    "synchroTargets": ["Chimeratech Overdragon", "Chimeratech Fortress Dragon", "Dark End Dragon", "Brionac, Dragon of the Ice Barrier", "Goyo Guardian", "Stardust Dragon", "Black Rose Dragon", "Red Dragon Archfiend"],
+    "holdCards": ["Limiter Removal", "Gorz the Emissary of Darkness", "Krebons"],
+    "mistakes": [
+      "Future Fusion schickt keine Jinzo - Returner in den Friedhof, obwohl welche im Deck sind.",
+      "Jinzo - Returner im Friedhof gelandet, Jinzo im Friedhof, Effekt nicht genutzt.",
+      "Limiter Removal aktiviert, ohne dass der Schaden dieses Zugs die Gegner-LP erreicht.",
+      "Dark Armed Dragon auf der Hand, genau 3 FINSTERNIS im Friedhof, nicht beschworen.",
+      "Armageddon Knight schickt kein FINSTERNIS-Monster, das einen Plan bedient (Dark Armed-Zahl, Jinzo für Returner, Necro Gardna).",
+      "Eigene Fallen gesetzt und Jinzo offen beschworen, sodass die eigenen Fallen gesperrt sind.",
+      "Machina Fortress auf der Hand, 8+ Stufen Maschinen abwerfbar, nicht spezialbeschworen.",
+      "Gorz als Normalbeschwörung oder Tribut verwendet statt aus der Hand gehalten."
+    ]
+  },
+  "blackwing": {
+    "winCon": "Tempo-Schwarm: Black Whirlwind + Normalbeschwörung sucht weiter, Bora/Sirocco/Gale füllen das Feld, Synchros (Armor Master, Stardust, Goyo, Brionac) und Icarus Attack räumen, Sieg in 3 bis 4 Zügen",
+    "otk": false,
+    "targetKillTurn": 4,
+    "keyCards": ["Black Whirlwind", "Blackwing - Blizzard the Far North", "Blackwing - Sirocco the Dawn", "Blackwing - Bora the Spear", "Blackwing - Gale the Whirlwind", "Blackwing - Vayu the Emblem of Honor", "Allure of Darkness", "Legacy of Yata-Garasu"],
+    "bombs": ["Black Whirlwind", "Icarus Attack", "Dark Armed Dragon", "Heavy Storm", "Royal Oppression", "Brain Control", "Mirror Force", "Solemn Judgment", "Blackwing - Silverwind the Ascendant", "Brionac, Dragon of the Ice Barrier"],
+    "removal": [
+      {"card": "Icarus Attack", "bestTargets": "2 Gegnerkarten (gesetzte Falle + Monster) gegen einen entbehrlichen Blackwing oder Gale", "waste": "nur 1 Ziel; Sirocco oder Synchro als Tribut"},
+      {"card": "Dark Armed Dragon", "bestTargets": "Gegner-Backrow und Blocker vor dem Angriff", "waste": "FINSTERNIS verbannen ohne Ziel; beschwören, wenn kein Angriff folgt"},
+      {"card": "Heavy Storm", "bestTargets": "2+ Gegner-Backrow vor dem Schwarm", "waste": "eigene Icarus Attack/Black Whirlwind mitzerstören bei 1 Gegner-Backrow"},
+      {"card": "Mystical Space Typhoon", "bestTargets": "gesetzte Karte vor dem Angriff, Dauerkarten (Royal Oppression, Gravity Bind)", "waste": "im eigenen Zug ohne folgenden Angriff"},
+      {"card": "Bottomless Trap Hole", "bestTargets": "Synchro oder Monarch des Gegners", "waste": "auf Monster unter 1500 ATK nicht möglich; auf Kleinkram bei offener Bombe im Gegnerdeck"},
+      {"card": "Dimensional Prison", "bestTargets": "stärkster Angreifer, besonders Synchros", "waste": "auf einen Angreifer, den Kalut oder ein Blocker ohnehin schlägt"},
+      {"card": "Mirror Force", "bestTargets": "2+ Gegner-Angreifer", "waste": "ein einzelner Angreifer"},
+      {"card": "Book of Moon", "bestTargets": "Gegner-Synchro oder Angreifer stoppen, Gegner-Tuner vor Synchro", "waste": "auf ein Monster ohne Bedrohung"},
+      {"card": "Brain Control", "bestTargets": "Gegnermonster als Synchro-Material oder Blocker entfernen", "waste": "ohne Angriff oder Synchro danach"},
+      {"card": "Blackwing - Gale the Whirlwind", "bestTargets": "Blocker halbieren, damit ein Blackwing ihn überrennt", "waste": "auf ein Monster, das ohnehin überrannt wird"},
+      {"card": "Blackwing - Silverwind the Ascendant", "bestTargets": "2 offene Gegnermonster mit DEF < 2800", "waste": "1 schwaches Ziel, wenn dafür die Battle Phase fehlt"}
+    ],
+    "comboPieces": [
+      ["Black Whirlwind", "Blackwing - Sirocco the Dawn"],
+      ["Black Whirlwind", "Blackwing - Blizzard the Far North"],
+      ["Blackwing - Blizzard the Far North", "Blackwing - Bora the Spear"],
+      ["Blackwing - Vayu the Emblem of Honor", "Blackwing - Kalut the Moon Shadow"],
+      ["Blackwing - Gale the Whirlwind", "Blackwing - Bora the Spear"],
+      ["Icarus Attack", "Blackwing - Gale the Whirlwind"],
+      ["Allure of Darkness", "Dark Armed Dragon"]
+    ],
+    "synchroTargets": ["Blackwing Armor Master", "Blackwing Armed Wing", "Blackwing - Silverwind the Ascendant", "Stardust Dragon", "Goyo Guardian", "Brionac, Dragon of the Ice Barrier", "Black Rose Dragon", "Dark End Dragon", "Mist Wurm"],
+    "holdCards": ["Blackwing - Kalut the Moon Shadow"],
+    "mistakes": [
+      "Blackwing normalbeschworen, während Black Whirlwind auf der Hand liegt und nicht zuvor aktiviert wurde.",
+      "Black Whirlwind offen, Normalbeschwörung eines Blackwing ohne Suche gewählt.",
+      "Icarus Attack mit nur 1 Gegnerkarte als Ziel aktiviert.",
+      "Blackwing - Kalut the Moon Shadow ohne Kampf im Gegnerzug oder ohne Kill/Überleben-Wirkung benutzt.",
+      "Sirocco auf der Hand, nur der Gegner hat Monster, nicht ohne Tribut beschworen.",
+      "Bora oder Gale auf der Hand, anderer Blackwing auf dem Feld, Spezialbeschwörung nicht genutzt.",
+      "Tuner und Nicht-Tuner auf dem Feld mit passender Stufensumme, keine Synchro bis Zugende bei offenem Gegnerfeld.",
+      "Angriff mit allen Monstern in Angriffsposition gegen 2+ gesetzte Gegnerkarten ohne Räumung (Mirror Force-Risiko).",
+      "Dark Armed Dragon verbannt FINSTERNIS ohne lohnendes Ziel."
+    ]
+  },
+  "blackwingLotario": {
+    "winCon": "Tempo-Schwarm: Black Whirlwind + Normalbeschwörung sucht weiter, Bora/Sirocco/Gale füllen das Feld, Synchros (Armor Master, Stardust, Goyo, Brionac) und Icarus Attack räumen, Sieg in 3 bis 4 Zügen",
+    "otk": false,
+    "targetKillTurn": 4,
+    "keyCards": ["Black Whirlwind", "Blackwing - Blizzard the Far North", "Blackwing - Sirocco the Dawn", "Blackwing - Bora the Spear", "Blackwing - Gale the Whirlwind", "Blackwing - Vayu the Emblem of Honor", "Allure of Darkness", "Legacy of Yata-Garasu"],
+    "bombs": ["Black Whirlwind", "Icarus Attack", "Dark Armed Dragon", "Gorz the Emissary of Darkness", "Heavy Storm", "Brain Control", "Mirror Force", "Torrential Tribute", "Solemn Judgment", "Blackwing - Silverwind the Ascendant"],
+    "removal": [
+      {"card": "Icarus Attack", "bestTargets": "2 Gegnerkarten (gesetzte Falle + Monster) gegen einen entbehrlichen Blackwing oder Gale", "waste": "nur 1 Ziel; Sirocco oder Synchro als Tribut"},
+      {"card": "Dark Armed Dragon", "bestTargets": "Gegner-Backrow und Blocker vor dem Angriff", "waste": "FINSTERNIS verbannen ohne Ziel; beschwören, wenn kein Angriff folgt"},
+      {"card": "Heavy Storm", "bestTargets": "2+ Gegner-Backrow vor dem Schwarm", "waste": "eigene Icarus Attack/Black Whirlwind mitzerstören bei 1 Gegner-Backrow"},
+      {"card": "Mystical Space Typhoon", "bestTargets": "gesetzte Karte vor dem Angriff, Dauerkarten", "waste": "im eigenen Zug ohne folgenden Angriff"},
+      {"card": "Bottomless Trap Hole", "bestTargets": "Synchro oder Monarch des Gegners", "waste": "auf Kleinkram, wenn eine Bombe zu erwarten ist"},
+      {"card": "Dimensional Prison", "bestTargets": "stärkster Angreifer, besonders Synchros", "waste": "auf einen Angreifer, den Kalut oder ein Blocker ohnehin schlägt"},
+      {"card": "Mirror Force", "bestTargets": "2+ Gegner-Angreifer", "waste": "ein einzelner Angreifer"},
+      {"card": "Torrential Tribute", "bestTargets": "Gegner hat mehr Monster als ich", "waste": "eigener Schwarm größer als der des Gegners"},
+      {"card": "Book of Moon", "bestTargets": "Gegner-Synchro oder Angreifer stoppen, Gegner-Tuner vor Synchro", "waste": "auf ein Monster ohne Bedrohung"},
+      {"card": "Brain Control", "bestTargets": "Gegnermonster als Synchro-Material oder Blocker entfernen", "waste": "ohne Angriff oder Synchro danach"},
+      {"card": "Blackwing - Gale the Whirlwind", "bestTargets": "Blocker halbieren, damit ein Blackwing ihn überrennt", "waste": "auf ein Monster, das ohnehin überrannt wird"},
+      {"card": "Blackwing - Silverwind the Ascendant", "bestTargets": "2 offene Gegnermonster mit DEF < 2800", "waste": "1 schwaches Ziel, wenn dafür die Battle Phase fehlt"}
+    ],
+    "comboPieces": [
+      ["Black Whirlwind", "Blackwing - Sirocco the Dawn"],
+      ["Black Whirlwind", "Blackwing - Blizzard the Far North"],
+      ["Blackwing - Blizzard the Far North", "Blackwing - Bora the Spear"],
+      ["Blackwing - Vayu the Emblem of Honor", "Blackwing - Kalut the Moon Shadow"],
+      ["Blackwing - Gale the Whirlwind", "Blackwing - Bora the Spear"],
+      ["Icarus Attack", "Blackwing - Gale the Whirlwind"],
+      ["Allure of Darkness", "Dark Armed Dragon"]
+    ],
+    "synchroTargets": ["Blackwing Armor Master", "Blackwing Armed Wing", "Blackwing - Silverwind the Ascendant", "Stardust Dragon", "Goyo Guardian", "Brionac, Dragon of the Ice Barrier", "Black Rose Dragon", "Dark End Dragon", "Mist Wurm"],
+    "holdCards": ["Blackwing - Kalut the Moon Shadow", "Gorz the Emissary of Darkness"],
+    "mistakes": [
+      "Blackwing normalbeschworen, während Black Whirlwind auf der Hand liegt und nicht zuvor aktiviert wurde.",
+      "Black Whirlwind offen, Normalbeschwörung eines Blackwing ohne Suche gewählt.",
+      "Icarus Attack mit nur 1 Gegnerkarte als Ziel aktiviert.",
+      "Blackwing - Kalut the Moon Shadow ohne Kampf im Gegnerzug oder ohne Kill/Überleben-Wirkung benutzt.",
+      "Sirocco auf der Hand, nur der Gegner hat Monster, nicht ohne Tribut beschworen.",
+      "Bora oder Gale auf der Hand, anderer Blackwing auf dem Feld, Spezialbeschwörung nicht genutzt.",
+      "Tuner und Nicht-Tuner auf dem Feld mit passender Stufensumme, keine Synchro bis Zugende bei offenem Gegnerfeld.",
+      "Angriff mit allen Monstern in Angriffsposition gegen 2+ gesetzte Gegnerkarten ohne Räumung (Mirror Force-Risiko).",
+      "Gorz als Normalbeschwörung oder Tribut verwendet statt aus der Hand gehalten.",
+      "Seven Tools of the Bandit auf eine Falle ohne Wirkung auf Feld oder Kampf aktiviert."
+    ]
+  }
+}
