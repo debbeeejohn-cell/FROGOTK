@@ -8,13 +8,17 @@ export const STOP_TURN = 40; // wie scripts/arena/ladder.mjs: Zug 40 erreicht = 
 /**
  * opts: { deckA, deckB, seed, A, B (Entscheider; A sitzt auf Platz g.me und beginnt), prefix: [resp] (erst diese Antworten
  * nachspielen), force: resp (Antwort an Stelle prefix.length statt des Entscheiders), onDecision(i, m, ctx, seat, out),
- * onTurn(g) (bei jedem neuen Zug) }. Rückgabe { winner: 'A'|'B'|'draw'|null, turns, trace: [{ seat, resp }], errors }.
+ * onTurn(g) (bei jedem neuen Zug) }. Rückgabe { winner: 'A'|'B'|'draw'|null, turns, trace: [{ seat, resp }], errors,
+ * forceRejected (die Engine hat force abgelehnt) }.
  */
 export function play(env, { deckA, deckB = deckA, seed, A, B, prefix = [], force, onDecision, onTurn }) {
   const opts = { lib: env.lib, table: env.table, scripts: env.scripts, me: env.deck(deckA), bot: env.deck(deckB), seed: seedWords(BigInt(seed)), botPlays: true, stopTurn: STOP_TURN };
   const trace = [];
-  let g = null; let mirror = null; let turn = 0;
+  let g = null; let mirror = null; let turn = 0; let forceRejected = false; let rejectedBefore = 0;
   const decide = (m, ctx, seat, who) => {
+    // Hat die Engine die erzwungene Antwort abgelehnt (g.rejected gestiegen), wäre sonst still der Entscheider eingesprungen.
+    if (force !== undefined && trace.length === prefix.length) rejectedBefore = ctx.rejected;
+    if (force !== undefined && trace.length === prefix.length + 1 && ctx.rejected > rejectedBefore) forceRejected = true;
     if (ctx.turn !== turn) { turn = ctx.turn; if (mirror) mirror.botActs = 0; onTurn?.(ctx); }
     const i = trace.length;
     let out;
@@ -34,6 +38,6 @@ export function play(env, { deckA, deckB = deckA, seed, A, B, prefix = [], force
     errors = g.errors.length;
   } catch (e) { errors += 1; failure = e; }
   const winner = !g || g.winner === null ? null : g.winner === g.me ? 'A' : g.winner === g.bot ? 'B' : 'draw';
-  const result = { winner, turns: g?.turn ?? 0, trace, errors, failure, g };
+  const result = { winner, turns: g?.turn ?? 0, trace, errors, failure, forceRejected, g };
   return result;
 }

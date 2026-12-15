@@ -36,6 +36,9 @@ Der Schüler spielt gegen den Lehrer. An jeder Stelle, an der er wählen muss:
      Hatte der Lehrer a begründet, zählt das als **Unfug** (Spalte `unfug`).
    - Kein klarer Unterschied, Lehrer hatte einen Grund: Schüler lernt a.
    - Kein klarer Unterschied und kein Grund: **Unklarheit**, nichts wird gelernt, der Fall kommt auf Leopes Liste.
+   - Welten, in denen die Engine einen Fehler meldet, abbricht oder die Antwort ablehnt (`g.rejected`), zählen nicht. Bleibt für
+     a oder b keine übrig, ist das Urteil **ungültig** (Spalte `richterUngueltig`): nichts wird gelernt, keine Unklarheit.
+     Vorher zählte so eine Welt still als Unentschieden. Nachmessung 15.12.: 99 Prüfungen, 0 ungültig.
 6. Ohne Prüfung und ohne Grund lernt der Schüler a nur leise (Gewicht 0,3).
 
 **Eigenständig** (ab Runde 2 jede zweite Partie): Der Schüler fragt nicht den Lehrer, sondern lässt den Richter seine zwei

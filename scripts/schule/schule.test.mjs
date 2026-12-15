@@ -52,7 +52,10 @@ const game = play(env, { deckA: 'blackwing', seed: 9, A: probe, B: lehrer }); ga
 assert.ok(asked, 'keine Frage gefunden');
 assert.equal(typeof asked.why.text, 'string');
 const v = judge(env, { deckA: 'blackwing', deckB: 'blackwing', seed: 9, trace: game.trace }, asked.i, asked.seat, asked.a, asked.b, lehrer);
-assert.equal(typeof v.text, 'string'); assert.equal(typeof v.klar, 'boolean');
+assert.equal(typeof v.text, 'string'); assert.equal(typeof v.klar, 'boolean'); assert.equal(v.ungueltig, false);
+// Eine Antwort, die die Engine nicht annimmt, darf kein Unentschieden ergeben, sondern ein ungültiges Urteil.
+const bad = judge(env, { deckA: 'blackwing', deckB: 'blackwing', seed: 9, trace: game.trace }, asked.i, asked.seat, asked.a, { ...asked.b, action: 0, index: 99 }, lehrer); // Normalbeschwörung Nr. 99 gibt es nicht
+assert.equal(bad.ungueltig, true); assert.equal(bad.klar, false);
 
 // 5. Korrektur „statt a lieber b“: Der Lehrer nimmt danach b, wo er sonst a nähme.
 let fixed = null;
