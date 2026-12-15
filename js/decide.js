@@ -6,6 +6,11 @@ const ZONES = 5;
 const FACEDOWN_GUESS = 1500; // the bot must not peek at my face-down monsters
 const TYPE_SPELL = 2; const TYPE_TRAP = 4; const TYPE_CONTINUOUS = 0x20000; const TYPE_FIELD = 0x80000;
 const MAX_BACKROW = 3; // do not overcommit into Heavy Storm
+// Regeln aus kommentierten Edison-Videos (docs/ai/edison-video-regeln.md), einzeln schaltbar für die Messung. Standard aus.
+//   battleFirst: Fallen erst in Main Phase 2 setzen, wenn eigene Monster angreifen können (A1)
+//   backrow2: höchstens 2 gesetzte Karten (A10, B5, J4)
+//   heavyFollowUp: Heavy Storm nur mit eigenem Angreifer auf dem Feld oder lohnender Beschwörung (B1, F10, G8)
+export const RULES = { battleFirst: false, backrow2: false, heavyFollowUp: false };
 const MAX_BOARD_INTO_BACKROW = 3; // ... or into Mirror Force / Torrential Tribute when I have 2+ set cards
 const MAX_ACTIONS_PER_TURN = 15; // stops effect loops (e.g. Swap Frog bouncing itself forever)
 // Zauber aus der Hand, die der Bot spielt, je mit der Lage, die sie brauchen (foe = meine Seite, wie der Bot sie sieht;
@@ -17,7 +22,7 @@ const SPELL_WHEN = {
   'Allure of Darkness': () => true,
   'Pot of Avarice': () => true,
   'Mystical Space Typhoon': (own, foe) => foe.backrow > 0,
-  'Heavy Storm': (own, foe) => foe.backrow >= 2 && foe.backrow > own.backrow,
+  'Heavy Storm': (own, foe, x) => foe.backrow >= 2 && foe.backrow > own.backrow && (!RULES.heavyFollowUp || x.field.some((d) => d.attack > 0) || x.summonable),
   'Giant Trunade': (own, foe) => foe.backrow >= 2 && own.backrow === 0,
   'Brain Control': (own, foe) => foe.faceUp > 0,
   'Mark of the Rose': (own, foe) => foe.faceUp > 0,
@@ -124,7 +129,8 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
   // Plaguespreader) brachten in der Messung nichts (Frosch 8:14 Paare, Abwurf = erste Handkarte) und bleiben aus.
   const faceUpST = (c) => c.location === L.SZONE && (mine.st[c.sequence] ?? mine.field) && !((mine.st[c.sequence] ?? mine.field).position & P.FACEDOWN);
   m.activates.forEach((c, i) => { if (c.location === L.MZONE || faceUpST(c)) add('effect', 'activates', i, act(IDLE.SELECT_ACTIVATE, i)); });
-  if (own.backrow < MAX_BACKROW) {
+  const holdSets = RULES.battleFirst && g.phase === 4 && m.to_bp && mine.mz.some(Boolean);
+  if (own.backrow < (RULES.backrow2 ? 2 : MAX_BACKROW) && !holdSets) {
     m.spell_sets.forEach((c, i) => { if (data(c)?.type & TYPE_TRAP) add('set', 'spell_sets', i, act(IDLE.SELECT_SPELL_SET, i)); });
   }
   if (m.to_bp) add('phase', 'to_bp', null, act(IDLE.TO_BP, null));
@@ -171,6 +177,7 @@ export function botPlay(m, table, g) {
       chosen: next ? { atk: next.atk, direct: !!next.direct } : null
     });
     if (next) { g.botAtk = next.atk; return { type: R.SELECT_BATTLECMD, action: BATTLE.SELECT_BATTLE, index: next.index }; }
+    if (RULES.battleFirst && m.to_m2) return { type: R.SELECT_BATTLECMD, action: BATTLE.TO_M2, index: null };
   }
   if (m.type === M.SELECT_TRIBUTE) {
     // Billigste eigene Monster zuerst (wie tributeCost).
