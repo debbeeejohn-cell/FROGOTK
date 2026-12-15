@@ -115,6 +115,22 @@ Gleich starke Bots gewinnen hier etwa 126 von 280 (offene Partien zählen als ni
 Nächste Hebel, falls der Schüler den Lehrer überholen soll: mehr eigenständige Partien gegen sich selbst statt gegen den
 Lehrer, Fortsetzungen im Richter, die nicht nur der Lehrer spielt, und Leopes Antworten auf die häufigsten Unklarheiten.
 
+## Vergleich: weiter mit dem Lehrer oder Selbstspiel (15.12.2026)
+
+Beide Läufe starten mit dem Schüler aus Runde 9 (128 von 280 gegen den Lehrer), je 6 Runden mit 40 Partien, gleiche Prüfung
+(280 gepaarte Partien gegen den Lehrer, gleiche Seeds wie bisher). Befehle:
+`train.mjs --runden 6 --lektionen 40 --pruefung 20 --ordner <Kopie von data/schule>`, einmal ohne und einmal mit `--selbstspiel`.
+
+- **Weiter mit dem Lehrer** (wie bisher: Lektionen, jede zweite Partie eigenständig): 122, 130, 128, 123, 123, 131 von 280.
+  Rating 1418 bis 1452. Der Schüler hält das Niveau des Lehrers, wird aber nicht besser.
+- **Selbstspiel** (`--selbstspiel`: Schüler gegen sich selbst, er lernt nur über den Richter, keine Lektionen): 81, 79, 84, 78,
+  65, 72 von 280. Rating 1272 bis 1331. Der Schüler wird **deutlich schlechter**, schon nach der ersten Runde.
+
+Warum (Vermutung, nicht gemessen): Im Selbstspiel fragt der Schüler den Richter nur, wo er unsicher ist (etwa 155 Urteile je
+Runde), und lernt sonst nichts. Seine Gegner sind er selbst, die Lagen weichen von den Partien gegen den Lehrer ab, und ohne
+Lektionen verschiebt jedes Richterurteil die Gewichte ohne Gegenhalt. Selbstspiel in dieser Form ist darum nicht der Weg zum
+Überholen. Die Daten in `data/schule/` sind die vom 14.12., beide Versuche lagen in Kopien.
+
 ## Benutzen
 
 ```
@@ -123,7 +139,7 @@ node --no-warnings scripts/schule/train.mjs --neu ...                           
 node --no-warnings scripts/schule/train.mjs --ordner /tmp/versuch ...                 # Versuch außerhalb von data/schule
 ```
 
-Weitere Schalter: `--decks frogOtk,blackwing`, `--richter 4` (Prüfungen je Partie), `--stichprobe 0.2`.
+Weitere Schalter: `--decks frogOtk,blackwing`, `--richter 4` (Prüfungen je Partie), `--stichprobe 0.2`, `--selbstspiel` (Schüler gegen sich selbst, nur Richter).
 
 ## Grenzen
 

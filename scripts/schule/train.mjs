@@ -11,7 +11,7 @@
 //      jeder Bot auf beiden Plätzen, gleiche Decks auf beiden Seiten. Ratings mit scripts/arena/rating.mjs.
 // Leopes Korrekturen: in unklarheiten.json bei einem Eintrag "korrektur": "a" oder "b" setzen; der nächste Lauf
 // lernt beide Bots daraus und verschiebt den Eintrag in korrekturen.json.
-//   node --no-warnings scripts/schule/train.mjs [--runden 3] [--lektionen 30] [--pruefung 6] [--decks a,b] [--neu] [--ordner /tmp/x]
+//   node --no-warnings scripts/schule/train.mjs [--runden 3] [--lektionen 30] [--pruefung 6] [--decks a,b] [--neu] [--ordner /tmp/x] [--selbstspiel]
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { parseArgs } from 'node:util';
@@ -84,7 +84,8 @@ export async function main(argv = process.argv.slice(2)) {
   const { values: a } = parseArgs({ args: argv, options: {
     runden: { type: 'string', default: '3' }, lektionen: { type: 'string', default: '30' }, pruefung: { type: 'string', default: '6' },
     decks: { type: 'string', default: ALL_DECKS.join(',') }, neu: { type: 'boolean', default: false }, richter: { type: 'string', default: '4' },
-    stichprobe: { type: 'string', default: '0.2' }, ordner: { type: 'string' }
+    stichprobe: { type: 'string', default: '0.2' }, ordner: { type: 'string' },
+    selbstspiel: { type: 'boolean', default: false }
   } });
   if (a.ordner) DIR = new URL(`file://${a.ordner.replace(/\/?$/, '/')}`); // Versuche außerhalb von data/schule
   const env = await setup();
@@ -201,7 +202,7 @@ export async function main(argv = process.argv.slice(2)) {
     for (let k = 0; k < Number(a.lektionen); k += 1) {
       const deck = decks[k % decks.length]; const seed = seedOf(r * 100 + k); const game = { deckA: deck, deckB: deck, seed };
       const budget = { n: Number(a.richter) };
-      const alone = verlauf.length + r > 0 && k % 2 === 1;
+      const alone = a.selbstspiel || (verlauf.length + r > 0 && k % 2 === 1);
       const me = studentPlayer(env, stu, { temp: 1, rand, onAsk: (q) => {
         if (alone) return selbst({ ...q, game, budget });
         const { target, weight } = frage({ ...q, game, budget });
@@ -209,7 +210,8 @@ export async function main(argv = process.argv.slice(2)) {
         stats.lektionen += 1;
         q.scored.length && stu.learn(q.scored, q.scored.map((_, i) => (i === target ? 1 : 0)), weight);
       } });
-      const r1 = k % 4 < 2 ? play(env, { ...game, A: me, B: lehrer }) : play(env, { ...game, A: lehrer, B: me });
+      // --selbstspiel: Schüler gegen sich selbst, gelernt wird nur über den Richter (keine Lektionen des Lehrers)
+      const r1 = a.selbstspiel ? play(env, { ...game, A: me, B: me }) : k % 4 < 2 ? play(env, { ...game, A: me, B: lehrer }) : play(env, { ...game, A: lehrer, B: me });
       r1.g?.close(); if (r1.failure) { stats.fehler += 1; if (stats.fehler === 1) console.error(r1.failure); }
     }
     // 3. Prüfung
