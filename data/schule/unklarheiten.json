@@ -75,8 +75,8 @@
   "b": "Angreifen: Sangan (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 3100. Mit b: 3 von 3 gewonnen, Stand 400. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Sangan (1000) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:26202165"
  },
  {
@@ -515,8 +515,8 @@
   "b": "Aktivieren: Heavy Storm (Hand)",
   "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 400. Mit b: 1 von 3 gewonnen, Stand 0. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:53567095>idle:activates|mein:hand:19613556"
  },
  {
@@ -755,8 +755,8 @@
   "b": "Aktivieren: Heavy Storm (Hand)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1100. Mit b: 0 von 3 gewonnen, Stand 500. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:ep>idle:activates|mein:hand:19613556"
  },
  {
@@ -1075,8 +1075,8 @@
   "b": "Angreifen: Plaguespreader Zombie (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -11900. Mit b: 0 von 3 gewonnen, Stand -11100. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Plaguespreader Zombie (400) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:33420078"
  },
  {
@@ -2635,8 +2635,8 @@
   "b": "Angreifen: Necro Gardna (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2700. Mit b: 0 von 3 gewonnen, Stand 1967. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Necro Gardna (600) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:4906301"
  },
  {
@@ -4835,8 +4835,8 @@
   "b": "Aktivieren: Heavy Storm (Hand)",
   "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 867. Mit b: 1 von 3 gewonnen, Stand 167. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:summons|mein:hand:85215458>idle:activates|mein:hand:19613556"
  },
  {
@@ -5435,8 +5435,8 @@
   "b": "Angreifen: Chimeratech Overdragon (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -833. Mit b: 2 von 3 gewonnen, Stand -5100. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Chimeratech Overdragon (2400) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:64599569"
  },
  {
@@ -7075,8 +7075,8 @@
   "b": "Aktivieren: Heavy Storm (Hand)",
   "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2333. Mit b: 2 von 3 gewonnen, Stand -1033. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:30461781>idle:activates|mein:hand:19613556"
  },
  {
@@ -7635,8 +7635,8 @@
   "b": "Aktivieren: Giant Trunade (Hand)",
   "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -600. Mit b: 1 von 3 gewonnen, Stand -1000. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:bp>idle:activates|mein:hand:42703248"
  },
  {
@@ -8595,8 +8595,8 @@
   "b": "Aktivieren: Mystical Space Typhoon (Hand)",
   "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -5950. Mit b: 1 von 3 gewonnen, Stand -6550. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:bp>idle:activates|mein:hand:5318639"
  },
  {
@@ -9755,8 +9755,8 @@
   "b": "Aktivieren: Mystical Space Typhoon (Hand)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 300. Mit b: 2 von 3 gewonnen, Stand -300. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:ep>idle:activates|mein:hand:5318639"
  },
  {
@@ -9955,8 +9955,8 @@
   "b": "Aktivieren: Heavy Storm (Hand)",
   "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 600. Mit b: 2 von 3 gewonnen, Stand -300. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:70342110>idle:activates|mein:hand:19613556"
  },
  {
@@ -10155,8 +10155,8 @@
   "b": "Angreifen: Dekoichi the Battlechanted Locomotive (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4767. Mit b: 1 von 3 gewonnen, Stand -4700. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Dekoichi the Battlechanted Locomotive (1400) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:87621407"
  },
  {
@@ -11075,8 +11075,8 @@
   "b": "Angreifen: Gigaplant (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -8933. Mit b: 0 von 3 gewonnen, Stand -11000. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Gigaplant (2400) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:53257892"
  },
  {
@@ -11195,8 +11195,8 @@
   "b": "Aktivieren: Giant Trunade (Hand)",
   "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -1567. Mit b: 1 von 3 gewonnen, Stand -600. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
   "key": "11|mein|gegnerMonster|idle:bp>idle:activates|mein:hand:42703248"
  },
  {
@@ -11315,8 +11315,8 @@
   "b": "Angreifen: Armageddon Knight (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -7667. Mit b: 0 von 3 gewonnen, Stand -9317. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Armageddon Knight (1400) greift stärkeres Monster an",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:28985331"
  },
  {
