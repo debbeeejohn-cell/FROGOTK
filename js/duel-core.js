@@ -107,7 +107,7 @@ export function newGame(opts) {
   const ME = second ? 1 : 0; const BOT = 1 - ME;
   const g = {
     me: ME, bot: BOT, lp: [0, 1].map((p) => opts.start?.lp[p === ME ? 'me' : 'bot'] ?? 8000), turn: 0, active: null, phase: 0, winner: null,
-    log: [], events: [], frames: [], errors: [], prompt: null, hint: '', error: ''
+    log: [], events: [], frames: [], errors: [], rejected: 0, prompt: null, hint: '', error: ''
   };
   const team = (p) => ({ drawCountPerTurn: 1, startingDrawCount: opts.start ? 0 : p === ME ? Math.max(0, 5 - hand.length) : 5, startingLP: g.lp[p] });
   const h = lib.createDuel({
@@ -216,7 +216,7 @@ export function newGame(opts) {
       const status = lib.duelProcess(h);
       for (const m of lib.duelGetMessage(h)) {
         if (SELECT_TYPES.has(m.type)) last = m;
-        else if (m.type === M.RETRY) { retries += 1; if (last?.player === ME) g.error = 'Ungültige Auswahl, bitte erneut wählen.'; }
+        else if (m.type === M.RETRY) { retries += 1; g.rejected += 1; if (last?.player === ME) g.error = 'Ungültige Auswahl, bitte erneut wählen.'; }
         else { if (EVENTS.has(m.type)) event = true; if (m.type === M.CHAIN_END) event = false; onMessage(m); }
       }
       if (status === OcgProcessResult.END || g.winner !== null || g.turn >= (opts.stopTurn ?? Infinity)) { g.prompt = null; return; }

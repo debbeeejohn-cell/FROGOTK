@@ -101,7 +101,7 @@ export async function main(argv = process.argv.slice(2)) {
   const fix = new Map(korr.map((k) => [k.key, k]));
   const lehrer = teacher(env, fix); const lehrer0 = teacher(env);
   const rand = seededRandom([7n, 7n, BigInt(verlauf.length), 1n]);
-  const stats = { fragen: 0, lehrerSicher: 0, lehrerWeissNicht: 0, richterGeprueft: 0, unfug: 0, richterAntwort: 0, unklar: 0, eigenstaendig: 0, lektionen: 0, fehler: 0 };
+  const stats = { fragen: 0, lehrerSicher: 0, lehrerWeissNicht: 0, richterGeprueft: 0, unfug: 0, richterAntwort: 0, unklar: 0, eigenstaendig: 0, lektionen: 0, fehler: 0, richterUngueltig: 0 };
   // Richter-Korrekturen kommen erst auf Probe (neu): In der Prüfung spielt der Lehrer mit ihnen gegen sich selbst ohne sie.
   // Gewinnt er mehr Partien, gelten sie; sonst fallen sie weg. Leopes Korrekturen gelten sofort.
   const neu = new Map();
@@ -167,6 +167,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (!check) return { target: ti, weight: answer.sicher ? 1 : 0.3 }; // ungeprüft ohne Begründung: nur leise lernen
     budget.n -= 1; stats.richterGeprueft += 1;
     const verdict = judge(env, { ...game, trace }, trace.length, seat, ch.list[ti].resp, ch.list[bi].resp, lehrer);
+    if (verdict.ungueltig) { stats.richterUngueltig += 1; return { target: null }; } // Engine-Fehler: weder lernen noch Unklarheit
     if (verdict.besser === 'a') return { target: ti, weight: 2 };
     if (verdict.besser === 'b') { // Richter weiß es besser: er antwortet beiden
       if (answer.sicher) stats.unfug += 1; else stats.richterAntwort += 1;

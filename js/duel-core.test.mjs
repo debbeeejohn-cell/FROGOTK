@@ -40,6 +40,11 @@ function summonSwapFrog(g) {
 let g = start();
 assert.equal(g.view()[g.me].hand.length, 6);
 assert.equal(g.turn, 1);
+// an answer the engine rejects is counted (g.rejected) and the same question stays open
+assert.equal(g.rejected, 0);
+g.respond({ type: R.SELECT_IDLECMD, action: IDLE.SELECT_SUMMON, index: 99 });
+assert.equal(g.rejected, 1);
+assert.equal(g.prompt.type, M.SELECT_IDLECMD);
 summonSwapFrog(g);
 
 // passive bot: draws and passes; then I attack directly and the LP drop automatically

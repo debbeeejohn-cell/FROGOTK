@@ -31,34 +31,39 @@ function noisy(env, rollout, rand) {
   };
 }
 
-/** Eine Welt: nachspielen bis i, dort resp, dann Lehrer gegen Lehrer. Rückgabe { outcome: 1|0|-1 (aus Sicht seat), short }. */
+/** Eine Welt: nachspielen bis i, dort resp, dann Lehrer gegen Lehrer. Rückgabe { outcome: 1|0|-1 (aus Sicht seat), short, ok }.
+ *  ok = false: die Engine hat resp abgelehnt, einen Fehler gemeldet oder die Partie brach ab; die Welt zählt dann nicht. */
 function world(env, game, i, seat, resp, rollout, w) {
   let short = null; let stop = null;
   const who = noisy(env, rollout, seededRandom([BigInt(game.seed), BigInt(i), BigInt(w), 5n])); // gleiche Welt für a und b
   const r = play(env, { ...game, A: who, B: who, prefix: game.trace.slice(0, i).map((x) => x.resp), force: resp,
     onDecision: (k, m, ctx) => { if (k === i) stop = ctx.turn + HORIZON; },
     onTurn: (ctx) => { if (stop !== null && short === null && ctx.turn >= stop) short = score(ctx, seat); } });
+  const ok = !r.failure && !r.errors && !r.forceRejected && !!r.g;
   const mine = seat === r.g?.me ? 'A' : 'B';
-  if (short === null && r.g) short = score(r.g, seat);
+  if (ok && short === null) short = score(r.g, seat);
   r.g?.close();
   const outcome = r.winner === null || r.winner === 'draw' ? 0 : r.winner === mine ? 1 : -1;
-  return { outcome, short, turns: r.turns };
+  return { outcome, short, turns: r.turns, ok };
 }
 
 /**
  * Urteil über die Frage an Stelle i der Partie game ({ deckA, deckB, seed, trace }): a gegen b für den Spieler seat.
- * Rückgabe { klar, besser: 'a'|'b'|null, a, b, text }.
+ * Rückgabe { klar, besser: 'a'|'b'|null, a, b, text, ungueltig }. Welten mit Engine-Fehler werden verworfen; bleibt für a oder b
+ * keine übrig, ist das Urteil ungültig (ungueltig: true, klar: false) und die Frage darf nicht als Unklarheit gelten.
  */
 export function judge(env, game, i, seat, a, b, rollout) {
   const mean = (resp) => {
-    const ws = Array.from({ length: WORLDS }, (_, w) => world(env, game, i, seat, resp, rollout, w));
-    return { wins: ws.filter((x) => x.outcome > 0).length, outcome: ws.reduce((s, x) => s + x.outcome, 0) / WORLDS, short: Math.round(ws.reduce((s, x) => s + x.short, 0) / WORLDS) };
+    const ws = Array.from({ length: WORLDS }, (_, w) => world(env, game, i, seat, resp, rollout, w)).filter((x) => x.ok);
+    const n = ws.length;
+    return { n, wins: ws.filter((x) => x.outcome > 0).length, outcome: n && ws.reduce((s, x) => s + x.outcome, 0) / n, short: n && Math.round(ws.reduce((s, x) => s + x.short, 0) / n) };
   };
   const wa = mean(a); const wb = mean(b);
+  if (!wa.n || !wb.n) return { klar: false, besser: null, a: wa, b: wb, ungueltig: true, text: `Ungültig: Probepartien mit ${!wa.n ? 'a' : 'b'} brachen mit Engine-Fehler ab oder die Engine lehnte die Antwort ab.` };
   let besser = null;
   if (Math.abs(wa.outcome - wb.outcome) >= 2 * WIN_GAP) besser = wa.outcome > wb.outcome ? 'a' : 'b';
   else if (wa.outcome === wb.outcome && Math.abs(wa.short - wb.short) >= MARGIN) besser = wa.short > wb.short ? 'a' : 'b';
-  const text = `Mit a: ${wa.wins} von ${WORLDS} Welten gewonnen, Stand nach ${HORIZON} Zügen im Mittel ${wa.short}. `
-    + `Mit b: ${wb.wins} von ${WORLDS} gewonnen, Stand ${wb.short}.${besser ? ` Besser ist ${besser}.` : ' Kein klarer Unterschied.'}`;
-  return { klar: besser !== null, besser, a: wa, b: wb, text };
+  const text = `Mit a: ${wa.wins} von ${wa.n} Welten gewonnen, Stand nach ${HORIZON} Zügen im Mittel ${wa.short}. `
+    + `Mit b: ${wb.wins} von ${wb.n} gewonnen, Stand ${wb.short}.${besser ? ` Besser ist ${besser}.` : ' Kein klarer Unterschied.'}`;
+  return { klar: besser !== null, besser, a: wa, b: wb, text, ungueltig: false };
 }
