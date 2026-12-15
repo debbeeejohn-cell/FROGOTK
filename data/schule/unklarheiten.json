@@ -35,8 +35,8 @@
   "b": "Wählen: Swap Frog (eigenes Deck)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 400. Mit b: 2 von 3 gewonnen, Stand 933. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "unifrog hat nur den zweck eine S/T meines gegners zu zerstören. Hier ist es wichtiger den Graveyard zu füllen für karten wie Pot of Avarice",
   "key": "15|mein|gegnerMonster|wahl|mein:deck:56052205>wahl|mein:deck:9126351"
  },
  {
@@ -75,8 +75,8 @@
   "b": "Aktivieren: Heavy Storm (Hand)",
   "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -267. Mit b: 2 von 3 gewonnen, Stand -1400. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Gegner hat nichts was man zerstören könnte also ist Heavy Storm hier ein net negativ",
   "key": "11|mein|gegnerMonster|idle:bp>idle:activates|mein:hand:19613556"
  },
  {
@@ -115,8 +115,8 @@
   "b": "Nicht anketten",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -7233. Mit b: 0 von 3 gewonnen, Stand -12300. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "b",
+  "notiz": "gegner hat keine karten zu zerstören. weil icarus aber 2 karten zerstören muss, dann müsste man seine eigenen karten zerstören",
   "key": "16|mein|gegnerLeer|kette:ja|mein:st:53567095>kette:nein"
  },
  {
@@ -155,8 +155,8 @@
   "b": "Angreifen: Treeborn Frog (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -3200. Mit b: 1 von 3 gewonnen, Stand -4067. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "durch den effekt von dupe frog kann man nur ihn angreifen. hier würde der bot also 1900 schaden kriegen ohne grund",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:12538374"
  },
  {
@@ -195,8 +195,8 @@
   "b": "Aktivieren: Hidden Armory (Hand)",
   "lehrer": "Beide sind für mich gleich gut.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -3600. Mit b: 1 von 3 gewonnen, Stand -3600. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "gold sarcophag sucht mir eine karte die ich brauche. Irgendeine. Hidden armory legt mir die oberste karte auf den friedhof und sucht mir dann einen ausrüstungszauber. Mit pech wird wenn ich Hidden zuerst aktiviere eine karte die ich brauch auf den grave gelegt.",
   "key": "11|mein|gegnerMonster|idle:activates|mein:hand:75500286>idle:activates|mein:hand:52105192"
  },
  {
@@ -235,8 +235,8 @@
   "b": "Nicht anketten",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 3500. Mit b: 2 von 3 gewonnen, Stand 2500. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "ich kann den sirocco + eine gesetze karte zerstören.",
   "key": "16|fremd|gegnerMonster|kette:ja|mein:st:53567095>kette:nein"
  },
  {
@@ -275,8 +275,8 @@
   "b": "Wählen: Mark of the Rose (eigenes Deck)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 800. Mit b: 3 von 3 gewonnen, Stand 800. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "b",
+  "notiz": "nettles auf der hand könnte mit dem übernommenen monster von dem effekt von mark of the rose eine synchro machen oder als tribut angeboten werden für Gigaplant. dafür wird dandylion erst gesetzt um dies in dem nächsten zug zu machen",
   "key": "15|mein|gegnerLeer|wahl|mein:deck:9622164>wahl|mein:deck:45247637"
  },
  {
@@ -315,8 +315,8 @@
   "b": "Nicht anketten",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 7800. Mit b: 3 von 3 gewonnen, Stand 7300. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "b",
+  "notiz": "hier tatsächlich irrelevant. nur wegen gegnerischer Oppression keine Synchro machen. einfach in Battlephase gehen und gewinnen",
   "key": "16|mein|gegnerLeer|kette:ja|mein:mz:75498415>kette:nein"
  },
  {
@@ -355,8 +355,8 @@
   "b": "Angreifen: Dandylion (eigenes Feld)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2033. Mit b: 1 von 3 gewonnen, Stand -3767. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Da Sangan Atk > Dandy Atk wäre hier schon die beschwörung in atk position ein fehler",
   "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:15341821"
  },
  {
@@ -395,8 +395,8 @@
   "b": "Aktivieren: Giant Trunade (Hand)",
   "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -1567. Mit b: 1 von 3 gewonnen, Stand -600. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "Gegner hat keine set spell oder trap",
   "key": "11|mein|gegnerMonster|idle:bp>idle:activates|mein:hand:42703248"
  },
  {
@@ -435,8 +435,8 @@
   "b": "Wählen: Necro Gardna (eigenes Deck)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -9000. Mit b: 0 von 3 gewonnen, Stand -8800. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "mehr value. durch normal summon Armageddon knight kann man einen necro in den grave packen wo er einen effekt hat",
   "key": "15|mein|gegnerMonster|wahl|mein:deck:28985331>wahl|mein:deck:4906301"
  },
  {
@@ -475,8 +475,8 @@
   "b": "Wählen: Dandylion (eigener Friedhof)",
   "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
   "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4567. Mit b: 2 von 3 gewonnen, Stand -4567. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
+  "korrektur": "a",
+  "notiz": "hier sollte cyber valley einen fluff token verbannen und 2 karten ziehen",
   "key": "15|mein|gegnerMonster|wahl|mein:gy:2295440>wahl|mein:gy:15341821"
  },
  {
