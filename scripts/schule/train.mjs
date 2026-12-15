@@ -15,7 +15,8 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { parseArgs } from 'node:util';
-import { botAnswer, seededRandom } from '../../js/duel-core.js';
+import { botAnswer, seededRandom, PHASE } from '../../js/duel-core.js';
+import { OcgPosition as P } from '../../vendor/ocgcore/index.js';
 import { setup } from '../audit-leak.mjs';
 import { rateGames } from '../arena/rating.mjs';
 import { wilson } from '../arena/stats.mjs';
@@ -60,6 +61,30 @@ function lage(env, ctx, seat) {
   return `Zug ${ctx.turn} (${ctx.active === seat ? 'eigener' : 'gegnerischer'} Zug), LP ${ctx.lp[seat]} gegen ${ctx.lp[1 - seat]}. `
     + `Hand: ${me.hand.map(n).join(', ') || 'leer'}. Eigenes Feld: ${field(me, true)}, ${me.st.filter(Boolean).length} Zauber/Fallen. `
     + `Gegner: ${field(foe, false)}, ${foe.st.filter(Boolean).length} gesetzte Zauber/Fallen, ${foe.hand.length} Handkarten.`;
+}
+
+/**
+ * Voller Spielstand aus Sicht von seat für Leopes Liste: alles, was der Spieler am Tisch sieht, mit Namen.
+ * Eigene verdeckte Karten mit Namen, gegnerische verdeckte nur als Anzahl.
+ */
+function stand(env, ctx, seat) {
+  const v = ctx.view(); const me = v[seat]; const foe = v[1 - seat]; const n = (c) => env.table.name(c.code);
+  const down = (c) => c.position & P.FACEDOWN;
+  const pos = (c) => `${down(c) ? 'verdeckt' : 'offen'} ${c.position & P.DEFENSE ? 'Verteidigung' : 'Angriff'}`;
+  const mon = (c, own) => (!own && down(c) ? 'verdecktes Monster' : `${n(c)} (ATK ${c.attack} / DEF ${c.defense}, ${pos(c)})`);
+  const st = (c, own) => (!own && down(c) ? 'gesetzte Karte' : `${n(c)} (${down(c) ? 'gesetzt' : 'offen'})`);
+  const list = (xs, f) => xs.filter(Boolean).map(f).join('; ') || '–';
+  const side = (s, own) => ({
+    monster: list(s.mz, (c) => mon(c, own)), zauberFallen: list(s.st, (c) => st(c, own)), feldzauber: s.field ? st(s.field, own) : '–',
+    friedhof: list(s.gy, n), verbannt: list(s.banished, (c) => (!own && down(c) ? 'verdeckte Karte' : n(c))), deck: s.deck
+  });
+  const where = (x) => (x ? `${x.controller === seat ? 'eigenes' : 'gegnerisches'} Monster ${v[x.controller].mz[x.sequence] ? mon(v[x.controller].mz[x.sequence], x.controller === seat) : '?'}` : 'direkt');
+  return {
+    zug: `${ctx.turn} (${ctx.active === seat ? 'eigener' : 'gegnerischer'} Zug)`, phase: PHASE[ctx.phase] ?? '–', lp: `${ctx.lp[seat]} gegen ${ctx.lp[1 - seat]}`,
+    hand: me.hand.map(n).join('; ') || '–', ich: side(me, true), gegner: { ...side(foe, false), hand: foe.hand.length },
+    kette: ctx.chainCode ? `${ctx.chainBy === seat ? 'Ich habe' : 'Gegner hat'} ${env.table.name(ctx.chainCode)} aktiviert (Kettenglied ${ctx.chainSize})` : '–',
+    angriff: ctx.attackInfo ? `${where(ctx.attackInfo.from)} greift an: ${where(ctx.attackInfo.to)}` : '–'
+  };
 }
 
 /** Schüler als Entscheider. learnHook(info) bekommt jede Frage mit Bewertung, bevor er antwortet. */
@@ -141,7 +166,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (old) { old.anzahl += 1; return; }
     const id = `${game.deckA}-${game.seed}-${trace.length}`;
     offen.push({
-      id, anzahl: 1, datum: today(), deck: game.deckA, lage: lage(env, ctx, seat),
+      id, anzahl: 1, datum: today(), deck: game.deckA, lage: lage(env, ctx, seat), stand: stand(env, ctx, seat),
       frage: `Warum „${label(env, m, ch.list[ti])}“ und nicht „${label(env, m, ch.list[bi])}“?`,
       a: label(env, m, ch.list[ti]), b: label(env, m, ch.list[bi]), lehrer: answer.text, richter: verdict.text,
       korrektur: null, notiz: '', key

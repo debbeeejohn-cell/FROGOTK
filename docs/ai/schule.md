@@ -64,6 +64,10 @@ an dieser Stelle die schlechtere Antwort genommen, bekommt auch er eine Korrektu
 {
  "id": "gigavise-100001-3", "anzahl": 2, "deck": "gigavise",
  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: … Gegner: keine Monster, …",
+ "stand": { "zug": "1 (eigener Zug)", "phase": "Main Phase 1", "lp": "8000 gegen 8000", "hand": "…",
+   "ich": { "monster": "…", "zauberFallen": "Reckless Greed (gesetzt)", "feldzauber": "–", "friedhof": "…", "verbannt": "–", "deck": 33 },
+   "gegner": { "monster": "verdecktes Monster", "zauberFallen": "gesetzte Karte", "…": "…", "hand": 5 },
+   "kette": "Ich habe One for One aktiviert (Kettenglied 1)", "angriff": "–" },
  "frage": "Warum „Normalbeschwören: Lonefire Blossom“ und nicht „Setzen: Super Solar Nutrient“?",
  "a": "Normalbeschwören: Lonefire Blossom", "b": "Setzen: Super Solar Nutrient",
  "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
@@ -76,6 +80,10 @@ Korrigieren: `"korrektur": "a"` (der Lehrer hatte recht) oder `"korrektur": "b"`
 `"notiz"` gern der Grund. Der nächste Lauf von `train.mjs` lernt daraus: Der Schüler übt den Fall (Gewicht 3), bei „b“
 bekommt der Lehrer eine Korrektur von Leope, bei „a“ fällt eine gegenteilige Richter-Korrektur weg. Der Eintrag verschwindet
 dann von der Liste. Die Lernspur dazu (Merkmale der Lage) liegt in `unklarheiten-lern.json`.
+
+`stand` ist der volle Spielstand, wie ihn der Spieler am Tisch sieht: eigene Karten mit Namen (auch gesetzte), gegnerische
+verdeckte Karten nur als „verdecktes Monster“ bzw. „gesetzte Karte“, dazu Friedhöfe, Verbannte, Phase, offene Kette und
+laufender Angriff. Einträge vor dem 15.12. hatten nur `lage` und wurden deshalb neu erzeugt.
 
 ## Rating
 
