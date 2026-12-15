@@ -40,46 +40,6 @@
   "key": "15|mein|gegnerMonster|wahl|mein:deck:9622164>wahl|mein:deck:45247637"
  },
  {
-  "id": "gigaviseDamien-111258-156",
-  "anzahl": 3,
-  "datum": "2026-12-15",
-  "deck": "gigaviseDamien",
-  "lage": "Zug 6 (eigener Zug), LP 8000 gegen 5900. Hand: leer. Eigenes Feld: Sangan 1000, 1 Zauber/Fallen. Gegner: Black Brutdrago 3000, 0 gesetzte Zauber/Fallen, 3 Handkarten.",
-  "stand": {
-   "zug": "6 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "8000 gegen 5900",
-   "hand": "–",
-   "ich": {
-    "monster": "Sangan (ATK 1000 / DEF 600, offen Angriff)",
-    "zauberFallen": "Mirror Force (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Mystical Space Typhoon; Dandylion; Raigeki Break; Gigaplant; Cyber Valley; One for One; Hidden Armory; D.D.R. - Different Dimension Reincarnation; Gold Sarcophagus",
-    "verbannt": "Gigaplant; Cyber Valley; Lonefire Blossom; Cyber Valley",
-    "deck": 25
-   },
-   "gegner": {
-    "monster": "Black Brutdrago (ATK 3000 / DEF 2600, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Lonefire Blossom; Mirror Force; Dandylion; Copy Plant; Gigaplant; Nettles; Super Solar Nutrient",
-    "verbannt": "–",
-    "deck": 30,
-    "hand": 3
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Sangan (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Sangan (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 3100. Mit b: 3 von 3 gewonnen, Stand 400. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Sangan (1000) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:26202165"
- },
- {
   "id": "frogOtk-109000-11",
   "anzahl": 3,
   "datum": "2026-12-15",
@@ -320,6 +280,46 @@
   "key": "11|mein|gegnerMonster|idle:activates|mein:hand:81439173>idle:activates|mein:hand:9622164"
  },
  {
+  "id": "frogOtk-109000-5",
+  "anzahl": 3,
+  "datum": "2026-12-15",
+  "deck": "frogOtk",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Scapegoat, One for One, Salvage, Des Frog, Moray of Greed. Eigenes Feld: Swap Frog 1000, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Scapegoat; One for One; Salvage; Des Frog; Moray of Greed",
+   "ich": {
+    "monster": "Swap Frog (ATK 1000 / DEF 500, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 34
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Swap Frog aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Treeborn Frog (eigenes Deck)“ und nicht „Wählen: Swap Frog (eigenes Deck)“?",
+  "a": "Wählen: Treeborn Frog (eigenes Deck)",
+  "b": "Wählen: Swap Frog (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 233. Mit b: 1 von 3 gewonnen, Stand 1067. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:12538374>wahl|mein:deck:9126351"
+ },
+ {
   "id": "jinzoOtkCyberdueler-109046-187",
   "anzahl": 2,
   "datum": "2026-12-15",
@@ -358,46 +358,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "15|mein|gegnerLeer|wahl|mein:deck:28985331>wahl|mein:deck:59575539"
- },
- {
-  "id": "frogOtk-109000-5",
-  "anzahl": 2,
-  "datum": "2026-12-15",
-  "deck": "frogOtk",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Scapegoat, One for One, Salvage, Des Frog, Moray of Greed. Eigenes Feld: Swap Frog 1000, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Scapegoat; One for One; Salvage; Des Frog; Moray of Greed",
-   "ich": {
-    "monster": "Swap Frog (ATK 1000 / DEF 500, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 34
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "Ich habe Swap Frog aktiviert (Kettenglied 1)",
-   "angriff": "–"
-  },
-  "frage": "Warum „Wählen: Treeborn Frog (eigenes Deck)“ und nicht „Wählen: Swap Frog (eigenes Deck)“?",
-  "a": "Wählen: Treeborn Frog (eigenes Deck)",
-  "b": "Wählen: Swap Frog (eigenes Deck)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 233. Mit b: 1 von 3 gewonnen, Stand 1067. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
-  "key": "15|mein|gegnerLeer|wahl|mein:deck:12538374>wahl|mein:deck:9126351"
  },
  {
   "id": "gigaviseDamien-109002-157",
@@ -478,46 +438,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "15|mein|gegnerMonster|wahl|mein:deck:95750695>wahl|mein:deck:45247637"
- },
- {
-  "id": "blackwingLotario-110120-10",
-  "anzahl": 2,
-  "datum": "2026-12-15",
-  "deck": "blackwingLotario",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Heavy Storm, Blackwing - Vayu the Emblem of Honor, Blackwing - Kalut the Moon Shadow, Blackwing - Blizzard the Far North, Icarus Attack. Eigenes Feld: Blackwing - Kalut the Moon Shadow 1400, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Heavy Storm; Blackwing - Vayu the Emblem of Honor; Blackwing - Kalut the Moon Shadow; Blackwing - Blizzard the Far North; Icarus Attack",
-   "ich": {
-    "monster": "Blackwing - Kalut the Moon Shadow (ATK 1400 / DEF 1000, offen Angriff)",
-    "zauberFallen": "Black Whirlwind (offen)",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 33
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Setzen: Icarus Attack (Hand)“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
-  "a": "Setzen: Icarus Attack (Hand)",
-  "b": "Aktivieren: Heavy Storm (Hand)",
-  "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 400. Mit b: 1 von 3 gewonnen, Stand 0. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:53567095>idle:activates|mein:hand:19613556"
  },
  {
   "id": "gigaviseDamien-110130-22",
@@ -718,46 +638,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "15|mein|gegnerMonster|wahl|mein:hand:45247637>wahl|mein:hand:95750695"
- },
- {
-  "id": "frogOtk-109028-10",
-  "anzahl": 2,
-  "datum": "2026-12-15",
-  "deck": "frogOtk",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Heavy Storm, Pot of Avarice, One for One. Eigenes Feld: Sheep Token 0, Sheep Token 0, Sheep Token 0, Sheep Token 0, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Heavy Storm; Pot of Avarice; One for One",
-   "ich": {
-    "monster": "Sheep Token (ATK 0 / DEF 0, offen Verteidigung); Sheep Token (ATK 0 / DEF 0, offen Verteidigung); Sheep Token (ATK 0 / DEF 0, offen Verteidigung); Sheep Token (ATK 0 / DEF 0, offen Verteidigung)",
-    "zauberFallen": "Reckless Greed (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Scapegoat; Treeborn Frog; Foolish Burial",
-    "verbannt": "–",
-    "deck": 33
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
-  "a": "Zug beenden",
-  "b": "Aktivieren: Heavy Storm (Hand)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1100. Mit b: 0 von 3 gewonnen, Stand 500. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:ep>idle:activates|mein:hand:19613556"
  },
  {
   "id": "gigavise-109050-131",
@@ -1038,46 +918,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "11|mein|gegnerMonster|idle:spell_sets|mein:hand:53567095>idle:spell_sets|mein:hand:64697231"
- },
- {
-  "id": "jinzoOtkCyberdueler-111232-108",
-  "anzahl": 2,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtkCyberdueler",
-  "lage": "Zug 5 (eigener Zug), LP 3300 gegen 5500. Hand: Machina Fortress. Eigenes Feld: Plaguespreader Zombie 400, 0 Zauber/Fallen. Gegner: Armageddon Knight 1400, Machina Fortress 2500, 0 gesetzte Zauber/Fallen, 4 Handkarten.",
-  "stand": {
-   "zug": "5 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "3300 gegen 5500",
-   "hand": "Machina Fortress",
-   "ich": {
-    "monster": "Plaguespreader Zombie (ATK 400 / DEF 200, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Krebons; Jinzo; Limiter Removal; Jinzo; Dark Armed Dragon; Dark Grepher; Machina Fortress",
-    "verbannt": "Necro Gardna",
-    "deck": 30
-   },
-   "gegner": {
-    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff); Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Reinforcement of the Army; Machina Gearframe; Machina Gearframe; Dark Armed Dragon",
-    "verbannt": "–",
-    "deck": 30,
-    "hand": 4
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Plaguespreader Zombie (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Plaguespreader Zombie (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -11900. Mit b: 0 von 3 gewonnen, Stand -11100. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Plaguespreader Zombie (400) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:33420078"
  },
  {
   "id": "blackwingLotario-111262-24",
@@ -2480,6 +2320,166 @@
   "key": "15|mein|gegnerLeer|wahl|mein:deck:95750695>wahl|mein:gy:95750695"
  },
  {
+  "id": "frogOtk-109056-56",
+  "anzahl": 2,
+  "datum": "2026-12-15",
+  "deck": "frogOtk",
+  "lage": "Zug 3 (eigener Zug), LP 6900 gegen 8000. Hand: One for One, Pot of Avarice, Salvage, Salvage, Substitoad. Eigenes Feld: Substitoad 100, 0 Zauber/Fallen. Gegner: Dandylion 300, 0 gesetzte Zauber/Fallen, 4 Handkarten.",
+  "stand": {
+   "zug": "3 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "6900 gegen 8000",
+   "hand": "One for One; Pot of Avarice; Salvage; Salvage; Substitoad",
+   "ich": {
+    "monster": "Substitoad (ATK 100 / DEF 2000, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Moray of Greed; Reckless Greed; Brain Control",
+    "verbannt": "–",
+    "deck": 31
+   },
+   "gegner": {
+    "monster": "Dandylion (ATK 300 / DEF 300, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Gorz the Emissary of Darkness; One for One; Reckless Greed; Battle Fader",
+    "verbannt": "–",
+    "deck": 31,
+    "hand": 4
+   },
+   "kette": "Ich habe Substitoad aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Treeborn Frog (eigenes Deck)“ und nicht „Wählen: Swap Frog (eigenes Deck)“?",
+  "a": "Wählen: Treeborn Frog (eigenes Deck)",
+  "b": "Wählen: Swap Frog (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2467. Mit b: 3 von 3 gewonnen, Stand -2333. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:12538374>wahl|mein:deck:9126351"
+ },
+ {
+  "id": "frogOtk-111214-44",
+  "anzahl": 2,
+  "datum": "2026-12-15",
+  "deck": "frogOtk",
+  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Pot of Avarice, Salvage, Salvage, Tragoedia, Salvage. Eigenes Feld: Dupe Frog 100, 0 Zauber/Fallen. Gegner: Dupe Frog 100, Swap Frog 1000, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "2 (eigener Zug)",
+   "phase": "Battle Phase",
+   "lp": "8000 gegen 8000",
+   "hand": "Pot of Avarice; Salvage; Salvage; Tragoedia; Salvage",
+   "ich": {
+    "monster": "Dupe Frog (ATK 100 / DEF 2000, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Moray of Greed",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "Dupe Frog (ATK 100 / DEF 2000, offen Angriff); Swap Frog (ATK 1000 / DEF 500, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Swap Frog; Fishborg Blaster; Substitoad; Reckless Greed; Reckless Greed",
+    "verbannt": "–",
+    "deck": 28,
+    "hand": 5
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Dupe Frog (eigenes Feld)“?",
+  "a": "Zug beenden",
+  "b": "Angreifen: Dupe Frog (eigenes Feld)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 800. Mit b: 2 von 3 gewonnen, Stand 1600. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:46239604"
+ },
+ {
+  "id": "jinzoOtkCyberdueler-109004-9",
+  "anzahl": 2,
+  "datum": "2026-12-15",
+  "deck": "jinzoOtkCyberdueler",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Cyber Dragon, Krebons, Machina Fortress, Machina Fortress, Armageddon Knight. Eigenes Feld: Machina Gearframe 1800, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Cyber Dragon; Krebons; Machina Fortress; Machina Fortress; Armageddon Knight",
+   "ich": {
+    "monster": "Machina Gearframe (ATK 1800 / DEF 0, offen Angriff)",
+    "zauberFallen": "Reinforcement of the Army (offen)",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Reinforcement of the Army aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Armageddon Knight (eigenes Deck)“ und nicht „Wählen: Necro Gardna (eigenes Deck)“?",
+  "a": "Wählen: Armageddon Knight (eigenes Deck)",
+  "b": "Wählen: Necro Gardna (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1333. Mit b: 3 von 3 gewonnen, Stand 1333. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:28985331>wahl|mein:deck:4906301"
+ },
+ {
+  "id": "jinzoOtkCyberdueler-109018-32",
+  "anzahl": 2,
+  "datum": "2026-12-15",
+  "deck": "jinzoOtkCyberdueler",
+  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Armageddon Knight, Solemn Judgment, Call of the Haunted, Trap Dustshoot, Jinzo - Returner. Eigenes Feld: Armageddon Knight 1400, 0 Zauber/Fallen. Gegner: Machina Fortress 2500, 1 gesetzte Zauber/Fallen, 3 Handkarten.",
+  "stand": {
+   "zug": "2 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Armageddon Knight; Solemn Judgment; Call of the Haunted; Trap Dustshoot; Jinzo - Returner",
+   "ich": {
+    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Reinforcement of the Army",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
+    "zauberFallen": "Machina Gearframe (offen)",
+    "feldzauber": "–",
+    "friedhof": "Gold Sarcophagus; Jinzo",
+    "verbannt": "Machina Gearframe",
+    "deck": 32,
+    "hand": 3
+   },
+   "kette": "Ich habe Armageddon Knight aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Dark Grepher (eigenes Deck)“ und nicht „Wählen: Armageddon Knight (eigenes Deck)“?",
+  "a": "Wählen: Dark Grepher (eigenes Deck)",
+  "b": "Wählen: Armageddon Knight (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -8067. Mit b: 0 von 3 gewonnen, Stand -8467. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:14536035>wahl|mein:deck:28985331"
+ },
+ {
   "id": "frogOtk-109000-20",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -2598,46 +2598,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "16|mein|gegnerMonster|kette:nein>kette:ja|mein:gy:9418534"
- },
- {
-  "id": "jinzoOtkCyberdueler-109004-162",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtkCyberdueler",
-  "lage": "Zug 7 (eigener Zug), LP 4900 gegen 2500. Hand: Lightning Vortex. Eigenes Feld: Jinzo 2400, Machina Fortress 2500, Necro Gardna 600, 1 Zauber/Fallen. Gegner: Armageddon Knight 1400, 0 gesetzte Zauber/Fallen, 2 Handkarten.",
-  "stand": {
-   "zug": "7 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "4900 gegen 2500",
-   "hand": "Lightning Vortex",
-   "ich": {
-    "monster": "Jinzo (ATK 2400 / DEF 1500, offen Angriff); Machina Fortress (ATK 2500 / DEF 1600, offen Angriff); Necro Gardna (ATK 600 / DEF 1300, offen Angriff)",
-    "zauberFallen": "Future Fusion (offen)",
-    "feldzauber": "–",
-    "friedhof": "Reinforcement of the Army; Cyber Dragon; Armageddon Knight; Krebons; Machina Fortress; Machina Gearframe; XX-Saber Gottoms; Machina Force; Jinzo - Returner; Jinzo - Returner; Machina Gearframe; Jinzo - Returner; Jinzo; Machina Gearframe; Cyber Dragon; Machina Fortress; Jinzo",
-    "verbannt": "–",
-    "deck": 19
-   },
-   "gegner": {
-    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Solemn Judgment; Machina Gearframe; Plaguespreader Zombie; Dark Armed Dragon; Armageddon Knight; Jinzo - Returner; Jinzo - Returner; Dark Grepher",
-    "verbannt": "Necro Gardna",
-    "deck": 28,
-    "hand": 2
-   },
-   "kette": "–",
-   "angriff": "eigenes Monster Machina Fortress (ATK 2500 / DEF 1600, offen Angriff) greift an: gegnerisches Monster ?"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Necro Gardna (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Necro Gardna (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2700. Mit b: 0 von 3 gewonnen, Stand 1967. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Necro Gardna (600) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:4906301"
  },
  {
   "id": "blackwingLotario-109006-78",
@@ -3598,46 +3558,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "11|mein|gegnerMonster|idle:activates|mein:hand:2295440>idle:activates|mein:hand:87910978"
- },
- {
-  "id": "frogOtk-109056-56",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "frogOtk",
-  "lage": "Zug 3 (eigener Zug), LP 6900 gegen 8000. Hand: One for One, Pot of Avarice, Salvage, Salvage, Substitoad. Eigenes Feld: Substitoad 100, 0 Zauber/Fallen. Gegner: Dandylion 300, 0 gesetzte Zauber/Fallen, 4 Handkarten.",
-  "stand": {
-   "zug": "3 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "6900 gegen 8000",
-   "hand": "One for One; Pot of Avarice; Salvage; Salvage; Substitoad",
-   "ich": {
-    "monster": "Substitoad (ATK 100 / DEF 2000, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Moray of Greed; Reckless Greed; Brain Control",
-    "verbannt": "–",
-    "deck": 31
-   },
-   "gegner": {
-    "monster": "Dandylion (ATK 300 / DEF 300, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Gorz the Emissary of Darkness; One for One; Reckless Greed; Battle Fader",
-    "verbannt": "–",
-    "deck": 31,
-    "hand": 4
-   },
-   "kette": "Ich habe Substitoad aktiviert (Kettenglied 1)",
-   "angriff": "–"
-  },
-  "frage": "Warum „Wählen: Treeborn Frog (eigenes Deck)“ und nicht „Wählen: Swap Frog (eigenes Deck)“?",
-  "a": "Wählen: Treeborn Frog (eigenes Deck)",
-  "b": "Wählen: Swap Frog (eigenes Deck)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2467. Mit b: 3 von 3 gewonnen, Stand -2333. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
-  "key": "15|mein|gegnerMonster|wahl|mein:deck:12538374>wahl|mein:deck:9126351"
  },
  {
   "id": "gigaviseDamien-109058-18",
@@ -4800,46 +4720,6 @@
   "key": "15|mein|gegnerMonster|wahl|mein:deck:77565204>wahl|mein:deck:9418534"
  },
  {
-  "id": "blackwingLotario-110120-4",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "blackwingLotario",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Heavy Storm, Blackwing - Vayu the Emblem of Honor, Blackwing - Kalut the Moon Shadow, Blackwing - Kalut the Moon Shadow, Icarus Attack. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Heavy Storm; Blackwing - Vayu the Emblem of Honor; Blackwing - Kalut the Moon Shadow; Blackwing - Kalut the Moon Shadow; Icarus Attack",
-   "ich": {
-    "monster": "–",
-    "zauberFallen": "Black Whirlwind (offen)",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 34
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Normalbeschwören: Blackwing - Kalut the Moon Shadow (Hand)“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
-  "a": "Normalbeschwören: Blackwing - Kalut the Moon Shadow (Hand)",
-  "b": "Aktivieren: Heavy Storm (Hand)",
-  "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 867. Mit b: 1 von 3 gewonnen, Stand 167. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:summons|mein:hand:85215458>idle:activates|mein:hand:19613556"
- },
- {
   "id": "gigavise-110122-29",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -5398,46 +5278,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "16|mein|gegnerMonster|kette:ja|mein:st:4178474>kette:ja|mein:hand:5318639"
- },
- {
-  "id": "jinzoOtk-110138-57",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtk",
-  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Machina Fortress. Eigenes Feld: Chimeratech Overdragon 2400, 0 Zauber/Fallen. Gegner: Machina Fortress 2500, 0 gesetzte Zauber/Fallen, 0 Handkarten.",
-  "stand": {
-   "zug": "2 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "8000 gegen 8000",
-   "hand": "Machina Fortress",
-   "ich": {
-    "monster": "Chimeratech Overdragon (ATK 2400 / DEF 2400, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Machina Fortress; Mystical Space Typhoon; Overload Fusion",
-    "verbannt": "Machina Fortress; Machina Gearframe; Cyber Dragon",
-    "deck": 33
-   },
-   "gegner": {
-    "monster": "Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Limiter Removal; Jinzo - Returner; Future Fusion; Mystical Space Typhoon; Jinzo - Returner",
-    "verbannt": "–",
-    "deck": 34,
-    "hand": 0
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Chimeratech Overdragon (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Chimeratech Overdragon (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -833. Mit b: 2 von 3 gewonnen, Stand -5100. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Chimeratech Overdragon (2400) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:64599569"
  },
  {
   "id": "gigaviseDamien-110144-5",
@@ -6760,46 +6600,6 @@
   "key": "11|mein|gegnerMonster|idle:spell_sets|mein:hand:41420027>idle:spell_sets|mein:hand:70342110"
  },
  {
-  "id": "frogOtk-111214-44",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "frogOtk",
-  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Pot of Avarice, Salvage, Salvage, Tragoedia, Salvage. Eigenes Feld: Dupe Frog 100, 0 Zauber/Fallen. Gegner: Dupe Frog 100, Swap Frog 1000, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "2 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "8000 gegen 8000",
-   "hand": "Pot of Avarice; Salvage; Salvage; Tragoedia; Salvage",
-   "ich": {
-    "monster": "Dupe Frog (ATK 100 / DEF 2000, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Moray of Greed",
-    "verbannt": "–",
-    "deck": 33
-   },
-   "gegner": {
-    "monster": "Dupe Frog (ATK 100 / DEF 2000, offen Angriff); Swap Frog (ATK 1000 / DEF 500, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Swap Frog; Fishborg Blaster; Substitoad; Reckless Greed; Reckless Greed",
-    "verbannt": "–",
-    "deck": 28,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Dupe Frog (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Dupe Frog (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 800. Mit b: 2 von 3 gewonnen, Stand 1600. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:46239604"
- },
- {
   "id": "frogOtk-111214-97",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -7038,46 +6838,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:30461781>idle:spell_sets|mein:hand:53567095"
- },
- {
-  "id": "blackwingLotario-111220-16",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "blackwingLotario",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Legacy of Yata-Garasu, Heavy Storm, Gorz the Emissary of Darkness. Eigenes Feld: Blackwing Armor Master 2500, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Legacy of Yata-Garasu; Heavy Storm; Gorz the Emissary of Darkness",
-   "ich": {
-    "monster": "Blackwing Armor Master (ATK 2500 / DEF 1500, offen Angriff)",
-    "zauberFallen": "Icarus Attack (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Blackwing - Gale the Whirlwind; Blackwing - Bora the Spear",
-    "verbannt": "–",
-    "deck": 34
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Setzen: Legacy of Yata-Garasu (Hand)“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
-  "a": "Setzen: Legacy of Yata-Garasu (Hand)",
-  "b": "Aktivieren: Heavy Storm (Hand)",
-  "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2333. Mit b: 2 von 3 gewonnen, Stand -1033. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:30461781>idle:activates|mein:hand:19613556"
  },
  {
   "id": "gigavise-111222-11",
@@ -7598,46 +7358,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:70342110>idle:spell_sets|mein:hand:44095762"
- },
- {
-  "id": "frogOtk-111242-33",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "frogOtk",
-  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Fishborg Blaster, Giant Trunade, Substitoad. Eigenes Feld: Dandylion 300, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 7 Handkarten.",
-  "stand": {
-   "zug": "2 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Fishborg Blaster; Giant Trunade; Substitoad",
-   "ich": {
-    "monster": "Dandylion (ATK 300 / DEF 300, offen Angriff)",
-    "zauberFallen": "Reckless Greed (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Heavy Storm",
-    "verbannt": "–",
-    "deck": 34
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Moray of Greed; Dupe Frog; Reckless Greed",
-    "verbannt": "–",
-    "deck": 30,
-    "hand": 7
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Battle Phase“ und nicht „Aktivieren: Giant Trunade (Hand)“?",
-  "a": "Battle Phase",
-  "b": "Aktivieren: Giant Trunade (Hand)",
-  "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -600. Mit b: 1 von 3 gewonnen, Stand -1000. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:bp>idle:activates|mein:hand:42703248"
  },
  {
   "id": "gigaviseDamien-111244-66",
@@ -8558,46 +8278,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "15|mein|gegnerLeer|wahl|mein:hand:95750695>wahl|mein:hand:53257892"
- },
- {
-  "id": "gigaviseDamien-111272-207",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "gigaviseDamien",
-  "lage": "Zug 15 (eigener Zug), LP 1450 gegen 8000. Hand: Mark of the Rose, Mystical Space Typhoon. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 1 Handkarten.",
-  "stand": {
-   "zug": "15 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "1450 gegen 8000",
-   "hand": "Mark of the Rose; Mystical Space Typhoon",
-   "ich": {
-    "monster": "–",
-    "zauberFallen": "Trap Dustshoot (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Mirror Force; Mind Control; Brain Control; Solemn Judgment; Cyber Valley; Supervise; Gigaplant",
-    "verbannt": "Mark of the Rose; Cyber Valley",
-    "deck": 28
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Heavy Storm; Miracle Fertilizer; Mark of the Rose; Gold Sarcophagus; Supervise; D.D.R. - Different Dimension Reincarnation; Supervise; Torrential Tribute; Gigaplant; D.D.R. - Different Dimension Reincarnation; Trap Dustshoot; Raigeki Break",
-    "verbannt": "Dandylion; Cyber Valley",
-    "deck": 25,
-    "hand": 1
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Battle Phase“ und nicht „Aktivieren: Mystical Space Typhoon (Hand)“?",
-  "a": "Battle Phase",
-  "b": "Aktivieren: Mystical Space Typhoon (Hand)",
-  "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -5950. Mit b: 1 von 3 gewonnen, Stand -6550. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:bp>idle:activates|mein:hand:5318639"
  },
  {
   "id": "jinzoOtkCyberdueler-111274-65",
@@ -9720,46 +9400,6 @@
   "key": "15|mein|gegnerLeer|wahl|mein:deck:77585513>wahl|mein:deck:44330098"
  },
  {
-  "id": "blackwing-112340-10",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "blackwing",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Mystical Space Typhoon, Blackwing - Bora the Spear, Blackwing - Gale the Whirlwind. Eigenes Feld: Blackwing - Shura the Blue Flame 1800, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Mystical Space Typhoon; Blackwing - Bora the Spear; Blackwing - Gale the Whirlwind",
-   "ich": {
-    "monster": "Blackwing - Shura the Blue Flame (ATK 1800 / DEF 1200, verdeckt Verteidigung)",
-    "zauberFallen": "Mirror Force (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Book of Moon",
-    "verbannt": "–",
-    "deck": 34
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Aktivieren: Mystical Space Typhoon (Hand)“?",
-  "a": "Zug beenden",
-  "b": "Aktivieren: Mystical Space Typhoon (Hand)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 300. Mit b: 2 von 3 gewonnen, Stand -300. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:ep>idle:activates|mein:hand:5318639"
- },
- {
   "id": "blackwing-112340-262",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -9920,46 +9560,6 @@
   "key": "15|mein|gegnerMonster|wahl|mein:deck:59575539>wahl|mein:deck:28985331"
  },
  {
-  "id": "blackwingLotario-112348-4",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "blackwingLotario",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Heavy Storm, Dimensional Prison, Mirror Force, Bottomless Trap Hole, Bottomless Trap Hole. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Heavy Storm; Dimensional Prison; Mirror Force; Bottomless Trap Hole; Bottomless Trap Hole",
-   "ich": {
-    "monster": "–",
-    "zauberFallen": "Black Whirlwind (offen)",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 34
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Setzen: Dimensional Prison (Hand)“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
-  "a": "Setzen: Dimensional Prison (Hand)",
-  "b": "Aktivieren: Heavy Storm (Hand)",
-  "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 600. Mit b: 2 von 3 gewonnen, Stand -300. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:70342110>idle:activates|mein:hand:19613556"
- },
- {
   "id": "blackwingLotario-112348-28",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -10118,46 +9718,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "15|mein|gegnerMonster|wahl|mein:hand:9622164>wahl|mein:hand:44095762"
- },
- {
-  "id": "jinzoOtk-112352-105",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtk",
-  "lage": "Zug 5 (eigener Zug), LP 6900 gegen 5200. Hand: Pot of Avarice, Overload Fusion. Eigenes Feld: Dekoichi the Battlechanted Locomotive 1400, 0 Zauber/Fallen. Gegner: Machina Fortress 2500, 1 gesetzte Zauber/Fallen, 1 Handkarten.",
-  "stand": {
-   "zug": "5 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "6900 gegen 5200",
-   "hand": "Pot of Avarice; Overload Fusion",
-   "ich": {
-    "monster": "Dekoichi the Battlechanted Locomotive (ATK 1400 / DEF 1000, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Black Salvo; Machina Fortress; Future Fusion; Heavy Storm; Dekoichi the Battlechanted Locomotive",
-    "verbannt": "–",
-    "deck": 32
-   },
-   "gegner": {
-    "monster": "Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
-    "zauberFallen": "Machina Gearframe (offen)",
-    "feldzauber": "–",
-    "friedhof": "Book of Moon; Gold Sarcophagus; Limiter Removal; Dekoichi the Battlechanted Locomotive; Jinzo - Returner",
-    "verbannt": "Jinzo - Returner",
-    "deck": 31,
-    "hand": 1
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Dekoichi the Battlechanted Locomotive (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Dekoichi the Battlechanted Locomotive (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4767. Mit b: 1 von 3 gewonnen, Stand -4700. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Dekoichi the Battlechanted Locomotive (1400) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:87621407"
  },
  {
   "id": "blackwing-112354-22",
@@ -11040,86 +10600,6 @@
   "key": "15|mein|gegnerMonster|wahl|mein:deck:26202165>wahl|mein:deck:45247637"
  },
  {
-  "id": "gigaviseDamien-109002-118",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "gigaviseDamien",
-  "lage": "Zug 6 (eigener Zug), LP 2800 gegen 8000. Hand: Mark of the Rose, Foolish Burial. Eigenes Feld: Gigaplant 2400, 2 Zauber/Fallen. Gegner: Red Dragon Archfiend 3000, 0 gesetzte Zauber/Fallen, 1 Handkarten.",
-  "stand": {
-   "zug": "6 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "2800 gegen 8000",
-   "hand": "Mark of the Rose; Foolish Burial",
-   "ich": {
-    "monster": "Gigaplant (ATK 2400 / DEF 1200, offen Angriff)",
-    "zauberFallen": "Solemn Judgment (gesetzt); D.D.R. - Different Dimension Reincarnation (offen)",
-    "feldzauber": "–",
-    "friedhof": "Trap Dustshoot; Gold Sarcophagus; Supervise",
-    "verbannt": "–",
-    "deck": 32
-   },
-   "gegner": {
-    "monster": "Red Dragon Archfiend (ATK 3000 / DEF 2000, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Cyber Valley; One for One; Trap Dustshoot; Lonefire Blossom; Lonefire Blossom; Cyber Valley; Nettles; Dandylion; D.D.R. - Different Dimension Reincarnation; Ally of Justice Catastor; Copy Plant",
-    "verbannt": "Cyber Valley",
-    "deck": 28,
-    "hand": 1
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Gigaplant (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Gigaplant (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -8933. Mit b: 0 von 3 gewonnen, Stand -11000. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Gigaplant (2400) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:53257892"
- },
- {
-  "id": "jinzoOtkCyberdueler-109004-9",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtkCyberdueler",
-  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Cyber Dragon, Krebons, Machina Fortress, Machina Fortress, Armageddon Knight. Eigenes Feld: Machina Gearframe 1800, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "1 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Cyber Dragon; Krebons; Machina Fortress; Machina Fortress; Armageddon Knight",
-   "ich": {
-    "monster": "Machina Gearframe (ATK 1800 / DEF 0, offen Angriff)",
-    "zauberFallen": "Reinforcement of the Army (offen)",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 33
-   },
-   "gegner": {
-    "monster": "–",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 35,
-    "hand": 5
-   },
-   "kette": "Ich habe Reinforcement of the Army aktiviert (Kettenglied 1)",
-   "angriff": "–"
-  },
-  "frage": "Warum „Wählen: Armageddon Knight (eigenes Deck)“ und nicht „Wählen: Necro Gardna (eigenes Deck)“?",
-  "a": "Wählen: Armageddon Knight (eigenes Deck)",
-  "b": "Wählen: Necro Gardna (eigenes Deck)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1333. Mit b: 3 von 3 gewonnen, Stand 1333. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
-  "key": "15|mein|gegnerLeer|wahl|mein:deck:28985331>wahl|mein:deck:4906301"
- },
- {
   "id": "gigavise-109008-120",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -11160,46 +10640,6 @@
   "key": "15|mein|gegnerMonster|wahl|mein:gy:53257892>wahl|mein:gy:95750695"
  },
  {
-  "id": "frogOtk-109014-27",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "frogOtk",
-  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Giant Trunade, Salvage, Fishborg Blaster. Eigenes Feld: Unifrog 400, 2 Zauber/Fallen. Gegner: Battle Fader 0, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
-  "stand": {
-   "zug": "2 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Giant Trunade; Salvage; Fishborg Blaster",
-   "ich": {
-    "monster": "Unifrog (ATK 400 / DEF 400, offen Angriff)",
-    "zauberFallen": "Reckless Greed (gesetzt); Reckless Greed (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Moray of Greed; Moray of Greed",
-    "verbannt": "–",
-    "deck": 32
-   },
-   "gegner": {
-    "monster": "Battle Fader (ATK 0 / DEF 0, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "–",
-    "verbannt": "–",
-    "deck": 34,
-    "hand": 5
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Battle Phase“ und nicht „Aktivieren: Giant Trunade (Hand)“?",
-  "a": "Battle Phase",
-  "b": "Aktivieren: Giant Trunade (Hand)",
-  "lehrer": "Battle Phase steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
-  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -1567. Mit b: 1 von 3 gewonnen, Stand -600. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (Massen-Zerstörung ohne gegnerische Zauber/Fallen bringt nichts): R1 Gegner hat keine Zauber/Fallen",
-  "key": "11|mein|gegnerMonster|idle:bp>idle:activates|mein:hand:42703248"
- },
- {
   "id": "gigaviseDamien-109016-9",
   "anzahl": 1,
   "datum": "2026-12-15",
@@ -11238,86 +10678,6 @@
   "korrektur": null,
   "notiz": "",
   "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:53582587>idle:spell_sets|mein:hand:64697231"
- },
- {
-  "id": "jinzoOtkCyberdueler-109018-32",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtkCyberdueler",
-  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Armageddon Knight, Solemn Judgment, Call of the Haunted, Trap Dustshoot, Jinzo - Returner. Eigenes Feld: Armageddon Knight 1400, 0 Zauber/Fallen. Gegner: Machina Fortress 2500, 1 gesetzte Zauber/Fallen, 3 Handkarten.",
-  "stand": {
-   "zug": "2 (eigener Zug)",
-   "phase": "Main Phase 1",
-   "lp": "8000 gegen 8000",
-   "hand": "Armageddon Knight; Solemn Judgment; Call of the Haunted; Trap Dustshoot; Jinzo - Returner",
-   "ich": {
-    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
-    "zauberFallen": "–",
-    "feldzauber": "–",
-    "friedhof": "Reinforcement of the Army",
-    "verbannt": "–",
-    "deck": 33
-   },
-   "gegner": {
-    "monster": "Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
-    "zauberFallen": "Machina Gearframe (offen)",
-    "feldzauber": "–",
-    "friedhof": "Gold Sarcophagus; Jinzo",
-    "verbannt": "Machina Gearframe",
-    "deck": 32,
-    "hand": 3
-   },
-   "kette": "Ich habe Armageddon Knight aktiviert (Kettenglied 1)",
-   "angriff": "–"
-  },
-  "frage": "Warum „Wählen: Dark Grepher (eigenes Deck)“ und nicht „Wählen: Armageddon Knight (eigenes Deck)“?",
-  "a": "Wählen: Dark Grepher (eigenes Deck)",
-  "b": "Wählen: Armageddon Knight (eigenes Deck)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -8067. Mit b: 0 von 3 gewonnen, Stand -8467. Kein klarer Unterschied.",
-  "korrektur": null,
-  "notiz": "",
-  "key": "15|mein|gegnerMonster|wahl|mein:deck:14536035>wahl|mein:deck:28985331"
- },
- {
-  "id": "jinzoOtkCyberdueler-109018-44",
-  "anzahl": 1,
-  "datum": "2026-12-15",
-  "deck": "jinzoOtkCyberdueler",
-  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Armageddon Knight, Jinzo - Returner. Eigenes Feld: Armageddon Knight 1400, 3 Zauber/Fallen. Gegner: Machina Fortress 2500, 1 gesetzte Zauber/Fallen, 3 Handkarten.",
-  "stand": {
-   "zug": "2 (eigener Zug)",
-   "phase": "Battle Phase",
-   "lp": "8000 gegen 8000",
-   "hand": "Armageddon Knight; Jinzo - Returner",
-   "ich": {
-    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
-    "zauberFallen": "Call of the Haunted (gesetzt); Solemn Judgment (gesetzt); Trap Dustshoot (gesetzt)",
-    "feldzauber": "–",
-    "friedhof": "Reinforcement of the Army; Armageddon Knight",
-    "verbannt": "–",
-    "deck": 32
-   },
-   "gegner": {
-    "monster": "Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
-    "zauberFallen": "Machina Gearframe (offen)",
-    "feldzauber": "–",
-    "friedhof": "Gold Sarcophagus; Jinzo",
-    "verbannt": "Machina Gearframe",
-    "deck": 32,
-    "hand": 3
-   },
-   "kette": "–",
-   "angriff": "–"
-  },
-  "frage": "Warum „Zug beenden“ und nicht „Angreifen: Armageddon Knight (eigenes Feld)“?",
-  "a": "Zug beenden",
-  "b": "Angreifen: Armageddon Knight (eigenes Feld)",
-  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
-  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -7667. Mit b: 0 von 3 gewonnen, Stand -9317. Kein klarer Unterschied.",
-  "korrektur": "a",
-  "notiz": "Abgeleitet aus Leopes Antworten (kein Angriff in ein stärkeres offenes Monster): R3 Armageddon Knight (1400) greift stärkeres Monster an",
-  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:28985331"
  },
  {
   "id": "gigavise-109022-12",
@@ -11438,5 +10798,845 @@
   "korrektur": null,
   "notiz": "",
   "key": "15|mein|gegnerMonster|wahl|mein:st:93016201>wahl|mein:st:58120309"
+ },
+ {
+  "id": "gigaviseDamien-110002-56",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigaviseDamien",
+  "lage": "Zug 4 (eigener Zug), LP 8000 gegen 5600. Hand: Gigaplant, Hidden Armory, Super Solar Nutrient, Sangan, D.D.R. - Different Dimension Reincarnation, Gold Sarcophagus. Eigenes Feld: keine Monster, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 3 Handkarten.",
+  "stand": {
+   "zug": "4 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 5600",
+   "hand": "Gigaplant; Hidden Armory; Super Solar Nutrient; Sangan; D.D.R. - Different Dimension Reincarnation; Gold Sarcophagus",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Mystical Space Typhoon; Lonefire Blossom",
+    "verbannt": "Gigaplant; Cyber Valley",
+    "deck": 30
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Sangan; Miracle Fertilizer",
+    "verbannt": "Heavy Storm; Cyber Valley",
+    "deck": 33,
+    "hand": 3
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Aktivieren: Gold Sarcophagus (Hand)“ und nicht „Aktivieren: D.D.R. - Different Dimension Reincarnation (Hand)“?",
+  "a": "Aktivieren: Gold Sarcophagus (Hand)",
+  "b": "Aktivieren: D.D.R. - Different Dimension Reincarnation (Hand)",
+  "lehrer": "Zauber spielen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2000. Mit b: 2 von 3 gewonnen, Stand 1400. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerLeer|idle:activates|mein:hand:75500286>idle:activates|mein:hand:9622164"
+ },
+ {
+  "id": "gigaviseDamien-110002-58",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigaviseDamien",
+  "lage": "Zug 4 (eigener Zug), LP 8000 gegen 5600. Hand: Gigaplant, Hidden Armory, Super Solar Nutrient, Sangan, Gold Sarcophagus. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 3 Handkarten.",
+  "stand": {
+   "zug": "4 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 5600",
+   "hand": "Gigaplant; Hidden Armory; Super Solar Nutrient; Sangan; Gold Sarcophagus",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "D.D.R. - Different Dimension Reincarnation (offen)",
+    "feldzauber": "–",
+    "friedhof": "Mystical Space Typhoon; Lonefire Blossom",
+    "verbannt": "Gigaplant; Cyber Valley",
+    "deck": 30
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Sangan; Miracle Fertilizer",
+    "verbannt": "Heavy Storm; Cyber Valley",
+    "deck": 33,
+    "hand": 3
+   },
+   "kette": "Ich habe D.D.R. - Different Dimension Reincarnation aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Gigaplant (Hand)“ und nicht „Wählen: Hidden Armory (Hand)“?",
+  "a": "Wählen: Gigaplant (Hand)",
+  "b": "Wählen: Hidden Armory (Hand)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -800. Mit b: 0 von 3 gewonnen, Stand -800. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:hand:53257892>wahl|mein:hand:52105192"
+ },
+ {
+  "id": "gigaviseDamien-110002-156",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigaviseDamien",
+  "lage": "Zug 8 (eigener Zug), LP 6200 gegen 5600. Hand: Super Solar Nutrient, Gigaplant, Dandylion. Eigenes Feld: Cyber Valley 0, 0 Zauber/Fallen. Gegner: Cyber Valley 0, 1 gesetzte Zauber/Fallen, 0 Handkarten.",
+  "stand": {
+   "zug": "8 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "6200 gegen 5600",
+   "hand": "Super Solar Nutrient; Gigaplant; Dandylion",
+   "ich": {
+    "monster": "Cyber Valley (ATK 0 / DEF 0, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Mystical Space Typhoon; Lonefire Blossom; D.D.R. - Different Dimension Reincarnation; Gold Sarcophagus",
+    "verbannt": "Gigaplant; Hidden Armory; Cyber Valley; Sangan",
+    "deck": 28
+   },
+   "gegner": {
+    "monster": "Cyber Valley (ATK 0 / DEF 0, offen Angriff)",
+    "zauberFallen": "D.D.R. - Different Dimension Reincarnation (offen)",
+    "feldzauber": "–",
+    "friedhof": "Sangan; Miracle Fertilizer; Dandylion; One for One; Cyber Valley; Super Solar Nutrient; Mark of the Rose; Armory Arm; Hidden Armory",
+    "verbannt": "Heavy Storm; Cyber Valley; Nettles",
+    "deck": 27,
+    "hand": 0
+   },
+   "kette": "Ich habe Cyber Valley aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Gold Sarcophagus (eigener Friedhof)“ und nicht „Wählen: Lonefire Blossom (eigener Friedhof)“?",
+  "a": "Wählen: Gold Sarcophagus (eigener Friedhof)",
+  "b": "Wählen: Lonefire Blossom (eigener Friedhof)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1500. Mit b: 3 von 3 gewonnen, Stand 1500. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:gy:75500286>wahl|mein:gy:48686504"
+ },
+ {
+  "id": "jinzoOtkCyberdueler-110004-9",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "jinzoOtkCyberdueler",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Limiter Removal, Gold Sarcophagus, Gold Sarcophagus, Dark Armed Dragon, Armageddon Knight. Eigenes Feld: Armageddon Knight 1400, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Limiter Removal; Gold Sarcophagus; Gold Sarcophagus; Dark Armed Dragon; Armageddon Knight",
+   "ich": {
+    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Reinforcement of the Army",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Armageddon Knight aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Necro Gardna (eigenes Deck)“ und nicht „Wählen: Krebons (eigenes Deck)“?",
+  "a": "Wählen: Necro Gardna (eigenes Deck)",
+  "b": "Wählen: Krebons (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -500. Mit b: 2 von 3 gewonnen, Stand -967. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:4906301>wahl|mein:deck:59575539"
+ },
+ {
+  "id": "jinzoOtkCyberdueler-110004-13",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "jinzoOtkCyberdueler",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Limiter Removal, Gold Sarcophagus, Dark Armed Dragon, Armageddon Knight. Eigenes Feld: Armageddon Knight 1400, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Limiter Removal; Gold Sarcophagus; Dark Armed Dragon; Armageddon Knight",
+   "ich": {
+    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "Gold Sarcophagus (offen)",
+    "feldzauber": "–",
+    "friedhof": "Reinforcement of the Army; Krebons",
+    "verbannt": "–",
+    "deck": 32
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Gold Sarcophagus aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Machina Gearframe (eigenes Deck)“ und nicht „Wählen: Emergency Teleport (eigenes Deck)“?",
+  "a": "Wählen: Machina Gearframe (eigenes Deck)",
+  "b": "Wählen: Emergency Teleport (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -2000. Mit b: 3 von 3 gewonnen, Stand -2000. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:42940404>wahl|mein:deck:67723438"
+ },
+ {
+  "id": "blackwingLotario-110006-91",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "blackwingLotario",
+  "lage": "Zug 4 (eigener Zug), LP 3400 gegen 8000. Hand: Bottomless Trap Hole, Blackwing - Shura the Blue Flame, Dimensional Prison. Eigenes Feld: Goyo Guardian 2800, 0 Zauber/Fallen. Gegner: Blackwing Armor Master 2500, Blackwing - Gale the Whirlwind 1300, 0 gesetzte Zauber/Fallen, 2 Handkarten.",
+  "stand": {
+   "zug": "4 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "3400 gegen 8000",
+   "hand": "Bottomless Trap Hole; Blackwing - Shura the Blue Flame; Dimensional Prison",
+   "ich": {
+    "monster": "Goyo Guardian (ATK 2800 / DEF 2000, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Blackwing - Shura the Blue Flame; Blackwing - Bora the Spear; Brain Control; Blackwing - Shura the Blue Flame",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "Blackwing Armor Master (ATK 2500 / DEF 1500, offen Angriff); Blackwing - Gale the Whirlwind (ATK 1300 / DEF 400, offen Verteidigung)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Blackwing - Shura the Blue Flame; Mirror Force; Black Whirlwind; Mystical Space Typhoon; Blackwing - Blizzard the Far North",
+    "verbannt": "–",
+    "deck": 32,
+    "hand": 2
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Setzen: Bottomless Trap Hole (Hand)“ und nicht „Setzen: Dimensional Prison (Hand)“?",
+  "a": "Setzen: Bottomless Trap Hole (Hand)",
+  "b": "Setzen: Dimensional Prison (Hand)",
+  "lehrer": "Beide sind für mich gleich gut.",
+  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -8367. Mit b: 0 von 3 gewonnen, Stand -8367. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerMonster|idle:spell_sets|mein:hand:29401950>idle:spell_sets|mein:hand:70342110"
+ },
+ {
+  "id": "gigavise-110008-11",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigavise",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Lonefire Blossom, Mirror Force, Hidden Armory, Cyber Valley. Eigenes Feld: Gigaplant 2400, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Lonefire Blossom; Mirror Force; Hidden Armory; Cyber Valley",
+   "ich": {
+    "monster": "Gigaplant (ATK 2400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "Gold Sarcophagus (offen)",
+    "feldzauber": "–",
+    "friedhof": "Lonefire Blossom",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Gold Sarcophagus aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Brain Control (eigenes Deck)“ und nicht „Wählen: Gigaplant (eigenes Deck)“?",
+  "a": "Wählen: Brain Control (eigenes Deck)",
+  "b": "Wählen: Gigaplant (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2400. Mit b: 1 von 3 gewonnen, Stand 2400. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:87910978>wahl|mein:deck:53257892"
+ },
+ {
+  "id": "gigavise-110008-13",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigavise",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Lonefire Blossom, Mirror Force, Hidden Armory, Cyber Valley. Eigenes Feld: Gigaplant 2400, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Lonefire Blossom; Mirror Force; Hidden Armory; Cyber Valley",
+   "ich": {
+    "monster": "Gigaplant (ATK 2400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Lonefire Blossom; Gold Sarcophagus",
+    "verbannt": "Gigaplant",
+    "deck": 32
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Setzen: Mirror Force (Hand)“ und nicht „Zug beenden“?",
+  "a": "Setzen: Mirror Force (Hand)",
+  "b": "Zug beenden",
+  "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
+  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2400. Mit b: 1 von 3 gewonnen, Stand 2400. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:44095762>idle:ep"
+ },
+ {
+  "id": "gigavise-110008-30",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigavise",
+  "lage": "Zug 3 (eigener Zug), LP 8000 gegen 8000. Hand: Lonefire Blossom, Mirror Force, Hidden Armory, Cyber Valley, Raigeki Break. Eigenes Feld: keine Monster, 0 Zauber/Fallen. Gegner: keine Monster, 1 gesetzte Zauber/Fallen, 3 Handkarten.",
+  "stand": {
+   "zug": "3 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Lonefire Blossom; Mirror Force; Hidden Armory; Cyber Valley; Raigeki Break",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Lonefire Blossom; Gold Sarcophagus; Gigaplant",
+    "verbannt": "Gigaplant",
+    "deck": 31
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "gesetzte Karte",
+    "feldzauber": "–",
+    "friedhof": "Gigaplant; Raigeki Break",
+    "verbannt": "–",
+    "deck": 34,
+    "hand": 3
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Normalbeschwören: Lonefire Blossom (Hand)“ und nicht „Aktivieren: Hidden Armory (Hand)“?",
+  "a": "Normalbeschwören: Lonefire Blossom (Hand)",
+  "b": "Aktivieren: Hidden Armory (Hand)",
+  "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 600. Mit b: 2 von 3 gewonnen, Stand 0. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerLeer|idle:summons|mein:hand:48686504>idle:activates|mein:hand:52105192"
+ },
+ {
+  "id": "blackwing-110012-3",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "blackwing",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Blackwing - Kalut the Moon Shadow, Blackwing - Bora the Spear, Blackwing - Gale the Whirlwind, Blackwing - Shura the Blue Flame, Bottomless Trap Hole, Blackwing - Bora the Spear, Bottomless Trap Hole. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Blackwing - Kalut the Moon Shadow; Blackwing - Bora the Spear; Blackwing - Gale the Whirlwind; Blackwing - Shura the Blue Flame; Bottomless Trap Hole; Blackwing - Bora the Spear; Bottomless Trap Hole",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "Allure of Darkness (offen)",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 32
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Allure of Darkness aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Blackwing - Kalut the Moon Shadow (Hand)“ und nicht „Wählen: Blackwing - Shura the Blue Flame (Hand)“?",
+  "a": "Wählen: Blackwing - Kalut the Moon Shadow (Hand)",
+  "b": "Wählen: Blackwing - Shura the Blue Flame (Hand)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1633. Mit b: 3 von 3 gewonnen, Stand 1433. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:hand:85215458>wahl|mein:hand:58820853"
+ },
+ {
+  "id": "frogOtk-110014-29",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "frogOtk",
+  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Pot of Avarice, Salvage, Unifrog, Dandylion, Heavy Storm, Swap Frog. Eigenes Feld: keine Monster, 0 Zauber/Fallen. Gegner: Swap Frog 1000, 1 gesetzte Zauber/Fallen, 3 Handkarten.",
+  "stand": {
+   "zug": "2 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Pot of Avarice; Salvage; Unifrog; Dandylion; Heavy Storm; Swap Frog",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 34
+   },
+   "gegner": {
+    "monster": "Swap Frog (ATK 1000 / DEF 500, offen Angriff)",
+    "zauberFallen": "gesetzte Karte",
+    "feldzauber": "–",
+    "friedhof": "Substitoad; Dupe Frog; Des Frog; Dupe Frog",
+    "verbannt": "–",
+    "deck": 31,
+    "hand": 3
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Normalbeschwören: Swap Frog (Hand)“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
+  "a": "Normalbeschwören: Swap Frog (Hand)",
+  "b": "Aktivieren: Heavy Storm (Hand)",
+  "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -1967. Mit b: 1 von 3 gewonnen, Stand -2500. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerMonster|idle:summons|mein:hand:9126351>idle:activates|mein:hand:19613556"
+ },
+ {
+  "id": "gigaviseDamien-110016-9",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigaviseDamien",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Supervise, Trap Dustshoot, Foolish Burial, Mirror Force, Tytannial, Princess of Camellias. Eigenes Feld: Gigaplant 2400, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Supervise; Trap Dustshoot; Foolish Burial; Mirror Force; Tytannial, Princess of Camellias",
+   "ich": {
+    "monster": "Gigaplant (ATK 2400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Lonefire Blossom",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Aktivieren: Supervise (Hand)“ und nicht „Aktivieren: Foolish Burial (Hand)“?",
+  "a": "Aktivieren: Supervise (Hand)",
+  "b": "Aktivieren: Foolish Burial (Hand)",
+  "lehrer": "Beide sind für mich gleich gut.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 7100. Mit b: 3 von 3 gewonnen, Stand 7200. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerLeer|idle:activates|mein:hand:95750695>idle:activates|mein:hand:81439173"
+ },
+ {
+  "id": "gigaviseDamien-110016-70",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigaviseDamien",
+  "lage": "Zug 5 (eigener Zug), LP 8000 gegen 8000. Hand: leer. Eigenes Feld: Fluff Token 0, Fluff Token 0, 2 Zauber/Fallen. Gegner: keine Monster, 1 gesetzte Zauber/Fallen, 2 Handkarten.",
+  "stand": {
+   "zug": "5 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "–",
+   "ich": {
+    "monster": "Fluff Token (ATK 0 / DEF 0, offen Verteidigung); Fluff Token (ATK 0 / DEF 0, offen Verteidigung)",
+    "zauberFallen": "Gold Sarcophagus (offen); Mirror Force (gesetzt)",
+    "feldzauber": "–",
+    "friedhof": "Lonefire Blossom; Foolish Burial; Supervise; Trap Dustshoot; Gigaplant; Tytannial, Princess of Camellias; Gigaplant; Dandylion",
+    "verbannt": "–",
+    "deck": 30
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "Miracle Fertilizer (offen)",
+    "feldzauber": "–",
+    "friedhof": "Mystical Space Typhoon; Torrential Tribute; Gold Sarcophagus",
+    "verbannt": "Cyber Valley",
+    "deck": 33,
+    "hand": 2
+   },
+   "kette": "Ich habe Gold Sarcophagus aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Supervise (eigenes Deck)“ und nicht „Wählen: Heavy Storm (eigenes Deck)“?",
+  "a": "Wählen: Supervise (eigenes Deck)",
+  "b": "Wählen: Heavy Storm (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 0. Mit b: 0 von 3 gewonnen, Stand 0. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:95750695>wahl|mein:deck:19613556"
+ },
+ {
+  "id": "gigaviseDamien-110016-87",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigaviseDamien",
+  "lage": "Zug 7 (eigener Zug), LP 8000 gegen 8000. Hand: leer. Eigenes Feld: Fluff Token 0, Fluff Token 0, 2 Zauber/Fallen. Gegner: keine Monster, 1 gesetzte Zauber/Fallen, 3 Handkarten.",
+  "stand": {
+   "zug": "7 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "–",
+   "ich": {
+    "monster": "Fluff Token (ATK 0 / DEF 0, offen Verteidigung); Fluff Token (ATK 0 / DEF 0, offen Verteidigung)",
+    "zauberFallen": "Miracle Fertilizer (offen); Mirror Force (gesetzt)",
+    "feldzauber": "–",
+    "friedhof": "Lonefire Blossom; Foolish Burial; Supervise; Trap Dustshoot; Gigaplant; Tytannial, Princess of Camellias; Gigaplant; Dandylion; Gold Sarcophagus",
+    "verbannt": "Heavy Storm",
+    "deck": 28
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "Miracle Fertilizer (offen)",
+    "feldzauber": "–",
+    "friedhof": "Mystical Space Typhoon; Torrential Tribute; Gold Sarcophagus",
+    "verbannt": "Cyber Valley",
+    "deck": 32,
+    "hand": 3
+   },
+   "kette": "Ich habe Miracle Fertilizer aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Dandylion (eigener Friedhof)“ und nicht „Wählen: Gigaplant (eigener Friedhof)“?",
+  "a": "Wählen: Dandylion (eigener Friedhof)",
+  "b": "Wählen: Gigaplant (eigener Friedhof)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 1200. Mit b: 3 von 3 gewonnen, Stand 5400. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:gy:15341821>wahl|mein:gy:53257892"
+ },
+ {
+  "id": "jinzoOtkCyberdueler-110018-32",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "jinzoOtkCyberdueler",
+  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Cyber Dragon, Cyber Dragon, Mirror Force. Eigenes Feld: Armageddon Knight 1400, 0 Zauber/Fallen. Gegner: Jinzo - Returner 600, Machina Fortress 2500, 0 gesetzte Zauber/Fallen, 1 Handkarten.",
+  "stand": {
+   "zug": "2 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Cyber Dragon; Cyber Dragon; Mirror Force",
+   "ich": {
+    "monster": "Armageddon Knight (ATK 1400 / DEF 1200, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Heavy Storm",
+    "verbannt": "–",
+    "deck": 35
+   },
+   "gegner": {
+    "monster": "Jinzo - Returner (ATK 600 / DEF 1400, offen Angriff); Machina Fortress (ATK 2500 / DEF 1600, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Call of the Haunted; Trap Dustshoot; Cyber Dragon",
+    "verbannt": "–",
+    "deck": 34,
+    "hand": 1
+   },
+   "kette": "Ich habe Armageddon Knight aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Dark Armed Dragon (eigenes Deck)“ und nicht „Wählen: Armageddon Knight (eigenes Deck)“?",
+  "a": "Wählen: Dark Armed Dragon (eigenes Deck)",
+  "b": "Wählen: Armageddon Knight (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -933. Mit b: 2 von 3 gewonnen, Stand -933. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:65192027>wahl|mein:deck:28985331"
+ },
+ {
+  "id": "blackwingLotario-110020-86",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "blackwingLotario",
+  "lage": "Zug 5 (eigener Zug), LP 8000 gegen 5200. Hand: Gorz the Emissary of Darkness, Heavy Storm, Legacy of Yata-Garasu. Eigenes Feld: Goyo Guardian 2800, 0 Zauber/Fallen. Gegner: keine Monster, 1 gesetzte Zauber/Fallen, 1 Handkarten.",
+  "stand": {
+   "zug": "5 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 5200",
+   "hand": "Gorz the Emissary of Darkness; Heavy Storm; Legacy of Yata-Garasu",
+   "ich": {
+    "monster": "Goyo Guardian (ATK 2800 / DEF 2000, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Icarus Attack; Blackwing - Blizzard the Far North; Blackwing - Bora the Spear; Trap Dustshoot; Mirror Force",
+    "verbannt": "–",
+    "deck": 32
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "gesetzte Karte",
+    "feldzauber": "–",
+    "friedhof": "Blackwing - Sirocco the Dawn; Black Whirlwind; Legacy of Yata-Garasu; Blackwing - Shura the Blue Flame; Blackwing - Bora the Spear",
+    "verbannt": "–",
+    "deck": 33,
+    "hand": 1
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Setzen: Legacy of Yata-Garasu (Hand)“ und nicht „Aktivieren: Heavy Storm (Hand)“?",
+  "a": "Setzen: Legacy of Yata-Garasu (Hand)",
+  "b": "Aktivieren: Heavy Storm (Hand)",
+  "lehrer": "Falle setzen steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 8833. Mit b: 3 von 3 gewonnen, Stand 10067. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:30461781>idle:activates|mein:hand:19613556"
+ },
+ {
+  "id": "gigavise-110022-20",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigavise",
+  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Trap Dustshoot, Super Solar Nutrient, Damage Condenser, Gold Sarcophagus. Eigenes Feld: Cyber Valley 0, 0 Zauber/Fallen. Gegner: Nettles 1200, 1 gesetzte Zauber/Fallen, 4 Handkarten.",
+  "stand": {
+   "zug": "2 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Trap Dustshoot; Super Solar Nutrient; Damage Condenser; Gold Sarcophagus",
+   "ich": {
+    "monster": "Cyber Valley (ATK 0 / DEF 0, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Cyber Valley; One for One",
+    "verbannt": "–",
+    "deck": 33
+   },
+   "gegner": {
+    "monster": "Nettles (ATK 1200 / DEF 400, offen Angriff)",
+    "zauberFallen": "Miracle Fertilizer (offen)",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 34,
+    "hand": 4
+   },
+   "kette": "Ich habe Cyber Valley aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Trap Dustshoot (Hand)“ und nicht „Wählen: Damage Condenser (Hand)“?",
+  "a": "Wählen: Trap Dustshoot (Hand)",
+  "b": "Wählen: Damage Condenser (Hand)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -6267. Mit b: 0 von 3 gewonnen, Stand -5067. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:hand:64697231>wahl|mein:hand:28378427"
+ },
+ {
+  "id": "gigavise-110022-25",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigavise",
+  "lage": "Zug 2 (eigener Zug), LP 8000 gegen 8000. Hand: Trap Dustshoot, Super Solar Nutrient. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: Nettles 1200, 1 gesetzte Zauber/Fallen, 4 Handkarten.",
+  "stand": {
+   "zug": "2 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Trap Dustshoot; Super Solar Nutrient",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "Gold Sarcophagus (offen)",
+    "feldzauber": "–",
+    "friedhof": "Cyber Valley",
+    "verbannt": "Damage Condenser; Cyber Valley",
+    "deck": 34
+   },
+   "gegner": {
+    "monster": "Nettles (ATK 1200 / DEF 400, offen Angriff)",
+    "zauberFallen": "Miracle Fertilizer (offen)",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 34,
+    "hand": 4
+   },
+   "kette": "Ich habe Gold Sarcophagus aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: One for One (eigenes Deck)“ und nicht „Wählen: Gigaplant (eigenes Deck)“?",
+  "a": "Wählen: One for One (eigenes Deck)",
+  "b": "Wählen: Gigaplant (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -5400. Mit b: 0 von 3 gewonnen, Stand -5400. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:2295440>wahl|mein:deck:53257892"
+ },
+ {
+  "id": "gigavise-110022-74",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "gigavise",
+  "lage": "Zug 4 (eigener Zug), LP 5100 gegen 8000. Hand: leer. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: Gigaplant 2400, Lonefire Blossom 500, 2 gesetzte Zauber/Fallen, 2 Handkarten.",
+  "stand": {
+   "zug": "4 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "5100 gegen 8000",
+   "hand": "–",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "D.D.R. - Different Dimension Reincarnation (offen)",
+    "feldzauber": "–",
+    "friedhof": "Cyber Valley; Gold Sarcophagus; Trap Dustshoot; Super Solar Nutrient",
+    "verbannt": "Damage Condenser; Cyber Valley; Gigaplant",
+    "deck": 32
+   },
+   "gegner": {
+    "monster": "Gigaplant (ATK 2400 / DEF 1200, offen Angriff); Lonefire Blossom (ATK 500 / DEF 1400, offen Angriff)",
+    "zauberFallen": "Miracle Fertilizer (offen); Supervise (offen)",
+    "feldzauber": "–",
+    "friedhof": "Nettles",
+    "verbannt": "–",
+    "deck": 33,
+    "hand": 2
+   },
+   "kette": "Ich habe D.D.R. - Different Dimension Reincarnation aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Gigaplant (eigene verbannte)“ und nicht „Wählen: Cyber Valley (eigene verbannte)“?",
+  "a": "Wählen: Gigaplant (eigene verbannte)",
+  "b": "Wählen: Cyber Valley (eigene verbannte)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -12900. Mit b: 0 von 3 gewonnen, Stand -12600. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerMonster|wahl|mein:ban:53257892>wahl|mein:ban:3657444"
+ },
+ {
+  "id": "frogOtk-110028-3",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "frogOtk",
+  "lage": "Zug 1 (eigener Zug), LP 8000 gegen 8000. Hand: Pot of Avarice, Dupe Frog, Pot of Avarice, Salvage, Moray of Greed. Eigenes Feld: keine Monster, 1 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 5 Handkarten.",
+  "stand": {
+   "zug": "1 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "8000 gegen 8000",
+   "hand": "Pot of Avarice; Dupe Frog; Pot of Avarice; Salvage; Moray of Greed",
+   "ich": {
+    "monster": "–",
+    "zauberFallen": "Foolish Burial (offen)",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 34
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "–",
+    "verbannt": "–",
+    "deck": 35,
+    "hand": 5
+   },
+   "kette": "Ich habe Foolish Burial aktiviert (Kettenglied 1)",
+   "angriff": "–"
+  },
+  "frage": "Warum „Wählen: Des Frog (eigenes Deck)“ und nicht „Wählen: Gorz the Emissary of Darkness (eigenes Deck)“?",
+  "a": "Wählen: Des Frog (eigenes Deck)",
+  "b": "Wählen: Gorz the Emissary of Darkness (eigenes Deck)",
+  "lehrer": "Dafür habe ich keine Regel, ich nehme die Standardantwort.",
+  "richter": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -800. Mit b: 0 von 3 gewonnen, Stand -800. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:84451804>wahl|mein:deck:44330098"
+ },
+ {
+  "id": "frogOtk-110028-222",
+  "anzahl": 1,
+  "datum": "2026-12-15",
+  "deck": "frogOtk",
+  "lage": "Zug 7 (eigener Zug), LP 5400 gegen 8000. Hand: Des Frog, Pot of Avarice, Pot of Avarice. Eigenes Feld: Goyo Guardian 2800, Swap Frog 1000, 0 Zauber/Fallen. Gegner: keine Monster, 0 gesetzte Zauber/Fallen, 6 Handkarten.",
+  "stand": {
+   "zug": "7 (eigener Zug)",
+   "phase": "Main Phase 1",
+   "lp": "5400 gegen 8000",
+   "hand": "Des Frog; Pot of Avarice; Pot of Avarice",
+   "ich": {
+    "monster": "Goyo Guardian (ATK 2800 / DEF 2000, offen Angriff); Swap Frog (ATK 1000 / DEF 500, offen Angriff)",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Foolish Burial; Salvage; Moray of Greed; Brain Control; Gorz the Emissary of Darkness; One for One; Salvage; Battle Fader; Fishborg Blaster; Swap Frog",
+    "verbannt": "–",
+    "deck": 26
+   },
+   "gegner": {
+    "monster": "–",
+    "zauberFallen": "–",
+    "feldzauber": "–",
+    "friedhof": "Scapegoat; Reckless Greed; Reckless Greed; One for One; Salvage; Moray of Greed; Salvage; Reckless Greed; Salvage; Pot of Avarice; Substitoad; Des Frog",
+    "verbannt": "–",
+    "deck": 22,
+    "hand": 6
+   },
+   "kette": "–",
+   "angriff": "–"
+  },
+  "frage": "Warum „Als Tribut: Swap Frog (eigenes Feld)“ und nicht „Als Tribut: Goyo Guardian (eigenes Feld)“?",
+  "a": "Als Tribut: Swap Frog (eigenes Feld)",
+  "b": "Als Tribut: Goyo Guardian (eigenes Feld)",
+  "lehrer": "Dafür habe ich keine Regel.",
+  "richter": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2000. Mit b: 2 von 3 gewonnen, Stand 533. Kein klarer Unterschied.",
+  "korrektur": null,
+  "notiz": "",
+  "key": "20|mein|gegnerLeer|tribut|mein:mz:9126351>tribut|mein:mz:7391448"
  }
 ]
