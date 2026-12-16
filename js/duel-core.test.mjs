@@ -382,4 +382,19 @@ const topName = (game) => {
   assert.equal(worlds.size, 4 * 2 * 4, 'every seed part, turn and world number changes the world seed');
 }
 
+{ // Edison-Skripte (data/edison-scripts.json): Armory Arm nach DP08-Text, Brionac ohne Zuglimit und auf beliebige Karten.
+  // Geprüft über die Gigavise-Combos aus dem Video (data/combos/gigavise.json), die genau das brauchen.
+  const { runCombo, check } = await import('../scripts/arena/combos.mjs');
+  const combos = json('combos/gigavise.json').combos;
+  for (const cid of ['GC5', 'GC6', 'GC7', 'GC8b']) {
+    const spec = combos.find((c) => c.id === cid);
+    const r = await runCombo(spec);
+    assert.equal(r.fehler, null, `${cid}: ${r.fehler}`);
+    assert.deepEqual(check(spec, r), [], `${cid} erfüllt seine Prüfung`);
+  }
+  // Colossal Fighter belebt sich selbst wieder, Armory Arm macht trotzdem 2800 je Crash (heute: kein Schaden, Monster nicht mehr im Friedhof)
+  const r5 = await runCombo(combos.find((c) => c.id === 'GC5'));
+  assert.equal(r5.lp.bot, 0, 'drei Colossal-Crashes = 8400 Schaden');
+}
+
 console.log('duel-core: all checks passed');
