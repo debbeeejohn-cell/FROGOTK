@@ -9,8 +9,8 @@
 //   2. Eigenständig: der Schüler fragt den Richter direkt nach seinen zwei besten Antworten (ohne Lehrer).
 //   3. Prüfung: Schüler gegen Lehrer und Lehrer gegen den Lehrer ohne Korrekturen (lehrer-v0), gleiche Seeds,
 //      jeder Bot auf beiden Plätzen, gleiche Decks auf beiden Seiten. Ratings mit scripts/arena/rating.mjs.
-// Leopes Korrekturen: in unklarheiten.json bei einem Eintrag "korrektur": "a" oder "b" setzen; der nächste Lauf
-// lernt beide Bots daraus und verschiebt den Eintrag in korrekturen.json.
+// Leopes Korrekturen: in unklarheiten.json bei einem Eintrag "wahl" auf einen Text aus "optionen" setzen (oder alt:
+// "korrektur": "a"/"b"); der nächste Lauf lernt beide Bots daraus und verschiebt den Eintrag in korrekturen.json.
 //   node --no-warnings scripts/schule/train.mjs [--runden 3] [--lektionen 30] [--pruefung 6] [--decks a,b] [--neu] [--ordner /tmp/x] [--selbstspiel]
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -130,6 +130,12 @@ export async function main(argv = process.argv.slice(2)) {
   // Richter-Korrekturen kommen erst auf Probe (neu): In der Prüfung spielt der Lehrer mit ihnen gegen sich selbst ohne sie.
   // Gewinnt er mehr Partien, gelten sie; sonst fallen sie weg. Leopes Korrekturen gelten sofort.
   const neu = new Map();
+  // Beantwortet: „korrektur“ a/b (alte Form) oder „wahl“ = Text einer der „optionen“ (Leope wählt im Studio frei).
+  const beantwortet = (x) => x.korrektur === 'a' || x.korrektur === 'b' || (typeof x.wahl === 'string' && x.wahl !== '');
+  const wahlIndex = (u, s) => {
+    const w = u.wahl ?? (u.korrektur === 'a' ? u.a : u.b);
+    return w === u.a ? s.a : w === u.b ? s.b : (u.optionen ?? []).indexOf(w);
+  };
   const addKorrektur = (key, von, grund) => {
     if (!key || fix.has(key) || neu.has(key)) return;
     const k = { key, von, grund, datum: today() };
@@ -138,18 +144,24 @@ export async function main(argv = process.argv.slice(2)) {
 
   // 0. Leopes Korrekturen: Der Schüler lernt sie (Gewicht 3). „b“ = der Lehrer soll künftig b statt a nehmen (Korrektur);
   //    „a“ = der Lehrer hatte recht, eine ältere Richter-Korrektur in die andere Richtung fällt weg.
-  for (const u of unklar.filter((x) => x.korrektur === 'a' || x.korrektur === 'b')) {
-    const s = spur[u.id];
-    if (s) {
-      const list = s.list.map((tok) => ({ tok })); const want = u.korrektur === 'a' ? s.a : s.b;
+  for (const u of unklar.filter(beantwortet)) {
+    const paar = (sp, i) => `${u.key.split('|').slice(0, 3).join('|')}|${desc({ tok: sp.list[sp.a] })}>${desc({ tok: sp.list[i] })}`;
+    const s = spur[u.id] && paar(spur[u.id], spur[u.id].b) === u.key ? spur[u.id] : null; // Spur passt nicht (Id doppelt vergeben): nicht nutzen
+    const want = s ? wahlIndex(u, s) : -1;
+    if (s && want >= 0) {
+      const list = s.list.map((tok) => ({ tok }));
       for (let k = 0; k < 5; k += 1) stu.learn(stu.look(s.ctx, list), list.map((_, i) => (i === want ? 1 : 0)), 3);
     }
-    const grund = u.notiz || `Leope: ${u.korrektur === 'a' ? u.a : u.b}`;
-    if (u.korrektur === 'b') { fix.delete(u.key); addKorrektur(u.key, 'Leope', grund); } else if (fix.get(u.key)?.von === 'Richter') { fix.delete(u.key); }
+    const wahl = u.wahl ?? (u.korrektur === 'a' ? u.a : u.b);
+    const grund = u.notiz || `Leope: ${wahl}`;
+    if (s && want >= 0 && want !== s.a) { // anders als der Lehrer: Korrektur „statt a lieber die gewählte Aktion“
+      const key = paar(s, want);
+      fix.delete(key); addKorrektur(key, 'Leope', grund);
+    } else if (!s && (u.korrektur === 'b' || u.wahl === u.b)) { fix.delete(u.key); addKorrektur(u.key, 'Leope', grund); } else if (fix.get(u.key)?.von === 'Richter') { fix.delete(u.key); }
     delete spur[u.id];
   }
   korr.splice(0, korr.length, ...fix.values());
-  const offen = unklar.filter((x) => x.korrektur !== 'a' && x.korrektur !== 'b');
+  const offen = unklar.filter((x) => !beantwortet(x));
 
   // Lehrer-Notizen (botActs, botAtk) auf einer eigenen Ebene über dem Spiel des Schülers, je Zug zurückgesetzt.
   const notes = (ctx) => {
@@ -168,8 +180,8 @@ export async function main(argv = process.argv.slice(2)) {
     offen.push({
       id, anzahl: 1, datum: today(), deck: game.deckA, lage: lage(env, ctx, seat), stand: stand(env, ctx, seat),
       frage: `Warum „${label(env, m, ch.list[ti])}“ und nicht „${label(env, m, ch.list[bi])}“?`,
-      a: label(env, m, ch.list[ti]), b: label(env, m, ch.list[bi]), lehrer: answer.text, richter: verdict.text,
-      korrektur: null, notiz: '', key
+      a: label(env, m, ch.list[ti]), b: label(env, m, ch.list[bi]), optionen: ch.list.map((x) => label(env, m, x)),
+      lehrer: answer.text, richter: verdict.text, korrektur: null, wahl: null, notiz: '', key
     });
     spur[id] = { ctx: observe(ctx, seat), list: ch.list.map((x) => x.tok), a: ti, b: bi };
   }

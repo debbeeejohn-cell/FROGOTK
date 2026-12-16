@@ -70,20 +70,25 @@ an dieser Stelle die schlechtere Antwort genommen, bekommt auch er eine Korrektu
    "kette": "Ich habe One for One aktiviert (Kettenglied 1)", "angriff": "–" },
  "frage": "Warum „Normalbeschwören: Lonefire Blossom“ und nicht „Setzen: Super Solar Nutrient“?",
  "a": "Normalbeschwören: Lonefire Blossom", "b": "Setzen: Super Solar Nutrient",
+ "optionen": ["Normalbeschwören: Lonefire Blossom", "Setzen: Super Solar Nutrient", "Battle Phase", "Zug beenden", "…"],
  "lehrer": "Normalbeschwörung steht auf meiner Liste, die andere Aktion nicht. Warum, weiß ich nicht genau.",
  "richter": "Mit a: 1 von 3 Welten gewonnen, … Kein klarer Unterschied.",
- "korrektur": null, "notiz": ""
+ "korrektur": null, "wahl": null, "notiz": ""
 }
 ```
 
-Korrigieren: `"korrektur": "a"` (der Lehrer hatte recht) oder `"korrektur": "b"` (die andere Antwort ist richtig), in
-`"notiz"` gern der Grund. Der nächste Lauf von `train.mjs` lernt daraus: Der Schüler übt den Fall (Gewicht 3), bei „b“
-bekommt der Lehrer eine Korrektur von Leope, bei „a“ fällt eine gegenteilige Richter-Korrektur weg. Der Eintrag verschwindet
+Beantworten: `"wahl"` auf den Text einer der `optionen` setzen (alle Aktionen, die die Engine an der Stelle anbietet),
+in `"notiz"` gern der Grund. Das Unklarheiten-Studio fragt dafür „Was würdest du hier machen und warum?“ und zeigt alle
+Optionen als Knöpfe. Die alte Form `"korrektur": "a"` (der Lehrer hatte recht) bzw. `"b"` gilt weiter. Der nächste Lauf von
+`train.mjs` lernt daraus: Der Schüler übt die gewählte Aktion (Gewicht 3). Weicht sie vom Lehrer ab, bekommt der Lehrer eine
+Korrektur von Leope („statt a lieber die gewählte Aktion“); ist es die Wahl des Lehrers, fällt eine gegenteilige
+Richter-Korrektur weg. Der Eintrag verschwindet
 dann von der Liste. Die Lernspur dazu (Merkmale der Lage) liegt in `unklarheiten-lern.json`.
 
 `stand` ist der volle Spielstand, wie ihn der Spieler am Tisch sieht: eigene Karten mit Namen (auch gesetzte), gegnerische
 verdeckte Karten nur als „verdecktes Monster“ bzw. „gesetzte Karte“, dazu Friedhöfe, Verbannte, Phase, offene Kette und
-laufender Angriff. Einträge vor dem 15.12. hatten nur `lage` und wurden deshalb neu erzeugt.
+laufender Angriff. Einträge vor dem 15.12. hatten nur `lage`, Einträge vor dem 16.12. keine `optionen`; beide Male wurde
+die Liste neu erzeugt.
 
 ## Rating
 
