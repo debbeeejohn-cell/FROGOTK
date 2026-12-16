@@ -65,6 +65,10 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     (`node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400`: Deck A, Deck B, Seed, Variante B, ms je Schritt;
     Variante `bot-v0` = eingefrorener Bot aus Commit d84437b per git worktree unter `.arena/`, Liste `VERSIONS`),
     `scenarios.mjs` + `data/scenarios/*.json` Goldfälle, `stats.mjs` Wilson/Vorzeichentest, `trace.mjs` Entscheidungsprotokoll.
+  - `js/combo-plan.js`: Combo-Pläne als Schrittfolgen (`data/combos/gigavise.json`, Linien GC1–GC8b aus dem Gigavise-Combo-Video,
+    `/mnt`-Bericht `gigavise-combos.md`). Prüfstand `scripts/arena/combos.mjs` (feste Stellung, Engine prüft jeden Schritt, `--seeds 60`
+    für Power-Tool-Zufall), Bot-Haken `comboHook` (spielt den ersten passenden Plan zu Beginn der Main Phase 1, Standard aus),
+    Messung `scripts/arena/combo-eval.mjs --seeds 500` (gepaart, Vorzeichentest).
   - `scripts/bot-audit.mjs`: Prüfwerkzeug mit Ampeln (`--quick` ca. 6 min, `--full`), schreibt `docs/AUDIT_REPORT.md`.
     Prüft alle Tests, Einrückung, Links, Legalität, Determinismus, Laufzeit und Stärke (alt gegen Advisor, gleiche Seeds,
     Wilson-Intervall, Vorzeichentest), dazu `scripts/audit-leak.mjs` (nutzt der Bot verdeckte Gegnerkarten? Gegenprobe liest
@@ -85,10 +89,11 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
   `data/edison-banlist.json`.
 - `data/edison-texts.json`: Edison-Kartentexte, die die aktuellen Texte überschreiben (nur Anzeige).
   Wird beim Erzeugen von `cards.json` angewendet (`scripts/fetch-cards.mjs`).
-  Die Engine führt weiter die aktuellen Skripte aus. Bekannte Abweichungen: Brionac erlaubt nur gegnerische
-  Ziele (Edison: beliebige Karten), Goyo Guardian ist optional (Edison: Pflicht). Eigene Edison-Skripte
-  wären der nächste Schritt, falls das Verhalten stimmen soll.
-- `data/edison-scripts.json`: eigene Anpassungen an den Engine-Skripten (z. B. Goyo Guardian ohne ERDE-Bedingung, Edison ist generisch).
+  Die Engine führt weiter die aktuellen Skripte aus, außer wo `data/edison-scripts.json` sie anpasst. Bekannte Abweichung:
+  Goyo Guardian ist optional (Edison: Pflicht).
+- `data/edison-scripts.json`: eigene Anpassungen an den Engine-Skripten: Goyo Guardian ohne ERDE-Bedingung (Edison ist generisch),
+  Armory Arm nach DP08-Text (Schaden auch, wenn das zerstörte Monster den Friedhof vorher verlässt: Colossal-Fighter-OTK),
+  Brionac ohne Zuglimit und auf beliebige Karten. Test über die Gigavise-Combos in `js/duel-core.test.mjs`.
   Wird von `scripts/fetch-core.mjs` angewandt; ohne Neu-Laden: `node --no-warnings scripts/apply-edison-overrides.mjs`.
 - `scripts/fetch-images.mjs`: lädt die Bilder des ganzen Edison-Pools (`data/edison-db.json`, 3665 Karten, ca. 6 Min, nur lokal,
   `assets/cards-small/` ist gitignored) und setzt `img: 1` in `data/cards.json`. Idempotent. `node scripts/fetch-images.mjs`.

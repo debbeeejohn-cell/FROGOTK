@@ -392,6 +392,16 @@ const topName = (game) => {
     assert.equal(r.fehler, null, `${cid}: ${r.fehler}`);
     assert.deepEqual(check(spec, r), [], `${cid} erfüllt seine Prüfung`);
   }
+  // ready(): Plan passt nur zur eigenen Stellung (GC5 braucht ein offenes Gegner-Monster, GC1 hat keins)
+  const { ready } = await import('./combo-plan.js');
+  const { load, position } = await import('../scripts/arena/combos.mjs');
+  const e = await load();
+  const at = (spec) => newGame({ lib: e.lib, table: e.table, scripts: e.scripts, me: { main: [], extra: [] }, bot: { main: [], extra: [] }, start: position(spec, e), seed: [1n, 2n, 3n, 4n], second: true, stopTurn: 3 });
+  const deckOf = (spec) => ({ main: spec.karten.filter((k) => k.seite === 'me' && k.ort !== 'extra').map((k) => e.id.get(k.karte)) });
+  const [gc1, gc5] = ['GC1', 'GC5'].map((cid) => combos.find((c) => c.id === cid));
+  for (const [spec, pos, want] of [[gc5, gc5, true], [gc5, gc1, false], [gc1, gc1, true]]) {
+    const g = at(pos); assert.equal(ready(spec, g, g.me, deckOf(spec), e.table), want, `ready ${spec.id} in Stellung ${pos.id}`); g.close();
+  }
   // Colossal Fighter belebt sich selbst wieder, Armory Arm macht trotzdem 2800 je Crash (heute: kein Schaden, Monster nicht mehr im Friedhof)
   const r5 = await runCombo(combos.find((c) => c.id === 'GC5'));
   assert.equal(r5.lp.bot, 0, 'drei Colossal-Crashes = 8400 Schaden');

@@ -2,6 +2,452 @@
   "quelle": "Full Gigavise Combo Guide, https://youtu.be/eh0oEuj3_us (Transkript, sinngemäß nachgebaut)",
   "combos": [
     {
+      "id": "GC5",
+      "name": "Colossal Fighter + Armory Arm OTK (2x Supervise + Lonefire, Gegner-Monster ab 1900 ATK)",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Lonefire Blossom",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Nettles",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Copy Plant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Colossal Fighter",
+          "ort": "extra"
+        },
+        {
+          "seite": "me",
+          "karte": "Armory Arm",
+          "ort": "extra"
+        },
+        {
+          "seite": "bot",
+          "karte": "Blackwing - Sirocco the Dawn",
+          "ort": "mz",
+          "lage": "offenAngriff"
+        }
+      ],
+      "schritte": [
+        "summon:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Nettles",
+        "sp:Colossal Fighter",
+        "pick:Nettles",
+        "pick:Gigaplant",
+        "pick:Gigaplant",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Gigaplant",
+        "pick:Copy Plant",
+        "pick:Gigaplant",
+        "sp:Armory Arm",
+        "pick:Copy Plant",
+        "pick:Lonefire Blossom",
+        "act:Armory Arm",
+        "pick:$gegner",
+        "bp",
+        "attack:Colossal Fighter",
+        "pick:$gegner",
+        "chain:Colossal Fighter",
+        "pick:Colossal Fighter",
+        "attack:Colossal Fighter",
+        "pick:$gegner",
+        "chain:Colossal Fighter",
+        "pick:Colossal Fighter",
+        "attack:Colossal Fighter",
+        "pick:$gegner"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger"
+        }
+      ],
+      "gegner": {
+        "ueberColossal": true,
+        "lpMax": 8400
+      }
+    },
+    {
+      "id": "GC5b",
+      "name": "Colossal Fighter + Armory Arm mit nur einem Supervise (Supervise, DDR, Gold Sarcophagus, beliebige Karte)",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "D.D.R. - Different Dimension Reincarnation",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Gold Sarcophagus",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Mirror Force",
+          "ort": "hand",
+          "frei": true
+        },
+        {
+          "seite": "me",
+          "karte": "Lonefire Blossom",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Nettles",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Copy Plant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Colossal Fighter",
+          "ort": "extra"
+        },
+        {
+          "seite": "me",
+          "karte": "Armory Arm",
+          "ort": "extra"
+        },
+        {
+          "seite": "bot",
+          "karte": "Blackwing - Sirocco the Dawn",
+          "ort": "mz",
+          "lage": "offenAngriff"
+        }
+      ],
+      "schritte": [
+        "act:Gold Sarcophagus",
+        "pick:Lonefire Blossom",
+        "act:D.D.R. - Different Dimension Reincarnation",
+        "pick:$frei",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Nettles",
+        "sp:Colossal Fighter",
+        "pick:Nettles",
+        "pick:Gigaplant",
+        "pick:Gigaplant",
+        "summon:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Gigaplant",
+        "pick:Copy Plant",
+        "sp:Armory Arm",
+        "pick:Copy Plant",
+        "pick:Lonefire Blossom",
+        "act:Armory Arm",
+        "pick:$gegner",
+        "bp",
+        "attack:Colossal Fighter",
+        "pick:$gegner",
+        "chain:Colossal Fighter",
+        "pick:Colossal Fighter",
+        "attack:Colossal Fighter",
+        "pick:$gegner",
+        "chain:Colossal Fighter",
+        "pick:Colossal Fighter",
+        "attack:Colossal Fighter",
+        "pick:$gegner"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger"
+        }
+      ],
+      "gegner": {
+        "ueberColossal": true,
+        "lpMax": 8400
+      }
+    },
+    {
+      "id": "GC8b",
+      "name": "Einfachster Armory-Crash: 2 Tokens (hier über Foolish Burial auf Dandylion), Lonefire, 2x Supervise; Gegner-Monster ab ca. 1500 ATK",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Lonefire Blossom",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Foolish Burial",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Dandylion",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Nettles",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Armory Arm",
+          "ort": "extra"
+        },
+        {
+          "seite": "bot",
+          "karte": "Blackwing - Shura the Blue Flame",
+          "ort": "mz",
+          "lage": "offenAngriff"
+        }
+      ],
+      "schritte": [
+        "act:Foolish Burial",
+        "pick:Dandylion",
+        "summon:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "act:Supervise",
+        "pick:Gigaplant#2",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Nettles",
+        "sp:Armory Arm",
+        "pick:Nettles",
+        "pick:Fluff Token",
+        "pick:Fluff Token",
+        "act:Armory Arm",
+        "pick:$gegner",
+        "bp",
+        "attack:Gigaplant",
+        "pick:$gegner",
+        "pick:Gigaplant",
+        "attack:Gigaplant",
+        "pick:$gegner",
+        "attack:Gigaplant",
+        "pick:$gegner",
+        "pick:Gigaplant",
+        "attack:Gigaplant",
+        "pick:$gegner"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger"
+        }
+      ],
+      "gegner": {
+        "offenAtkMin": 1500,
+        "lpMax": 9600
+      }
+    },
+    {
+      "id": "GC6",
+      "name": "Kill durch ein gesetztes Monster mit Brionac (Lonefire, 2x Supervise, 2 beliebige Karten)",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Lonefire Blossom",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Mirror Force",
+          "ort": "hand",
+          "frei": true
+        },
+        {
+          "seite": "me",
+          "karte": "Torrential Tribute",
+          "ort": "hand",
+          "frei": true
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Copy Plant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Tytannial, Princess of Camellias",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Brionac, Dragon of the Ice Barrier",
+          "ort": "extra"
+        },
+        {
+          "seite": "bot",
+          "karte": "Blackwing - Gale the Whirlwind",
+          "ort": "mz",
+          "lage": "verdecktVerteidigung"
+        }
+      ],
+      "schritte": [
+        "summon:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Gigaplant",
+        "pick:Copy Plant",
+        "pick:Gigaplant",
+        "act:Copy Plant",
+        "pick:Lonefire Blossom",
+        "sp:Brionac, Dragon of the Ice Barrier",
+        "pick:Copy Plant",
+        "pick:Lonefire Blossom",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "act:Brionac, Dragon of the Ice Barrier",
+        "pick:$frei",
+        "pick:-",
+        "pick:Supervise",
+        "act:Supervise",
+        "pick:Gigaplant",
+        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Tytannial, Princess of Camellias",
+        "act:Brionac, Dragon of the Ice Barrier",
+        "pick:$frei",
+        "pick:-",
+        "pick:$gegner",
+        "bp",
+        "attack:Brionac, Dragon of the Ice Barrier",
+        "attack:Gigaplant",
+        "attack:Gigaplant",
+        "attack:Tytannial, Princess of Camellias"
+      ],
+      "pruefung": [
+        {
+          "typ": "sieger"
+        },
+        {
+          "typ": "atkSumme",
+          "wert": 9900
+        }
+      ],
+      "gegner": {
+        "monsterMin": 1,
+        "monsterMax": 1,
+        "lpMax": 9900
+      }
+    },
+    {
       "id": "GC1",
       "name": "8000 auf leeres Feld (Lonefire + Supervise, Power Tool trifft Supervise)",
       "karten": [
@@ -88,7 +534,11 @@
           "typ": "sieger"
         }
       ],
-      "zufall": "Power Tool: 2 von 3 gezeigten Karten sind Supervise"
+      "zufall": "Power Tool: 2 von 3 gezeigten Karten sind Supervise",
+      "gegner": {
+        "monsterMax": 0,
+        "lpMax": 8000
+      }
     },
     {
       "id": "GC2",
@@ -182,537 +632,24 @@
         "pick:Mark of the Rose;Mark of the Rose;Supervise",
         "act:Mark of the Rose",
         "pick:Copy Plant",
-        "pick:Blackwing - Shura the Blue Flame",
+        "pick:$gegner",
         "bp",
         "attack:Power Tool Dragon",
         "attack:Power Tool Dragon",
         "attack:Gigaplant",
-        "attack:Blackwing - Shura the Blue Flame"
+        "attack:$fremd"
       ],
       "pruefung": [
         {
           "typ": "sieger"
         }
-      ]
-    },
-    {
-      "id": "GC3",
-      "name": "Supervise finden ohne es zu ziehen (Foolish + Super Solar Nutrient + Copy Plant)",
-      "karten": [
-        {
-          "seite": "me",
-          "karte": "Foolish Burial",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Super Solar Nutrient",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Copy Plant",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Gigaplant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Lonefire Blossom",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Dandylion",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Power Tool Dragon",
-          "ort": "extra"
-        }
       ],
-      "schritte": [
-        "act:Foolish Burial",
-        "pick:Dandylion",
-        "act:Super Solar Nutrient",
-        "pick:Fluff Token",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "summon:Copy Plant",
-        "act:Copy Plant",
-        "pick:Gigaplant",
-        "sp:Power Tool Dragon",
-        "pick:Copy Plant",
-        "pick:Fluff Token",
-        "act:Power Tool Dragon",
-        "pick:Supervise;Supervise;Supervise"
-      ],
-      "pruefung": [
-        {
-          "typ": "hand",
-          "karte": "Supervise"
-        },
-        {
-          "typ": "feld",
-          "karte": "Gigaplant"
-        },
-        {
-          "typ": "feld",
-          "karte": "Power Tool Dragon"
-        }
-      ]
-    },
-    {
-      "id": "GC4",
-      "name": "Supervise finden über ein Gegner-Monster der Stufe 4 (DDR + Mark of the Rose + Lonefire)",
-      "karten": [
-        {
-          "seite": "me",
-          "karte": "Lonefire Blossom",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "D.D.R. - Different Dimension Reincarnation",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Mark of the Rose",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Hidden Armory",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Gigaplant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Copy Plant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Lonefire Blossom",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Power Tool Dragon",
-          "ort": "extra"
-        },
-        {
-          "seite": "bot",
-          "karte": "Blackwing - Shura the Blue Flame",
-          "ort": "mz",
-          "lage": "offenAngriff"
-        }
-      ],
-      "schritte": [
-        "summon:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "act:Mark of the Rose",
-        "pick:Lonefire Blossom",
-        "pick:Blackwing - Shura the Blue Flame",
-        "act:D.D.R. - Different Dimension Reincarnation",
-        "pick:Hidden Armory",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Copy Plant",
-        "act:Copy Plant",
-        "pick:Lonefire Blossom",
-        "sp:Power Tool Dragon",
-        "pick:Copy Plant",
-        "pick:Blackwing - Shura the Blue Flame",
-        "act:Power Tool Dragon",
-        "pick:Supervise;Supervise;Supervise",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Gigaplant"
-      ],
-      "pruefung": [
-        {
-          "typ": "hand",
-          "karte": "Supervise"
-        },
-        {
-          "typ": "feld",
-          "karte": "Gigaplant"
-        },
-        {
-          "typ": "feld",
-          "karte": "Power Tool Dragon"
-        }
-      ]
-    },
-    {
-      "id": "GC5",
-      "name": "Colossal Fighter + Armory Arm OTK (2x Supervise + Lonefire, Gegner-Monster ab 1900 ATK)",
-      "karten": [
-        {
-          "seite": "me",
-          "karte": "Lonefire Blossom",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Gigaplant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Nettles",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Copy Plant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Colossal Fighter",
-          "ort": "extra"
-        },
-        {
-          "seite": "me",
-          "karte": "Armory Arm",
-          "ort": "extra"
-        },
-        {
-          "seite": "bot",
-          "karte": "Blackwing - Sirocco the Dawn",
-          "ort": "mz",
-          "lage": "offenAngriff"
-        }
-      ],
-      "schritte": [
-        "summon:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Nettles",
-        "sp:Colossal Fighter",
-        "pick:Nettles",
-        "pick:Gigaplant",
-        "pick:Gigaplant",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Gigaplant",
-        "pick:Copy Plant",
-        "pick:Gigaplant",
-        "sp:Armory Arm",
-        "pick:Copy Plant",
-        "pick:Lonefire Blossom",
-        "act:Armory Arm",
-        "pick:Blackwing - Sirocco the Dawn",
-        "bp",
-        "attack:Colossal Fighter",
-        "pick:Blackwing - Sirocco the Dawn",
-        "chain:Colossal Fighter",
-        "pick:Colossal Fighter",
-        "attack:Colossal Fighter",
-        "pick:Blackwing - Sirocco the Dawn",
-        "chain:Colossal Fighter",
-        "pick:Colossal Fighter",
-        "attack:Colossal Fighter",
-        "pick:Blackwing - Sirocco the Dawn"
-      ],
-      "pruefung": [
-        {
-          "typ": "sieger"
-        }
-      ]
-    },
-    {
-      "id": "GC5b",
-      "name": "Colossal Fighter + Armory Arm mit nur einem Supervise (Supervise, DDR, Gold Sarcophagus, beliebige Karte)",
-      "karten": [
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "D.D.R. - Different Dimension Reincarnation",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Gold Sarcophagus",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Mirror Force",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Lonefire Blossom",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Gigaplant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Nettles",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Copy Plant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Colossal Fighter",
-          "ort": "extra"
-        },
-        {
-          "seite": "me",
-          "karte": "Armory Arm",
-          "ort": "extra"
-        },
-        {
-          "seite": "bot",
-          "karte": "Blackwing - Sirocco the Dawn",
-          "ort": "mz",
-          "lage": "offenAngriff"
-        }
-      ],
-      "schritte": [
-        "act:Gold Sarcophagus",
-        "pick:Lonefire Blossom",
-        "act:D.D.R. - Different Dimension Reincarnation",
-        "pick:Mirror Force",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Nettles",
-        "sp:Colossal Fighter",
-        "pick:Nettles",
-        "pick:Gigaplant",
-        "pick:Gigaplant",
-        "summon:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Gigaplant",
-        "pick:Copy Plant",
-        "sp:Armory Arm",
-        "pick:Copy Plant",
-        "pick:Lonefire Blossom",
-        "act:Armory Arm",
-        "pick:Blackwing - Sirocco the Dawn",
-        "bp",
-        "attack:Colossal Fighter",
-        "pick:Blackwing - Sirocco the Dawn",
-        "chain:Colossal Fighter",
-        "pick:Colossal Fighter",
-        "attack:Colossal Fighter",
-        "pick:Blackwing - Sirocco the Dawn",
-        "chain:Colossal Fighter",
-        "pick:Colossal Fighter",
-        "attack:Colossal Fighter",
-        "pick:Blackwing - Sirocco the Dawn"
-      ],
-      "pruefung": [
-        {
-          "typ": "sieger"
-        }
-      ]
-    },
-    {
-      "id": "GC6",
-      "name": "Kill durch ein gesetztes Monster mit Brionac (Lonefire, 2x Supervise, 2 beliebige Karten)",
-      "karten": [
-        {
-          "seite": "me",
-          "karte": "Lonefire Blossom",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Supervise",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Mirror Force",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Torrential Tribute",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Gigaplant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Gigaplant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Copy Plant",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Tytannial, Princess of Camellias",
-          "ort": "deck"
-        },
-        {
-          "seite": "me",
-          "karte": "Brionac, Dragon of the Ice Barrier",
-          "ort": "extra"
-        },
-        {
-          "seite": "bot",
-          "karte": "Blackwing - Gale the Whirlwind",
-          "ort": "mz",
-          "lage": "verdecktVerteidigung"
-        }
-      ],
-      "schritte": [
-        "summon:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Gigaplant",
-        "pick:Copy Plant",
-        "pick:Gigaplant",
-        "act:Copy Plant",
-        "pick:Lonefire Blossom",
-        "sp:Brionac, Dragon of the Ice Barrier",
-        "pick:Copy Plant",
-        "pick:Lonefire Blossom",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "act:Brionac, Dragon of the Ice Barrier",
-        "pick:Mirror Force",
-        "pick:-",
-        "pick:Supervise",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
-        "pick:Lonefire Blossom",
-        "act:Lonefire Blossom",
-        "pick:Lonefire Blossom",
-        "pick:Tytannial, Princess of Camellias",
-        "act:Brionac, Dragon of the Ice Barrier",
-        "pick:Torrential Tribute",
-        "pick:-",
-        "pick:Blackwing - Gale the Whirlwind",
-        "bp",
-        "attack:Brionac, Dragon of the Ice Barrier",
-        "attack:Gigaplant",
-        "attack:Gigaplant",
-        "attack:Tytannial, Princess of Camellias"
-      ],
-      "pruefung": [
-        {
-          "typ": "sieger"
-        },
-        {
-          "typ": "atkSumme",
-          "wert": 9900
-        }
-      ]
+      "gegner": {
+        "monsterMin": 1,
+        "monsterMax": 1,
+        "offenAtkMin": 0,
+        "lpMax": 8000
+      }
     },
     {
       "id": "GC7",
@@ -731,17 +668,20 @@
         {
           "seite": "me",
           "karte": "Mirror Force",
-          "ort": "hand"
+          "ort": "hand",
+          "frei": true
         },
         {
           "seite": "me",
           "karte": "Torrential Tribute",
-          "ort": "hand"
+          "ort": "hand",
+          "frei": true
         },
         {
           "seite": "me",
           "karte": "Mystical Space Typhoon",
-          "ort": "hand"
+          "ort": "hand",
+          "frei": true
         },
         {
           "seite": "me",
@@ -832,7 +772,7 @@
         "pick:Copy Plant",
         "pick:Lonefire Blossom",
         "act:Brionac, Dragon of the Ice Barrier",
-        "pick:Mirror Force",
+        "pick:$frei",
         "pick:-",
         "pick:Miracle Fertilizer",
         "act:Miracle Fertilizer",
@@ -842,7 +782,7 @@
         "pick:Fluff Token",
         "pick:Gigaplant",
         "act:Brionac, Dragon of the Ice Barrier",
-        "pick:Torrential Tribute",
+        "pick:$frei",
         "pick:-",
         "pick:Miracle Fertilizer",
         "act:Miracle Fertilizer",
@@ -870,8 +810,8 @@
       ]
     },
     {
-      "id": "GC8b",
-      "name": "Einfachster Armory-Crash: 2 Tokens (hier über Foolish Burial auf Dandylion), Lonefire, 2x Supervise; Gegner-Monster ab ca. 1500 ATK",
+      "id": "GC4",
+      "name": "Supervise finden über ein Gegner-Monster der Stufe 4 (DDR + Mark of the Rose + Lonefire)",
       "karten": [
         {
           "seite": "me",
@@ -880,23 +820,19 @@
         },
         {
           "seite": "me",
-          "karte": "Supervise",
+          "karte": "D.D.R. - Different Dimension Reincarnation",
           "ort": "hand"
         },
         {
           "seite": "me",
-          "karte": "Supervise",
+          "karte": "Mark of the Rose",
           "ort": "hand"
         },
         {
           "seite": "me",
-          "karte": "Foolish Burial",
-          "ort": "hand"
-        },
-        {
-          "seite": "me",
-          "karte": "Dandylion",
-          "ort": "deck"
+          "karte": "Hidden Armory",
+          "ort": "hand",
+          "frei": true
         },
         {
           "seite": "me",
@@ -905,17 +841,32 @@
         },
         {
           "seite": "me",
-          "karte": "Gigaplant",
+          "karte": "Copy Plant",
           "ort": "deck"
         },
         {
           "seite": "me",
-          "karte": "Nettles",
+          "karte": "Lonefire Blossom",
           "ort": "deck"
         },
         {
           "seite": "me",
-          "karte": "Armory Arm",
+          "karte": "Supervise",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Power Tool Dragon",
           "ort": "extra"
         },
         {
@@ -926,49 +877,136 @@
         }
       ],
       "schritte": [
-        "act:Foolish Burial",
-        "pick:Dandylion",
         "summon:Lonefire Blossom",
         "act:Lonefire Blossom",
         "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "act:Supervise",
-        "pick:Gigaplant",
-        "act:Gigaplant",
+        "pick:Lonefire Blossom",
+        "act:Mark of the Rose",
+        "pick:Lonefire Blossom",
+        "pick:$gegner",
+        "act:D.D.R. - Different Dimension Reincarnation",
+        "pick:$frei",
         "pick:Lonefire Blossom",
         "act:Lonefire Blossom",
         "pick:Lonefire Blossom",
-        "pick:Gigaplant",
-        "act:Supervise",
-        "pick:Gigaplant#2",
-        "act:Gigaplant",
+        "pick:Copy Plant",
+        "act:Copy Plant",
         "pick:Lonefire Blossom",
+        "sp:Power Tool Dragon",
+        "pick:Copy Plant",
+        "pick:$fremd",
+        "act:Power Tool Dragon",
+        "pick:Supervise;Supervise;Supervise",
         "act:Lonefire Blossom",
         "pick:Lonefire Blossom",
-        "pick:Nettles",
-        "sp:Armory Arm",
-        "pick:Nettles",
-        "pick:Fluff Token",
-        "pick:Fluff Token",
-        "act:Armory Arm",
-        "pick:Blackwing - Shura the Blue Flame",
-        "bp",
-        "attack:Gigaplant",
-        "pick:Blackwing - Shura the Blue Flame",
-        "pick:Gigaplant",
-        "attack:Gigaplant",
-        "pick:Blackwing - Shura the Blue Flame",
-        "attack:Gigaplant",
-        "pick:Blackwing - Shura the Blue Flame",
-        "pick:Gigaplant",
-        "attack:Gigaplant",
-        "pick:Blackwing - Shura the Blue Flame"
+        "pick:Gigaplant"
       ],
       "pruefung": [
         {
-          "typ": "sieger"
+          "typ": "hand",
+          "karte": "Supervise"
+        },
+        {
+          "typ": "feld",
+          "karte": "Gigaplant"
+        },
+        {
+          "typ": "feld",
+          "karte": "Power Tool Dragon"
+        }
+      ],
+      "gegner": {
+        "offenStufe": 4
+      }
+    },
+    {
+      "id": "GC3",
+      "name": "Supervise finden ohne es zu ziehen (Foolish + Super Solar Nutrient + Copy Plant)",
+      "karten": [
+        {
+          "seite": "me",
+          "karte": "Foolish Burial",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Super Solar Nutrient",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Copy Plant",
+          "ort": "hand"
+        },
+        {
+          "seite": "me",
+          "karte": "Gigaplant",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Lonefire Blossom",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Dandylion",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Supervise",
+          "ort": "deck"
+        },
+        {
+          "seite": "me",
+          "karte": "Power Tool Dragon",
+          "ort": "extra"
+        }
+      ],
+      "schritte": [
+        "act:Foolish Burial",
+        "pick:Dandylion",
+        "act:Super Solar Nutrient",
+        "pick:Fluff Token",
+        "pick:Lonefire Blossom",
+        "act:Lonefire Blossom",
+        "pick:Lonefire Blossom",
+        "pick:Gigaplant",
+        "summon:Copy Plant",
+        "act:Copy Plant",
+        "pick:Gigaplant",
+        "sp:Power Tool Dragon",
+        "pick:Copy Plant",
+        "pick:Fluff Token",
+        "act:Power Tool Dragon",
+        "pick:Supervise;Supervise;Supervise"
+      ],
+      "pruefung": [
+        {
+          "typ": "hand",
+          "karte": "Supervise"
+        },
+        {
+          "typ": "feld",
+          "karte": "Gigaplant"
+        },
+        {
+          "typ": "feld",
+          "karte": "Power Tool Dragon"
         }
       ]
     }
-  ]
+  ],
+  "hinweis": "Reihenfolge = Vorrang für den Bot (js/combo-plan.js comboHook): Kills zuerst, dann Aufbau. gegner: Bedingungen ans gegnerische Feld und LP. frei: Handkarte, die nur abgeworfen wird (beliebige Karte). $gegner, $frei, $fremd: Platzhalter in den Schritten."
 }

@@ -2,14 +2,12 @@
 // Combo-Prüfstand: eine feste Stellung, ich (me) spiele eine Combo Schritt für Schritt, die Engine entscheidet, ob jeder
 // Schritt legal ist. Prüft, ob Combo-Linien aus Videos (data/combos/*.json) mit den Kartenskripten der Engine wirklich gehen.
 //   node --no-warnings scripts/arena/combos.mjs [datei.json] [--id GC1] [--trace]
-// Schritte (je einer beantwortet eine Engine-Frage):
-//   summon:X | set:X | sp:X | act:X | act:X#2 (zweiter Eintrag mit dem Namen, z. B. zweiter Effekt) | bp | m2 | ep
-//   attack:X (Angreifer) | pick:A;B (Kartenwahl, Tribut, Summe, Material; A@gy / A@deck / A@mz / A@hand / A@extra grenzt den Ort ein, A#2 = zweite Karte mit dem Namen)
-//   chain:X (in Kettenfenster X aktivieren) | yes | no | opt:N | pos:atk | pos:def
+// Schritte und Platzhalter: js/combo-plan.js.
 // Ohne passenden Schritt: Kettenfenster = passen, Position = Angriff. Jede andere Frage ohne Schritt bricht ab (streng).
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
-import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE, ZONE } from '../../js/duel-core.js';
+import { loadCore, cardTable, newGame, L, P, M, R, ZONE } from '../../js/duel-core.js';
+import { answer, context } from '../../js/combo-plan.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const POS = { offenAngriff: P.FACEUP_ATTACK, offenVerteidigung: P.FACEUP_DEFENSE, verdeckt: P.FACEDOWN, verdecktVerteidigung: P.FACEDOWN_DEFENSE };
@@ -36,19 +34,6 @@ export function position(spec, { id }) {
 }
 
 const where = (c) => ZONE[c.location] ?? String(c.location);
-/** Indizes in list für die Namen (je Name der erste noch freie Treffer, A@ort grenzt ein). */
-function indicesFor(list, names, name) {
-  const used = new Set();
-  return names.map((n) => {
-    const [base, nth = '1'] = n.split('#');
-    const [card, at] = base.split('@');
-    let seen = 0;
-    const k = list.findIndex((c, i) => !used.has(i) && name(c) === card && (!at || where(c) === at) && (seen += 1) === +nth);
-    if (k < 0) throw new Error(`nicht wählbar: ${n} (angeboten: ${list.map((c) => `${name(c)}@${where(c)}`).join(', ')})`);
-    used.add(k); return k;
-  });
-}
-
 /** Beschreibung einer offenen Frage, für Fehlermeldungen und --trace. */
 export function describe(p, name) {
   const list = (l) => (l ?? []).map((c) => `${name(c)}@${where(c)}`).join(', ');
@@ -67,48 +52,6 @@ export function describe(p, name) {
   }
 }
 
-/** Antwort für einen Schritt auf die offene Frage p, oder null, wenn der Schritt nicht zu dieser Frage passt. */
-function answer(p, step, name) {
-  const [verb, arg = ''] = step.split(/:(.*)/s);
-  const [card, nth = '1'] = arg.split('#');
-  const nthIndex = (list) => {
-    let seen = 0;
-    const k = list.findIndex((c) => name(c) === card && (seen += 1) === +nth);
-    if (k < 0) throw new Error(`${step}: nicht angeboten`);
-    return k;
-  };
-  if (p.type === M.SELECT_IDLECMD) {
-    const mset = p.monster_sets.some((c) => name(c) === card);
-    const list = { summon: ['summons', IDLE.SELECT_SUMMON], sp: ['special_summons', IDLE.SELECT_SPECIAL_SUMMON], act: ['activates', IDLE.SELECT_ACTIVATE],
-      set: mset ? ['monster_sets', IDLE.SELECT_MSET] : ['spell_sets', IDLE.SELECT_SPELL_SET] }[verb];
-    if (list) return { type: R.SELECT_IDLECMD, action: list[1], index: nthIndex(p[list[0]]) };
-    if (verb === 'bp') return { type: R.SELECT_IDLECMD, action: IDLE.TO_BP, index: null };
-    if (verb === 'ep') return { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null };
-    return null;
-  }
-  if (p.type === M.SELECT_BATTLECMD) {
-    if (verb === 'attack') return { type: R.SELECT_BATTLECMD, action: BATTLE.SELECT_BATTLE, index: nthIndex(p.attacks) };
-    if (verb === 'm2') return { type: R.SELECT_BATTLECMD, action: BATTLE.TO_M2, index: null };
-    if (verb === 'ep') return { type: R.SELECT_BATTLECMD, action: BATTLE.TO_EP, index: null };
-    if (verb === 'act') return { type: R.SELECT_BATTLECMD, action: BATTLE.SELECT_CHAIN, index: nthIndex(p.chains) };
-    return null;
-  }
-  const names = arg.split(';').map((s) => s.trim()).filter(Boolean);
-  if (verb === 'pick') {
-    if (p.type === M.SELECT_CARD) return { type: R.SELECT_CARD, indicies: indicesFor(p.selects, names, name) };
-    if (p.type === M.SELECT_TRIBUTE) return { type: R.SELECT_TRIBUTE, indicies: indicesFor(p.selects, names, name) };
-    if (p.type === M.SELECT_SUM) return { type: R.SELECT_SUM, indicies: indicesFor(p.selects, names, name) };
-    if (p.type === M.SELECT_UNSELECT_CARD) return { type: R.SELECT_UNSELECT_CARD, index: names[0] === '-' ? null : indicesFor(p.select_cards, names.slice(0, 1), name)[0] };
-    return null;
-  }
-  if (verb === 'chain' && p.type === M.SELECT_CHAIN) return { type: R.SELECT_CHAIN, index: nthIndex(p.selects) };
-  if ((verb === 'yes' || verb === 'no') && p.type === M.SELECT_EFFECTYN) return { type: R.SELECT_EFFECTYN, yes: verb === 'yes' };
-  if ((verb === 'yes' || verb === 'no') && p.type === M.SELECT_YESNO) return { type: R.SELECT_YESNO, yes: verb === 'yes' };
-  if (verb === 'opt' && p.type === M.SELECT_OPTION) return { type: R.SELECT_OPTION, index: +arg };
-  if (verb === 'pos' && p.type === M.SELECT_POSITION) return { type: R.SELECT_POSITION, position: arg === 'def' ? P.FACEUP_DEFENSE : P.FACEUP_ATTACK };
-  return null;
-}
-
 /** Spielt spec.schritte. Rückgabe { id, ok, fehler, lp, winner, schritte (erledigt), board, log, trace }. */
 export async function runCombo(spec, { seed = spec.seed ?? [1, 2, 3, 4], trace = false } = {}) {
   const e = await load();
@@ -121,7 +64,7 @@ export async function runCombo(spec, { seed = spec.seed ?? [1, 2, 3, 4], trace =
       start: position(spec, e), seed: seed.map(BigInt), second: true, stopTurn: 3 }); // ich ziehe als Zweiter: Zug 2 ist meiner, mit Battle Phase
     for (let i = 0; i < 500 && g.prompt && g.winner === null; i += 1) {
       const p = g.prompt; const step = steps[0];
-      let resp = step ? answer(p, step, name) : null; let used = 'auto';
+      let resp = step ? answer(p, step, name, context(g, g.me, steps.slice(1), spec)) : null; let used = 'auto';
       if (resp) { steps.shift(); done += 1; used = step; } else if (p.type === M.SELECT_CHAIN) resp = { type: R.SELECT_CHAIN, index: p.forced ? 0 : null };
       else if (p.type === M.SELECT_POSITION) resp = { type: R.SELECT_POSITION, position: P.FACEUP_ATTACK };
       else if (!step && (p.type === M.SELECT_IDLECMD || p.type === M.SELECT_BATTLECMD)) break; // Combo zu Ende
