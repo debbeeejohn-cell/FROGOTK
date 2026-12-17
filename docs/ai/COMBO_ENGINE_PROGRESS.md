@@ -151,10 +151,17 @@ Alle Partien: Gegner = bisheriger Bot, gleiche Seeds für jede Variante, beide S
 | Combo ohne Muster | 24/60 | 0,29–0,53 | 5 / 7 | 0,77 |
 | Combo ohne Mehrschritt-Suche | 25/60 | 0,30–0,54 | 6 / 7 | 1,0 |
 
-Profil fortgeschritten (Budget normal) und Test-Seeds 9500–9509: siehe Nachtrag am Ende dieses Abschnitts.
+| Combo, Profil fortgeschritten (Budget normal) | 30/60 | 0,38–0,62 | 10 / 6 | 0,45 |
 
-Lesart: Kein Unterschied ist statistisch belegt. Bei 60 Partien wäre nur ein großer Effekt sichtbar. Die Combo Engine ist in diesen
-Messungen nicht schlechter als der bisherige Bot, aber auch nicht nachweislich besser.
+**Test-Seeds 9500–9509** (nie zum Einstellen benutzt), 60 Partien, Profil selfplay: Combo 31/60 (Wilson 0,39–0,64), bisheriger
+Bot 28/60 (0,35–0,59), diskordant 8 : 5, p = 0,58.
+
+Profil fortgeschritten: Suchzeit Median 1,47 s, p95 2,21 s, p99 2,81 s, Maximum 3,35 s (557 Suchen); keine Engine-Fehler. Die
+ersten 24 dieser 60 Partien liefen mit einem Stand vor zwei kleinen Korrekturen (Vorwissen statt Nachher-Wert bei Unterbrechungen,
+die standardmäßig aus sind; festgelegte Wahl nur im eigenen Zug).
+
+Lesart: Kein Unterschied ist statistisch belegt. Die Richtung ist bei größerem Budget und auf den Test-Seeds leicht positiv (10 : 6,
+8 : 5), aber jeweils im Bereich des Zufalls. Für einen Beleg bräuchte es mehrere hundert gepaarte Partien.
 
 **Einzelne Entscheidungen** (`node --no-warnings scripts/combo-cases.mjs 8 selfplay <paar>`, Seeds 7000–7007, drei Deckpaare):
 44 Entscheidungen weichen in der ersten Aktion vom bisherigen Bot ab. Dieselbe Partie, nur dieser eine Zug von der Combo Engine
