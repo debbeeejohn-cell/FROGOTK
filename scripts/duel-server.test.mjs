@@ -82,6 +82,19 @@ assert.ok(botSets.length > 0 && botSets.every((e) => e.name === null), 'bot sets
 assert.ok(seen.flatMap((x) => x.events).filter((e) => e.type === 'move' && e.to.side === 'bot' && e.to.down).every((e) => e.name === null));
 assert.ok(seen.every((x) => x.field.bot.st.every((c) => c === null || !c.down || c.name === undefined)));
 
+// Combo Engine als Bot: schließt sich mit advisor aus, unbekanntes Profil ist ein Fehler, Entscheidungen stehen in state.combo
+assert.equal((await post('/new', { deck: 'frogOtk', opp: 'blackwing', combo: true, advisor: true })).status, 400);
+assert.equal((await post('/new', { deck: 'frogOtk', opp: 'blackwing', combo: 'nope' })).status, 400);
+st = await post('/new', { deck: 'frogOtk', opp: 'blackwing', combo: 'selfplay', seed: ['3', '1', '4', '1'] });
+const combo = [...st.combo];
+for (let i = 0; i < 60 && st.winner === null && st.turn < 4; i += 1) {
+  const c = st.prompt.choices;
+  const pass = c.find((x) => ['Zug beenden', 'Nicht aktivieren', 'Nein'].includes(x.label));
+  st = await post('/answer', st.prompt.multi ? { pick: c.slice(0, Math.max(1, st.prompt.min ?? 1)).map((x) => x.id) } : { choice: (pass ?? c[0]).id });
+  combo.push(...st.combo);
+}
+assert.ok(combo.some((e) => e.kind === 'search' && e.explanation.includes('Beste gefundene Kombination')), 'Combo Engine hat entschieden und erklärt');
+
 // card pictures for other front ends: the web page's own files, nothing else
 const picture = await fetch(`${base}/image?name=Swap%20Frog`);
 assert.equal(picture.headers.get('content-type'), 'image/jpeg');
