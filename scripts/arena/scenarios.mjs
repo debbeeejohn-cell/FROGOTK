@@ -1,7 +1,7 @@
 // Rätsel-Tests für den Bot: eine feste Stellung, der Bot spielt, eine Prüfung sagt bestanden oder nicht.
 //   loadScenarios(dir) -> Liste der Szenarien aus allen *.json in dir ({ szenarien: [...] })
 //   runScenario(spec, botOpts) -> { id, pass, detail }   botOpts: Zusatz für newGame, Standard { botPlays: true } (alter aktiver Bot)
-// Ich (me) spiele nach spec.ich: 'summon:Karte', 'activate:Karte', 'bp', 'angriff' (erster Angreifer), 'ep'; danach passe ich.
+// Ich (me) spiele nach spec.ich: 'summon:Karte', 'special:Karte' (Spezialbeschwörung, z. B. Synchro), 'activate:Karte', 'bp', 'angriff' (erster Angreifer), 'ep'; danach passe ich.
 // Unterfragen: Effekt-Ja/Nein = nein, Kartenwahl = spec.wahl oder die erste Option, Ketten = passen.
 // Szenarien mit erwartet: 'offen' sind bekannte Lücken des Bots: ein Fehlschlag ist dort das erwartete Ergebnis (siehe pass im Detail).
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE } from '../../js
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const POS = { offenAngriff: P.FACEUP_ATTACK, offenVerteidigung: P.FACEUP_DEFENSE, verdeckt: P.FACEDOWN, verdecktVerteidigung: P.FACEDOWN_DEFENSE };
-const LOC = { hand: L.HAND, mz: L.MZONE, st: L.SZONE, deck: L.DECK, gy: L.GRAVE };
+const LOC = { hand: L.HAND, mz: L.MZONE, st: L.SZONE, deck: L.DECK, gy: L.GRAVE, extra: L.EXTRA };
 const FILLER = { me: 'Des Frog', bot: 'Black Whirlwind' }; // Zugkarten, damit niemand durch leeres Deck verliert
 const MAX_STEPS = 300;
 
@@ -64,7 +64,7 @@ export async function runScenario(spec, botOpts = { botPlays: true }) {
       if (p.type === M.SELECT_IDLECMD) {
         steps.shift();
         const pick = (list, action) => ({ type: R.SELECT_IDLECMD, action, index: p[list].findIndex((c) => name(c) === card) });
-        g.respond(verb === 'summon' ? pick('summons', IDLE.SELECT_SUMMON) : verb === 'activate' ? pick('activates', IDLE.SELECT_ACTIVATE)
+        g.respond(verb === 'summon' ? pick('summons', IDLE.SELECT_SUMMON) : verb === 'special' ? pick('special_summons', IDLE.SELECT_SPECIAL_SUMMON) : verb === 'activate' ? pick('activates', IDLE.SELECT_ACTIVATE)
           : verb === 'bp' || verb === 'angriff' ? { type: R.SELECT_IDLECMD, action: IDLE.TO_BP, index: null } : { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
         if (verb === 'angriff') steps.unshift('angriff');
       } else if (p.type === M.SELECT_BATTLECMD) {
