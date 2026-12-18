@@ -382,4 +382,40 @@ const topName = (game) => {
   assert.equal(worlds.size, 4 * 2 * 4, 'every seed part, turn and world number changes the world seed');
 }
 
+{ // Edison-Skripte (data/edison-scripts.json): Armory Arm nach DP08-Text, Brionac ohne Zuglimit und auf beliebige Karten.
+  // Geprüft über die Gigavise-Combos aus dem Video (data/combos/gigavise.json), die genau das brauchen.
+  const { runCombo, check } = await import('../scripts/arena/combos.mjs');
+  const combos = json('combos/gigavise.json').combos;
+  for (const cid of ['GC5', 'GC6', 'GC7', 'GC8b']) {
+    const spec = combos.find((c) => c.id === cid);
+    const r = await runCombo(spec);
+    assert.equal(r.fehler, null, `${cid}: ${r.fehler}`);
+    assert.deepEqual(check(spec, r), [], `${cid} erfüllt seine Prüfung`);
+  }
+  // ready(): Plan passt nur zur eigenen Stellung (GC5 braucht ein offenes Gegner-Monster, GC1 hat keins)
+  const { ready } = await import('./combo-plan.js');
+  const { load, position } = await import('../scripts/arena/combos.mjs');
+  const e = await load();
+  const at = (spec) => newGame({ lib: e.lib, table: e.table, scripts: e.scripts, me: { main: [], extra: [] }, bot: { main: [], extra: [] }, start: position(spec, e), seed: [1n, 2n, 3n, 4n], second: true, stopTurn: 3 });
+  const deckOf = (spec) => ({ main: spec.karten.filter((k) => k.seite === 'me' && k.ort !== 'extra').map((k) => e.id.get(k.karte)) });
+  const [gc1, gc5] = ['GC1', 'GC5'].map((cid) => combos.find((c) => c.id === cid));
+  for (const [spec, pos, want] of [[gc5, gc5, true], [gc5, gc1, false], [gc1, gc1, true]]) {
+    const g = at(pos); assert.equal(ready(spec, g, g.me, deckOf(spec), e.table), want, `ready ${spec.id} in Stellung ${pos.id}`); g.close();
+  }
+  // opts.plans: der Bot (Gigavise) spielt im echten Duell einen Plan, frisch je Partie (Seed 5008: GC2 gegen Blackwing, aus combo-eval)
+  const { comboHook } = await import('./combo-plan.js');
+  const decks = json('decks.json'); const deckCodes = (d) => ({ main: d.main.flatMap((c) => Array(c.count).fill(id.get(c.card))), extra: d.extra.flatMap((c) => Array(c.count).fill(id.get(c.card))) });
+  for (let i = 0; i < 2; i += 1) { // zweimal: Rückgängig spielt mit denselben opts neu ab
+    const planLog = []; const bot = deckCodes(decks.gigavise);
+    const opts = { lib: e.lib, table, scripts, me: deckCodes(decks.blackwing), bot, seed: seedWords(5008), botPlays: true, stopTurn: 3, plans: () => comboHook({ table, deck: bot, combos, log: planLog }) };
+    const g = newGame(opts);
+    for (let k = 0; k < 500 && g.prompt && g.winner === null; k += 1) g.respond(botAnswer(g.prompt, table, Object.assign(Object.create(g), { bot: g.me, me: g.bot })));
+    assert.ok(planLog.some((l) => /Plan GC\d/.test(l)), `Plan startet im echten Duell (Lauf ${i + 1}): ${planLog.join(' / ') || 'kein Plan'}`);
+    g.close();
+  }
+  // Colossal Fighter belebt sich selbst wieder, Armory Arm macht trotzdem 2800 je Crash (heute: kein Schaden, Monster nicht mehr im Friedhof)
+  const r5 = await runCombo(combos.find((c) => c.id === 'GC5'));
+  assert.equal(r5.lp.bot, 0, 'drei Colossal-Crashes = 8400 Schaden');
+}
+
 console.log('duel-core: all checks passed');

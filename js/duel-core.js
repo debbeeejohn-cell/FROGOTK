@@ -99,11 +99,13 @@ const randomSeed = () => Array.from(crypto.getRandomValues(new BigUint64Array(4)
  *         start: { lp: {me, bot}, cards: [{ side: 'me'|'bot', code, location, sequence, position }] } = a whole position
  *           instead of fresh decks (deck cards in list order, last one on top; nobody draws an opening hand),
  *         botHook(m, g) -> response or undefined (asked before the bot's own rules; js/lookahead.js),
+ *         plans() -> neuer Combo-Plan-Haken je Partie (js/combo-plan.js comboHook), vor botHook gefragt, nur mit botPlays,
  *         stopTurn: the duel stops when this turn begins }
  */
 export function newGame(opts) {
   const { lib, table, scripts, me, bot, preset = {}, hand = [], second = false } = opts;
   opts.seed ??= randomSeed(); // kept so the same duel can be replayed (undo)
+  const plan = opts.botPlays ? opts.plans?.() : null; // neu je Partie: der Haken merkt sich den laufenden Plan, Rückgängig spielt neu ab
   const ME = second ? 1 : 0; const BOT = 1 - ME;
   const g = {
     me: ME, bot: BOT, lp: [0, 1].map((p) => opts.start?.lp[p === ME ? 'me' : 'bot'] ?? 8000), turn: 0, active: null, phase: 0, winner: null,
@@ -226,7 +228,7 @@ export function newGame(opts) {
         // opts.frames: der echte Zwischenstand vor jeder Entscheidung des Bots, damit die Oberfläche eine Bot-Runde Aktion für Aktion zeigen kann
         if (opts.frames) g.frames.push({ n: g.events.length, view: g.view(), lp: { ...g.lp }, turn: g.turn, active: g.active, phase: g.phase });
         if (opts.botPlays) g.features = features(last, table, g, g.bot); // protokolliert, entscheidet noch nicht
-        lib.duelSetResponse(h, opts.botHook?.(last, g) || (opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
+        lib.duelSetResponse(h, plan?.(last, g) || opts.botHook?.(last, g) || (opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
         continue;
       }
       const auto = last.type === M.SELECT_CHAIN && !wantsChain(last) ? { type: R.SELECT_CHAIN, index: null } : autoAnswer(last);

@@ -5,6 +5,7 @@ import { loadCore, cardTable, newGame, traceOf, compareCombo, L, P, M, R, PLACE 
 import { loadDecks, loadCards, deckOptions } from './decks.js';
 import { ocgRaceString, ocgAttributeString } from '../vendor/ocgcore/index.js';
 import { esc } from './util.js';
+import { comboHook } from './combo-plan.js';
 import { getStoredSettings, saveSettings } from './store.js';
 import { key, actionsByCard as offeredActions, phaseButtons, sumState as levelSum, phaseMenu, PHASE_SHORT, animationSteps, animationPlan, lpRing, atkTotal } from './duel-view.js';
 import { createFx, speed } from './duel-fx.js';
@@ -23,9 +24,10 @@ const bitList = (mask) => { const out = []; for (let b = 1n; b <= BigInt(mask); 
 
 export async function initDuel(root) {
   root.innerHTML = '<p class="dl-hint">Lade Duell-Engine …</p>';
-  const [decks, cardDb, coreCards, { scripts }, lib] = await Promise.all([
-    loadDecks(), loadCards(), getJson('core-cards.json'), getJson('core-scripts.json'), loadCore()
+  const [decks, cardDb, coreCards, { scripts }, lib, gigavisePlans] = await Promise.all([
+    loadDecks(), loadCards(), getJson('core-cards.json'), getJson('core-scripts.json'), loadCore(), getJson('combos/gigavise.json')
   ]);
+  const PLANS = { gigavise: gigavisePlans.combos }; // Combo-Pläne je Bot-Deck (gemessen: scripts/arena/combo-eval.mjs)
   if (!cardDb) {
     root.innerHTML = '<p class="dl-hint">Für das Bot Duel fehlt die Kartendatenbank (Workflow „Karten laden“).</p>';
     return { setDeck() {} };
@@ -374,6 +376,8 @@ export async function initDuel(root) {
       lib, table, scripts, me: deckCodes(deck), bot: deckCodes(decks[chosen.opp] ?? deck),
       hand: codes(hand), second: chosen.first === '0', askAllChains: !!chosen.askAll, botPlays: chosen.bot !== 'passiv', seed, frames: true
     };
+    const plans = PLANS[decks[chosen.opp] ? chosen.opp : deckId];
+    if (plans) opts.plans = () => comboHook({ table, deck: opts.bot, combos: plans });
     duelDeck = deckId; duelSetup = chosen; answers = []; redo = []; sel = null; status = '';
     try { g = newGame(opts); } catch (error) { g = null; status = error.message; }
     if (g) syncPhase();

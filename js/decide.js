@@ -35,8 +35,39 @@ const SPELL_WHEN = {
     const pool = monsters([...x.gy, ...x.field]);
     return pool.some((d) => d.code === CYBER_DRAGON) && pool.filter((d) => d.race & RACE_MACHINE).length >= 3;
   },
-  'Supervise': (own, foe, x) => x.faceUpField.some((d) => d.type & TYPE_GEMINI)
+  'Supervise': (own, foe, x) => x.faceUpField.some((d) => d.type & TYPE_GEMINI),
+  // D.D.R.: ein eigenes verbanntes Monster (meist der Lonefire aus Gold Sarcophagus) und eine zweite Handkarte zum Abwerfen.
+  'D.D.R. - Different Dimension Reincarnation': (own, foe, x) => EXTENDERS.on && monsters(x.banished).length > 0 && x.hand.length >= 2
 };
+// Extender-Wahl (Leope, 18.12.2026): Gold Sarcophagus holt, was gerade gebraucht wird; Super Solar Nutrient tributet Token/Nettles
+// und holt Lonefire; D.D.R. wirft eine unwichtige Karte ab und holt Lonefire zurück. Schalter für die Messung (combo-eval --what extenders).
+export const EXTENDERS = { on: true };
+const KEEP = new Set(['Supervise', 'Lonefire Blossom', 'Gigaplant', 'Miracle Fertilizer', 'Super Solar Nutrient', 'Gold Sarcophagus',
+  'D.D.R. - Different Dimension Reincarnation', 'Copy Plant', 'Mark of the Rose']);
+/** Index der ersten Karte aus names (Reihenfolge = Vorrang), sonst -1. */
+const firstOf = (selects, table, names) => { for (const n of names) { const k = selects.findIndex((c) => table.name(c.code) === n); if (k >= 0) return k; } return -1; };
+function extenderPick(m, table, g, mine, theirs) {
+  const src = g.chainBy === g.bot && g.chainCode ? table.name(g.chainCode) : g.botUsing;
+  const names = (list) => list.filter(Boolean).map((c) => table.name(c.code));
+  const hand = names(mine.hand); const foeBackrow = theirs.st.filter(Boolean).length + (theirs.field ? 1 : 0);
+  const at = (loc) => m.selects.every((c) => c.location === loc && c.controller === g.bot);
+  let k = -1;
+  if (src === 'Gold Sarcophagus' && at(L.DECK)) {
+    const ddrLine = hand.includes('D.D.R. - Different Dimension Reincarnation') && !names(mine.banished).includes('Lonefire Blossom');
+    const order = ddrLine ? ['Lonefire Blossom'] : [];
+    if (foeBackrow >= 2) order.push('Heavy Storm', 'Giant Trunade');
+    if (!hand.includes('Lonefire Blossom')) order.push('Lonefire Blossom');
+    order.push('Miracle Fertilizer', 'Supervise', 'Lonefire Blossom');
+    k = firstOf(m.selects, table, order);
+  } else if (src === 'Super Solar Nutrient') {
+    if (at(L.MZONE)) k = firstOf(m.selects, table, ['Fluff Token', 'Nettles', 'Copy Plant']);
+    else k = firstOf(m.selects, table, ['Lonefire Blossom', 'Dandylion', 'Gigaplant']);
+  } else if (src === 'D.D.R. - Different Dimension Reincarnation') {
+    if (at(L.HAND)) k = m.selects.findIndex((c) => !KEEP.has(table.name(c.code)));
+    else if (at(L.REMOVED)) k = firstOf(m.selects, table, ['Lonefire Blossom', 'Gigaplant']);
+  }
+  return k >= 0 ? { type: R.SELECT_CARD, indicies: [k] } : undefined;
+}
 const CYBER_DRAGON = 70095154;
 // Karten, die der Bot nur in einer lohnenden Lage ankettet (foe = meine Seite, g = Spiel). Alles andere kettet er wie bisher an.
 // Icarus Attack ist eine Reaktion, keine Beschwörungsstrafe: Sie zerstört 2 Karten und kommt nur, wenn beide Ziele meine
@@ -109,7 +140,7 @@ export function mainCandidates(m, table, g, mine = g.view()[g.bot], theirs = g.v
   const cands = [];
   const datas = (list) => list.filter(Boolean).map(data).filter(Boolean);
   const summonCost = (c) => { const d = data(c); return !d ? null : d.level <= 4 ? 0 : d.attack > tributeCost(c, d.level, mine) ? tributeCost(c, d.level, mine) : null; };
-  const x = { hand: datas(mine.hand), gy: datas(mine.gy), field: datas(mine.mz), faceUpField: datas(mine.mz.filter((c) => c && !(c.position & P.FACEDOWN))),
+  const x = { hand: datas(mine.hand), gy: datas(mine.gy), banished: datas(mine.banished), field: datas(mine.mz), faceUpField: datas(mine.mz.filter((c) => c && !(c.position & P.FACEDOWN))),
     summonable: m.summons.some((c) => summonCost(c) != null) };
   const add = (cat, kind, index, response, cost = 0) => cands.push({ response, score: score(cat, f(kind, index)) - WEIGHTS.board * cost });
   m.activates.forEach((c, i) => {
@@ -148,6 +179,7 @@ export function botPlay(m, table, g) {
   const data = (c) => table.data.get(c.code);
   if (m.type === M.SELECT_IDLECMD && (g.botActs = (g.botActs ?? 0) + 1) <= MAX_ACTIONS_PER_TURN) {
     const best = mainCandidates(m, table, g, mine, theirs)[0];
+    g.botUsing = best?.response.action === IDLE.SELECT_ACTIVATE ? table.name(m.activates[best.response.index].code) : null;
     if (best) return best.response;
   }
   if (m.type === M.SELECT_CHAIN && !m.forced) {
@@ -178,6 +210,7 @@ export function botPlay(m, table, g) {
     const order = m.selects.map((c, index) => ({ index, v: atk(c) })).sort((a, b) => a.v - b.v);
     return { type: R.SELECT_TRIBUTE, indicies: order.slice(0, Math.min(Math.max(m.min, 1), m.selects.length)).map((x) => x.index) };
   }
+  if (m.type === M.SELECT_CARD && EXTENDERS.on) { const pick = extenderPick(m, table, g, mine, theirs); if (pick) return pick; }
   if (m.type === M.SELECT_CARD) {
     const count = Math.min(Math.max(m.min, 1), m.selects.length);
     // Attack target: the strongest monster this attacker still beats.
