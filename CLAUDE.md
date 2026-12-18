@@ -70,6 +70,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     für Power-Tool-Zufall), Bot-Haken `comboHook` (spielt den ersten passenden Plan zu Beginn der Main Phase 1; Standard an für das Bot-Deck Gigavise über
     `opts.plans` in `newGame`, in der Brücke abschaltbar mit `POST /new { plans: false }`),
     Messung `scripts/arena/combo-eval.mjs --seeds 500` (gepaart, Vorzeichentest).
+    Extender-Regeln in `js/decide.js` (`EXTENDERS`, `extenderPick`): Gold Sarcophagus, Super Solar Nutrient, D.D.R. wählen ihre Karten
+    nach Lage; Messung `combo-eval.mjs --what extenders` (500 Seeds: 762 besser, 448 schlechter).
   - `scripts/bot-audit.mjs`: Prüfwerkzeug mit Ampeln (`--quick` ca. 6 min, `--full`), schreibt `docs/AUDIT_REPORT.md`.
     Prüft alle Tests, Einrückung, Links, Legalität, Determinismus, Laufzeit und Stärke (alt gegen Advisor, gleiche Seeds,
     Wilson-Intervall, Vorzeichentest), dazu `scripts/audit-leak.mjs` (nutzt der Bot verdeckte Gegnerkarten? Gegenprobe liest
