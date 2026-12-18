@@ -9,7 +9,8 @@
 //   POST /new    { deck, opp, hand: [names], first: true, bot: "aktiv"|"passiv", askAll: false, seed: [4 numbers as strings],
 //                  lookahead: false (the active bot tries its best moves in sampled worlds first, js/lookahead.js),
 //                  advisor: false | true | "main" (card advantage and strategic value, measured by the engine in sampled worlds,
-//                           js/advisor/; "main" = first Main Phase action only, true = also answers in chain windows) }
+//                           js/advisor/; "main" = first Main Phase action only, true = also answers in chain windows),
+//                  plans: true (combo plans of the bot deck, data/combos/<deck>.json, js/combo-plan.js; false = off) }
 //   POST /answer { choice: id } | { pick: [ids] } | { name: "Card Name" }
 //   POST /undo
 //   GET  /state                 (also resends all card facts, for a client that reconnects)
@@ -22,11 +23,13 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { lookahead } from '../js/lookahead.js';
 import { advisorHook } from '../js/advisor/index.js';
+import { comboHook } from '../js/combo-plan.js';
 import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE, PLACE, PHASE, ZONE } from '../js/duel-core.js';
 
 const MAX_BODY = 64 * 1024;
 const json = (file) => JSON.parse(fs.readFileSync(new URL(`../data/${file}`, import.meta.url)));
 const decks = json('decks.json');
+const PLANS = { gigavise: json('combos/gigavise.json').combos };
 const cardDb = json('cards.json').cards;
 const byName = new Map(cardDb.map((c) => [c.name, c]));
 const coreCards = json('core-cards.json');
@@ -196,6 +199,8 @@ function start(body) {
   if (body.lookahead && body.advisor) return fail('lookahead und advisor schließen sich aus.');
   if (body.lookahead && opts.botPlays) opts.botHook = lookahead(opts, setWeights);
   if (body.advisor && opts.botPlays) { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, advisorWeights, { chain: body.advisor !== 'main' }); }
+  const plans = PLANS[body.opp]; // Combo-Pläne des Bot-Decks, Standard an; { plans: false } schaltet sie ab
+  if (plans && body.plans !== false) opts.plans = () => comboHook({ table, deck: opts.bot, combos: plans });
   s = { g: newGame(opts), opts, answers: [], sent: 0, pending: null, known: new Set() };
   return state();
 }

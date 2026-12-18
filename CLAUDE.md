@@ -67,7 +67,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     `scenarios.mjs` + `data/scenarios/*.json` Goldfälle, `stats.mjs` Wilson/Vorzeichentest, `trace.mjs` Entscheidungsprotokoll.
   - `js/combo-plan.js`: Combo-Pläne als Schrittfolgen (`data/combos/gigavise.json`, Linien GC1–GC8b aus dem Gigavise-Combo-Video,
     `/mnt`-Bericht `gigavise-combos.md`). Prüfstand `scripts/arena/combos.mjs` (feste Stellung, Engine prüft jeden Schritt, `--seeds 60`
-    für Power-Tool-Zufall), Bot-Haken `comboHook` (spielt den ersten passenden Plan zu Beginn der Main Phase 1, Standard aus),
+    für Power-Tool-Zufall), Bot-Haken `comboHook` (spielt den ersten passenden Plan zu Beginn der Main Phase 1; Standard an für das Bot-Deck Gigavise über
+    `opts.plans` in `newGame`, in der Brücke abschaltbar mit `POST /new { plans: false }`),
     Messung `scripts/arena/combo-eval.mjs --seeds 500` (gepaart, Vorzeichentest).
   - `scripts/bot-audit.mjs`: Prüfwerkzeug mit Ampeln (`--quick` ca. 6 min, `--full`), schreibt `docs/AUDIT_REPORT.md`.
     Prüft alle Tests, Einrückung, Links, Legalität, Determinismus, Laufzeit und Stärke (alt gegen Advisor, gleiche Seeds,
