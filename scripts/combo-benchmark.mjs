@@ -1,5 +1,6 @@
 // Benchmark der Bot-Varianten mit gepaarten Seeds und getauschten Sitzen (wer beginnt). Gegner ist immer der bisherige Bot.
-//   node --no-warnings scripts/combo-benchmark.mjs <variante> [seeds=10] [dev|test] [profil=selfplay] [ab=0] > ergebnis.jsonl
+//   node --no-warnings scripts/combo-benchmark.mjs <variante> [bis=10] [dev|test] [profil=selfplay] [ab=0] > ergebnis.jsonl
+//   (Seeds ab … bis ausschließlich bis, nicht Anzahl: `combo 60 test fortgeschritten 50` = test-Seeds 9550–9559)
 // Varianten: legacy | advisor | combo | combo-no-search | combo-no-goals | combo-no-patterns | combo-no-lethal | combo-interruptions
 // Seeds: dev = 9000 + i (zum Entwickeln), test = 9500 + i (nur zum Bestätigen, nie zum Einstellen). Je Seed alle Deckpaare
 // (scripts/bot-eval.mjs PAIRS) und beide Sitze. Eine Zeile je Partie: Sieger, Züge, Zeit je Bot-Antwort (decisionMs, alle

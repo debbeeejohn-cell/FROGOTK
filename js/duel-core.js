@@ -109,9 +109,12 @@ export function newGame(opts) {
     me: ME, bot: BOT, lp: [0, 1].map((p) => opts.start?.lp[p === ME ? 'me' : 'bot'] ?? 8000), turn: 0, active: null, phase: 0, winner: null,
     log: [], events: [], frames: [], errors: [], rejected: 0, prompt: null, hint: '', error: ''
   };
-  const team = (p) => ({ drawCountPerTurn: 1, startingDrawCount: opts.start ? 0 : p === ME ? Math.max(0, 5 - hand.length) : 5, startingLP: g.lp[p] });
+  // start.noFirstDraw: turn 1 draws nothing; start.botDraws === false: the bot never draws (probe worlds, js/lookahead.js snapshot)
+  const draws = (p) => (p === BOT && opts.start?.botDraws === false ? 0 : 1);
+  const team = (p) => ({ drawCountPerTurn: draws(p), startingDrawCount: opts.start ? 0 : p === ME ? Math.max(0, 5 - hand.length) : 5, startingLP: g.lp[p] });
   const h = lib.createDuel({
-    flags: OcgDuelMode.MODE_MR1, // Master Rule 1 = 2010 rules (Edison): first player draws, no Extra Monster Zones
+    // Master Rule 1 = 2010 rules (Edison): first player draws, no Extra Monster Zones
+    flags: opts.start?.noFirstDraw ? OcgDuelMode.MODE_MR1 & ~OcgDuelMode.FIRST_TURN_DRAW : OcgDuelMode.MODE_MR1,
     seed: opts.seed, team1: team(0), team2: team(1),
     cardReader: (code) => table.data.get(code) ?? null,
     // Tokens and Normal Monsters have no script: give them an empty one instead of an engine error.

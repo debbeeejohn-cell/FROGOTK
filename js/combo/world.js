@@ -112,7 +112,7 @@ export class TurnTrace {
 export function anchorStart(start, top) {
   if (!top.length) return start;
   const deck = start.cards.filter((c) => c.side === 'bot' && c.location === L.DECK);
-  const draw = deck.pop(); // oberste Karte = Handkarte, die der Bot in Zug 2 der Probewelt zieht
+  const draw = start.botDraws === false ? null : deck.pop(); // oberste Karte = Handkarte, die der Bot in Zug 2 zieht
   const rest = [...deck];
   const moved = [];
   for (const code of top) { const i = rest.findIndex((c) => c.code === code); if (i >= 0) moved.push(rest.splice(i, 1)[0]); }
