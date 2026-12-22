@@ -7,8 +7,13 @@ Stand 14.12.2026. Code: `scripts/schule/`. Daten: `data/schule/` (Schüler-Gewic
 | Rolle | Wer | Weiß über Yu-Gi-Oh! | Datei |
 |---|---|---|---|
 | **Schüler** | neuer, lernender Bot | nichts. Er sieht Kartennummern (ohne Namen oder Text), Zahlen in Stufen, Anzahlen, Phase, LP und die legalen Antworten der Engine. Er kennt keine Regeln und keine Faustregeln. | `student.mjs` |
-| **Lehrer** | der bisherige aktive Bot (`js/decide.js` `botPlay`, sonst `botAnswer`), plus Korrekturen | seine Faustregeln | `teacher.mjs` |
+| **Lehrer** | der bisherige aktive Bot (Combo-Pläne `data/combos/<deck>.json` über `js/combo-plan.js`, dann `js/decide.js` `botPlay`, sonst `botAnswer`), plus Korrekturen | seine Faustregeln und Combo-Linien | `teacher.mjs` |
 | **Richter** | spielt eine Frage in der echten Partie mit beiden Antworten aus | sieht alles (beide Hände, die Stapel), wie ein Schiedsrichter am Tisch | `judge.mjs` |
+
+Combo-Pläne im Lehrer (22.12.2026): Mit Gigavise und gigaviseDamien (gleiche Plan-Datei, alle Plan-Karten in beiden Listen) spielt der
+Lehrer zuerst die Combo-Linien; `match.mjs` gibt jedem Platz sein eigenes Deck als `deckName` mit, der Haken hängt je Partie und Platz daran.
+Gepaart gegen den Lehrer ohne Pläne (je Deck gegen die 6 anderen, 60 Seeds, beide Plätze, 1440 Paare): 31 Partien gewonnen statt verloren,
+6 umgekehrt (Vorzeichentest p < 0,001); ein Plan startet in etwa 5 % der Partien. `teacher(env, korr, { plans: false })` schaltet sie ab. Übergabe aller Gigavise-Video-Änderungen: `docs/ai/gigavise-mentor.md`.
 
 Sichtgrenze: Der Schüler sieht beim Spielen nur, was ein Spieler sieht (`observe`): eigene Hand, offene Karten, Anzahlen.
 Verdeckte Gegnerkarten sind „verdeckt“, die Gegnerhand ist nur eine Zahl. Der Test prüft das in echten Partien. Nur der

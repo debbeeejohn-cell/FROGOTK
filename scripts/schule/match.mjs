@@ -29,11 +29,12 @@ export function play(env, { deckA, deckB = deckA, seed, A, B, prefix = [], force
     trace.push({ seat, resp: out.resp });
     return out.resp;
   };
-  opts.botHook = (m, gg) => decide(m, gg, gg.bot, B);
+  // deckName: das eigene Deck je Platz (eigenes Wissen), für die Combo-Pläne des Lehrers (teacher.mjs)
+  opts.botHook = (m, gg) => { gg.deckName ??= deckB; return decide(m, gg, gg.bot, B); };
   let errors = 0; let failure = null;
   try {
     g = newGame(opts);
-    mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot });
+    mirror = Object.assign(Object.create(g), { bot: g.me, me: g.bot, deckName: deckA });
     for (let i = 0; g.prompt && g.winner === null && i < 3000; i += 1) g.respond(decide(g.prompt, mirror, g.me, A));
     errors = g.errors.length;
   } catch (e) { errors += 1; failure = e; }
