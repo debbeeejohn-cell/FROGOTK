@@ -42,6 +42,9 @@ const SPELL_WHEN = {
 // Extender-Wahl (Leope, 18.12.2026): Gold Sarcophagus holt, was gerade gebraucht wird; Super Solar Nutrient tributet Token/Nettles
 // und holt Lonefire; D.D.R. wirft eine unwichtige Karte ab und holt Lonefire zurück. Schalter für die Messung (combo-eval --what extenders).
 export const EXTENDERS = { on: true };
+// Video (Marcus, Gigavise): Hidden Armory nimmt Supervise nur, solange keines in Hand oder auf dem Feld ist, sonst Mark of the Rose,
+// damit Power Tool Dragon im Deck noch Supervise zum Zeigen hat; Power Tool zeigt möglichst viele Supervise (GV4, 2 von 3 = 66 %).
+export const VIDEO = { supervise: true };
 const KEEP = new Set(['Supervise', 'Lonefire Blossom', 'Gigaplant', 'Miracle Fertilizer', 'Super Solar Nutrient', 'Gold Sarcophagus',
   'D.D.R. - Different Dimension Reincarnation', 'Copy Plant', 'Mark of the Rose']);
 /** Index der ersten Karte aus names (Reihenfolge = Vorrang), sonst -1. */
@@ -59,6 +62,12 @@ function extenderPick(m, table, g, mine, theirs) {
     if (!hand.includes('Lonefire Blossom')) order.push('Lonefire Blossom');
     order.push('Miracle Fertilizer', 'Supervise', 'Lonefire Blossom');
     k = firstOf(m.selects, table, order);
+  } else if (VIDEO.supervise && (src === 'Hidden Armory' || src === 'Power Tool Dragon')) {
+    const svFirst = src === 'Power Tool Dragon' || ![...hand, ...names(mine.st)].includes('Supervise');
+    const order = svFirst ? ['Supervise', 'Mark of the Rose'] : ['Mark of the Rose', '', 'Supervise']; // '' = andere Ausrüstung
+    const rank = (c) => { const r = order.indexOf(table.name(c.code)); return (r < 0 ? 1.5 : r) - (c.location === L.GRAVE ? 0.1 : 0); }; // Friedhof zuerst: Deck-Supervise bleiben
+    const best = m.selects.map((c, i) => ({ i, r: rank(c) })).sort((a, b) => a.r - b.r).slice(0, Math.max(m.min, 1)).map((x) => x.i);
+    return { type: R.SELECT_CARD, indicies: best.sort((a, b) => a - b) };
   } else if (src === 'Super Solar Nutrient') {
     if (at(L.MZONE)) k = firstOf(m.selects, table, ['Fluff Token', 'Nettles', 'Copy Plant']);
     else k = firstOf(m.selects, table, ['Lonefire Blossom', 'Dandylion', 'Gigaplant']);

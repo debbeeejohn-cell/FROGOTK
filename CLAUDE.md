@@ -72,6 +72,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     Messung `scripts/arena/combo-eval.mjs --seeds 500` (gepaart, Vorzeichentest).
     Extender-Regeln in `js/decide.js` (`EXTENDERS`, `extenderPick`): Gold Sarcophagus, Super Solar Nutrient, D.D.R. wählen ihre Karten
     nach Lage; Messung `combo-eval.mjs --what extenders` (500 Seeds: 762 besser, 448 schlechter).
+    Supervise-Wahl aus dem Video (`VIDEO.supervise`): Hidden Armory nimmt Supervise nur ohne Supervise in Hand/Feld, sonst Mark of the Rose;
+    Power Tool zeigt möglichst viele Supervise. Messung `--what supervise` (300 Seeds je Deck: Gigavise 176/157, Damien 164/132, nicht signifikant).
   - `scripts/bot-audit.mjs`: Prüfwerkzeug mit Ampeln (`--quick` ca. 6 min, `--full`), schreibt `docs/AUDIT_REPORT.md`.
     Prüft alle Tests, Einrückung, Links, Legalität, Determinismus, Laufzeit und Stärke (alt gegen Advisor, gleiche Seeds,
     Wilson-Intervall, Vorzeichentest), dazu `scripts/audit-leak.mjs` (nutzt der Bot verdeckte Gegnerkarten? Gegenprobe liest
