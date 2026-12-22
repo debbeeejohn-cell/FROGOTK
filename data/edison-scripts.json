@@ -1,9 +1,39 @@
 {
-  "source": "Eigene Edison-Anpassungen an den Engine-Skripten (ProjectIgnis). Wird von scripts/fetch-core.mjs beim Erzeugen angewandt.",
+  "source": "Eigene Edison-Anpassungen an den Engine-Skripten (ProjectIgnis), nach den Edison-Texten von 2010. Goyo Guardian: Tuner beliebig. Armory Arm (DP08-Text): Schaden auch, wenn das zerstörte Monster den Friedhof vorher verlässt (Colossal-Fighter-OTK). Brionac: nicht einmal pro Zug, beliebige Karten auf dem Feld. Wird von scripts/fetch-core.mjs beim Erzeugen angewandt.",
   "replace": {
     "c7391448.lua": [
-      ["Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsAttribute,ATTRIBUTE_EARTH),1,1,Synchro.NonTuner(nil),1,99)",
-       "Synchro.AddProcedure(c,nil,1,1,Synchro.NonTuner(nil),1,99)"]
+      [
+        "Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsAttribute,ATTRIBUTE_EARTH),1,1,Synchro.NonTuner(nil),1,99)",
+        "Synchro.AddProcedure(c,nil,1,1,Synchro.NonTuner(nil),1,99)"
+      ]
+    ],
+    "c29071332.lua": [
+      [
+        "\tbc:CreateEffectRelation(e)\n\tDuel.SetTargetPlayer(1-tp)\n",
+        "\tDuel.SetTargetPlayer(1-tp)\n\tDuel.SetTargetParam(bc:GetAttack())\n"
+      ],
+      [
+        "\tlocal bc=eg:GetFirst()\n\tif bc:IsRelateToEffect(e) then\n\t\tlocal atk=bc:GetAttack()\n\t\tif atk<=0 then return end\n\t\tlocal p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)\n\t\tDuel.Damage(p,atk,REASON_EFFECT)\n\tend\n",
+        "\tlocal p,atk=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)\n\tif atk>0 then Duel.Damage(p,atk,REASON_EFFECT) end\n"
+      ]
+    ],
+    "c50321796.lua": [
+      [
+        "\te1:SetCountLimit(1,id)\n",
+        ""
+      ],
+      [
+        "tp,0,LOCATION_ONFIELD",
+        "tp,LOCATION_ONFIELD,LOCATION_ONFIELD"
+      ],
+      [
+        "tp,0,LOCATION_ONFIELD",
+        "tp,LOCATION_ONFIELD,LOCATION_ONFIELD"
+      ],
+      [
+        "tp,0,LOCATION_ONFIELD",
+        "tp,LOCATION_ONFIELD,LOCATION_ONFIELD"
+      ]
     ]
   }
 }

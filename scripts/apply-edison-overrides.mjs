@@ -8,6 +8,7 @@ export function applyOverrides(scripts, overrides) {
   for (const [name, pairs] of Object.entries(overrides.replace)) {
     if (!scripts[name]) throw new Error(`Skript fehlt: ${name}`);
     for (const [from, to] of pairs) {
+      if (!scripts[name].includes(from) && scripts[name].includes(to)) continue; // schon angewandt
       if (!scripts[name].includes(from)) throw new Error(`Stelle nicht gefunden in ${name}: ${from}`);
       scripts[name] = scripts[name].replace(from, to);
     }
