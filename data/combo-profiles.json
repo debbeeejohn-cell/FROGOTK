@@ -1,0 +1,22 @@
+{
+  "quelle": "Startwerte der Combo Engine (js/combo/index.js), keine gemessenen Optima. Budget = Plan-Bewertungen (nodes) je Entscheidung, jede über `worlds` Probewelten (ca. 25-40 ms je Welt). ms nur für den Live-Betrieb; Benchmarks nutzen nodes allein (reproduzierbar).",
+  "budgets": {
+    "selfplay":   { "nodes": 6,   "worlds": 2,  "maxWorlds": 2,   "beam": 3,  "depth": 2, "variants": 0, "lethalLines": 1, "lethalWorlds": 2,  "ms": null },
+    "normal":     { "nodes": 14,  "worlds": 3,  "maxWorlds": 6,   "beam": 4,  "depth": 3, "variants": 2, "lethalLines": 2, "lethalWorlds": 6,  "ms": 6000 },
+    "hard":       { "nodes": 30,  "worlds": 4,  "maxWorlds": 8,   "beam": 5,  "depth": 4, "variants": 3, "lethalLines": 3, "lethalWorlds": 8,  "ms": 15000 },
+    "tournament": { "nodes": 60,  "worlds": 6,  "maxWorlds": 16,  "beam": 6,  "depth": 5, "variants": 3, "lethalLines": 3, "lethalWorlds": 16, "ms": 30000 },
+    "offline":    { "nodes": 200, "worlds": 12, "maxWorlds": 32,  "beam": 8,  "depth": 6, "variants": 4, "lethalLines": 5, "lethalWorlds": 32, "ms": null },
+    "research":   { "nodes": 600, "worlds": 32, "maxWorlds": 100, "beam": 10, "depth": 8, "variants": 5, "lethalLines": 8, "lethalWorlds": 100, "ms": null }
+  },
+  "weights": { "resources": 1, "board": 0.6, "damage": 0.8, "combo": 1, "graveyard": 0.3, "risk": 0.4, "disruption": 0.3, "flexibility": 0.15, "recovery": 0.2 },
+  "profiles": {
+    "anfaenger":        { "budget": "selfplay", "temperature": 0.5, "floor": 1.5, "closeMargin": 0.3, "weights": { "board": 1.2, "combo": 0.2, "graveyard": 0.05, "risk": 0.1 }, "fehler": ["überbewertet hohe ATK (board 1,2)", "unterschätzt Friedhofsressourcen (graveyard 0,05, combo 0,2)", "plant nur 2 Aktionen voraus", "ignoriert verdeckte Karten fast (risk 0,1)"] },
+    "fortgeschritten":  { "budget": "normal", "temperature": 0.25, "floor": 1.0, "closeMargin": 0.4, "weights": { "combo": 0.7 }, "fehler": ["unterschätzt Combos leicht (combo 0,7)"] },
+    "aggressiv":        { "budget": "normal", "temperature": 0.2, "floor": 1.0, "closeMargin": 0.4, "weights": { "damage": 1.4, "risk": 0.15, "resources": 0.8 }, "fehler": ["zu wenig Angst vor Backrow (risk 0,15)", "Ressourcen gegen Schaden (resources 0,8)"] },
+    "kontrolle":        { "budget": "normal", "temperature": 0.2, "floor": 1.0, "closeMargin": 0.4, "weights": { "disruption": 0.7, "risk": 0.8, "resources": 1.2, "damage": 0.5 }, "fehler": ["zu große Angst vor unbekannter Backrow (risk 0,8)"] },
+    "combo":            { "budget": "hard", "temperature": 0.1, "floor": 1.0, "closeMargin": 0.5, "weights": { "combo": 1.6, "graveyard": 0.5, "flexibility": 0.25 }, "fehler": ["verbraucht Ressourcen für Combo-Fortschritt (combo 1,6)"] },
+    "erfahren":         { "budget": "hard", "temperature": 0.05, "floor": 0.6, "closeMargin": 0.5, "weights": {}, "fehler": [] },
+    "turnier":          { "budget": "tournament", "temperature": 0, "floor": 0.5, "closeMargin": 0.6, "weights": {}, "fehler": [] },
+    "selfplay":         { "budget": "selfplay", "temperature": 0, "floor": 0.5, "closeMargin": 0.3, "weights": {}, "fehler": [] }
+  }
+}
