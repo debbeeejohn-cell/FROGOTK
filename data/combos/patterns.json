@@ -1,0 +1,108 @@
+{
+  "quelle": "Bedingungen aus den Kartentexten in data/cards.json bzw. data/edison-texts.json (Edison-Stand). Keine Rulings, keine Rezepte zum Abspielen: Ein Muster sagt nur, welche Voraussetzung eine Auszahlung braucht. Ob eine Aktion legal ist, entscheidet immer die Engine. Schema siehe js/combo/patterns.js.",
+  "muster": [
+    {
+      "id": "dad-drei-finsternis", "name": "Dark Armed Dragon beschwören",
+      "decks": ["blackwing", "blackwingLotario", "jinzoOtkCyberdueler"], "ziel": "ENABLE_COMBO", "wert": 1.5,
+      "auszahlung": { "karte": "Dark Armed Dragon", "in": ["hand"] },
+      "braucht": [{ "id": "finsternis-im-friedhof", "in": "gy", "passt": { "attribut": "DARK", "monster": true }, "genau": 3 }],
+      "ergebnis": "2800-ATK-Monster, danach Zerstörung je verbanntem FINSTERNIS-Monster aus dem Friedhof",
+      "unterbrechungen": ["Bottomless Trap Hole", "Solemn Judgment", "Dimensional Prison", "Book of Moon", "D.D. Crow"],
+      "alternativen": ["Mehr als 3 FINSTERNIS im Friedhof: nicht beschwörbar, bis eines verbannt wird"],
+      "tests": ["js/combo/patterns.test.mjs"]
+    },
+    {
+      "id": "whirlwind-suche", "name": "Black Whirlwind: Blackwing normalbeschwören und suchen",
+      "decks": ["blackwing", "blackwingLotario"], "ziel": "GENERATE_ADVANTAGE", "wert": 0.8,
+      "auszahlung": { "karte": "Black Whirlwind", "in": ["feldOffen", "hand"] },
+      "braucht": [
+        { "id": "blackwing-in-der-hand", "in": "hand", "passt": { "namePrefix": "Blackwing - ", "monster": true }, "mindestens": 1 },
+        { "id": "normalbeschwoerung-frei", "in": "normalbeschwoerung", "mindestens": 1 }
+      ],
+      "ergebnis": "+1 Karte: Blackwing mit weniger ATK aus dem Deck",
+      "unterbrechungen": ["Mystical Space Typhoon", "Heavy Storm", "Solemn Judgment", "Bottomless Trap Hole"],
+      "alternativen": ["Whirlwind zuerst aktivieren, dann normalbeschwören"],
+      "tests": ["js/combo/patterns.test.mjs"]
+    },
+    {
+      "id": "blizzard-wiederbelebung", "name": "Blizzard holt einen Blackwing der Stufe 4 oder niedriger zurück",
+      "decks": ["blackwing", "blackwingLotario"], "ziel": "EXTEND_COMBO", "wert": 0.8,
+      "auszahlung": { "karte": "Blackwing - Blizzard the Far North", "in": ["hand"] },
+      "braucht": [
+        { "id": "blackwing-ziel-im-friedhof", "in": "gy", "passt": { "namePrefix": "Blackwing - ", "monster": true, "stufeMax": 4 }, "mindestens": 1 },
+        { "id": "normalbeschwoerung-frei", "in": "normalbeschwoerung", "mindestens": 1 }
+      ],
+      "ergebnis": "zwei Monster, oft Synchro-Material (Blizzard ist Empfänger)",
+      "unterbrechungen": ["Bottomless Trap Hole", "Torrential Tribute", "Solemn Judgment"],
+      "alternativen": ["Ohne Ziel im Friedhof: zuerst ein Blackwing in den Friedhof"],
+      "tests": ["js/combo/patterns.test.mjs"]
+    },
+    {
+      "id": "vayu-friedhof-synchro", "name": "Vayu im Friedhof mit einem Nicht-Empfänger-Blackwing: Blackwing-Synchro",
+      "decks": ["blackwing", "blackwingLotario"], "ziel": "SETUP_GRAVEYARD", "wert": 0.7,
+      "auszahlung": { "karte": "Blackwing - Vayu the Emblem of Honor", "in": ["gy"] },
+      "braucht": [{ "id": "nichtempfaenger-blackwing-im-friedhof", "in": "gy", "passt": { "namePrefix": "Blackwing - ", "monster": true, "keinEmpfaenger": true }, "mindestens": 1 }],
+      "ergebnis": "Blackwing-Synchro (Effekte annulliert) aus dem Extra Deck",
+      "unterbrechungen": ["Bottomless Trap Hole", "Torrential Tribute"], "alternativen": [], "tests": []
+    },
+    {
+      "id": "swap-frog-wasser-abwerfen", "name": "Swap Frog spezialbeschwören durch Abwerfen eines WASSER-Monsters",
+      "decks": ["frogOtk"], "ziel": "EXTEND_COMBO", "wert": 0.6,
+      "auszahlung": { "karte": "Swap Frog", "in": ["hand"] },
+      "braucht": [{ "id": "wasser-zum-abwerfen", "in": "hand", "passt": { "attribut": "WATER", "monster": true, "nichtName": "Swap Frog" }, "mindestens": 1 }],
+      "ergebnis": "Swap Frog auf dem Feld, Normalbeschwörung bleibt frei; Abwurf füllt den Friedhof",
+      "unterbrechungen": ["Bottomless Trap Hole", "Torrential Tribute"],
+      "alternativen": ["Abwurf Fishborg Blaster (kommt aus dem Friedhof zurück) oder Treeborn Frog (Standby Phase)"],
+      "tests": ["js/combo/patterns.test.mjs"]
+    },
+    {
+      "id": "fishborg-aus-dem-friedhof", "name": "Fishborg Blaster aus dem Friedhof beschwören",
+      "decks": ["frogOtk"], "ziel": "EXTEND_COMBO", "wert": 0.6,
+      "auszahlung": { "karte": "Fishborg Blaster", "in": ["gy"] },
+      "braucht": [
+        { "id": "wasser-stufe3-offen", "in": "feldOffen", "passt": { "attribut": "WATER", "monster": true, "stufeMax": 3 }, "mindestens": 1 },
+        { "id": "karte-zum-abwerfen", "in": "hand", "mindestens": 1 }
+      ],
+      "ergebnis": "Empfänger der Stufe 1 für Synchros",
+      "unterbrechungen": ["Bottomless Trap Hole", "Torrential Tribute", "Royal Oppression"], "alternativen": [], "tests": []
+    },
+    {
+      "id": "treeborn-rueckkehr", "name": "Treeborn Frog kehrt in der Standby Phase zurück",
+      "decks": ["frogOtk"], "ziel": "SETUP_GRAVEYARD", "wert": 0.4,
+      "auszahlung": { "karte": "Treeborn Frog", "in": ["gy"] },
+      "braucht": [{ "id": "keine-zauber-fallen", "in": "eigeneZauberFallen", "hoechstens": 0 }],
+      "ergebnis": "jede eigene Standby Phase ein Tributmaterial",
+      "unterbrechungen": ["eigene gesetzte Karten verhindern die Rückkehr"],
+      "alternativen": ["Fallen erst setzen, wenn Treeborn nicht mehr gebraucht wird"],
+      "tests": ["js/combo/patterns.test.mjs"]
+    },
+    {
+      "id": "lonefire-pflanze", "name": "Lonefire Blossom tributiert eine offene Pflanze und holt eine Pflanze aus dem Deck",
+      "decks": ["gigavise", "gigaviseDamien"], "ziel": "EXTEND_COMBO", "wert": 0.8,
+      "auszahlung": { "karte": "Lonefire Blossom", "in": ["feldOffen", "hand"] },
+      "braucht": [{ "id": "pflanze-im-deck", "in": "deckBekannt", "passt": { "rasse": "PLANT", "monster": true }, "mindestens": 1 }],
+      "ergebnis": "Pflanze aus dem Deck; ganze Linien in data/combos/gigavise.json (Branch claude/gigavise-combos)",
+      "unterbrechungen": ["Bottomless Trap Hole", "Torrential Tribute", "Book of Moon"],
+      "alternativen": ["Zweite Lonefire im Deck lassen (Regel GV1)"], "tests": []
+    },
+    {
+      "id": "machina-fortress-abwurf", "name": "Machina Fortress durch Abwerfen von Maschinen mit Stufe 8 oder mehr",
+      "decks": ["jinzoOtk", "jinzoOtkCyberdueler"], "ziel": "EXTEND_COMBO", "wert": 0.7,
+      "auszahlung": { "karte": "Machina Fortress", "in": ["hand", "gy"] },
+      "braucht": [{ "id": "maschinen-stufen-8", "in": "hand", "passt": { "rasse": "MACHINE", "monster": true, "nichtName": "Machina Fortress" }, "stufenSumme": 8 }],
+      "ergebnis": "2500-ATK-Monster ohne Normalbeschwörung",
+      "unterbrechungen": ["Bottomless Trap Hole", "Dimensional Prison"], "alternativen": [], "tests": []
+    },
+    {
+      "id": "synchro-bereit", "name": "Empfänger und Nicht-Empfänger offen auf dem Feld",
+      "decks": ["*"], "ziel": "EXTEND_COMBO", "wert": 0.5,
+      "auszahlung": { "extraSynchro": true },
+      "braucht": [
+        { "id": "empfaenger-offen", "in": "feldOffen", "passt": { "empfaenger": true, "monster": true }, "mindestens": 1 },
+        { "id": "nichtempfaenger-offen", "in": "feldOffen", "passt": { "keinEmpfaenger": true, "monster": true }, "mindestens": 1 }
+      ],
+      "ergebnis": "Synchro-Beschwörung möglich, wenn die Stufen passen (die Engine bietet nur passende an)",
+      "unterbrechungen": ["Bottomless Trap Hole", "Torrential Tribute", "Solemn Judgment", "Royal Oppression"], "alternativen": [], "tests": []
+    }
+  ]
+}

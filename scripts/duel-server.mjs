@@ -10,7 +10,9 @@
 //                  lookahead: false (the active bot tries its best moves in sampled worlds first, js/lookahead.js),
 //                  advisor: false | true | "main" (card advantage and strategic value, measured by the engine in sampled worlds,
 //                           js/advisor/; "main" = first Main Phase action only, true = also answers in chain windows),
-//                  plans: true (combo plans of the bot deck, data/combos/<deck>.json, js/combo-plan.js; false = off) }
+//                  plans: true (combo plans of the bot deck, data/combos/<deck>.json, js/combo-plan.js; false = off)
+//                  combo: false | true | "<Profil>" (Combo Engine js/combo/, Profile in data/combo-profiles.json, true = "fortgeschritten";
+//                          Budget nur über Plan-Zahl, damit Rückgängig gleich entscheidet) }
 //   POST /answer { choice: id } | { pick: [ids] } | { name: "Card Name" }
 //   POST /undo
 //   GET  /state                 (also resends all card facts, for a client that reconnects)
@@ -23,7 +25,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { lookahead } from '../js/lookahead.js';
 import { advisorHook } from '../js/advisor/index.js';
-import { comboHook } from '../js/combo-plan.js';
+import { comboHook as planHook } from '../js/combo-plan.js';
+import { comboHook } from '../js/combo/index.js';
 import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE, PLACE, PHASE, ZONE } from '../js/duel-core.js';
 
 const MAX_BODY = 64 * 1024;
@@ -38,6 +41,7 @@ const coreRow = new Map(coreCards.cards.map((row) => [row[9], row])); // name ->
 const { scripts } = json('core-scripts.json');
 const lib = await loadCore();
 const advisorWeights = json('advisor-weights.json');
+const comboProfiles = json('combo-profiles.json'); const comboPatterns = json('combos/patterns.json');
 // Setz-Tendenzen nach Passcode, für die Probewelten des Lookahead
 const setWeights = Object.fromEntries(Object.entries(json('set-tendencies.json').weights).map(([name, w]) => [byName.get(name)?.id, w]));
 
@@ -177,7 +181,8 @@ function state() {
     field: { me: half(g.me, false), bot: half(g.bot, true) }, prompt: s.pending ? prompt : null,
     events, log: g.log.slice(0, 30), review: g.review ?? null, error: g.error || (g.errors.at(-1) ?? ''),
     decisions: g.botLog?.splice(0) ?? [], // protokollierte Bot-Entscheidungen seit dem letzten Zustand
-    advisor: g.advisorLog?.splice(0) ?? [] // Bewertungen des Advisors (alle Kandidaten, Dimensionen, Wahl)
+    advisor: g.advisorLog?.splice(0) ?? [], // Bewertungen des Advisors (alle Kandidaten, Dimensionen, Wahl)
+    combo: g.comboLog?.splice(0) ?? [] // Entscheidungen der Combo Engine (Kandidaten, Ziele, Gewinnprüfung, Erklärung)
   };
   out.cards = {};
   for (const name of cardNames([out.field, out.prompt, out.events])) {
@@ -193,14 +198,19 @@ function start(body) {
   if (!deck?.name || !opp?.name) return fail('Unbekanntes Deck. GET /decks zeigt die IDs.');
   const left = new Map(deck.main.map((c) => [c.card, c.count]));
   const hand = (Array.isArray(body.hand) ? body.hand : []).filter((n) => left.get(n) > 0 && left.set(n, left.get(n) - 1));
-  s?.g.close();
+  if ([body.lookahead, body.advisor, body.combo].filter(Boolean).length > 1) return fail('lookahead, advisor und combo schließen sich aus.');
+  const profile = body.combo === true ? 'fortgeschritten' : String(body.combo);
+  if (body.combo && !comboProfiles.profiles[profile]) return fail(`Unbekanntes Combo-Profil: ${profile}`);
+  s?.g.close(); s = null; // erst nach allen Prüfungen: ein abgelehnter Start lässt kein geschlossenes Duell zurück
   const seed = Array.isArray(body.seed) ? body.seed.map((x) => BigInt(x)) : undefined; // same seed = same deck order
   const opts = { lib, table, scripts, me: deckCodes(deck), bot: deckCodes(opp), hand: codes(hand), seed, second: body.first === false, askAllChains: !!body.askAll, botPlays: body.bot !== 'passiv' };
-  if (body.lookahead && body.advisor) return fail('lookahead und advisor schließen sich aus.');
   if (body.lookahead && opts.botPlays) opts.botHook = lookahead(opts, setWeights);
   if (body.advisor && opts.botPlays) { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, advisorWeights, { chain: body.advisor !== 'main' }); }
   const plans = PLANS[body.opp]; // Combo-Pläne des Bot-Decks, Standard an; { plans: false } schaltet sie ab
-  if (plans && body.plans !== false) opts.plans = () => comboHook({ table, deck: opts.bot, combos: plans });
+  if (plans && body.plans !== false) opts.plans = () => planHook({ table, deck: opts.bot, combos: plans });
+  if (body.combo && opts.botPlays) {
+    opts.tendencies = setWeights; opts.botHook = comboHook(opts, { profiles: comboProfiles, patterns: comboPatterns, profile, deck: body.opp });
+  }
   s = { g: newGame(opts), opts, answers: [], sent: 0, pending: null, known: new Set() };
   return state();
 }
