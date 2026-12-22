@@ -33,7 +33,8 @@ const counted = (codes) => [...codes.reduce((map, c) => map.set(c, (map.get(c) ?
 /**
  * Startstellung einer Probewelt. view = g.view(), bot/me = Spielerindex. Von meiner Seite werden nur öffentliche
  * Dinge gelesen: offene Karten, Friedhof, verbannt, Extra Deck, Positionen und Anzahlen. weights = Setz-Tendenzen
- * nach Passcode. Der Bot zieht in der Probewelt eine Karte: dafür liegt eine seiner Handkarten oben auf dem Deck.
+ * nach Passcode. Der Bot zieht in der Probewelt eine Karte: dafür liegt eine seiner Handkarten oben auf dem Deck
+ * (leere Hand: er zieht nicht). Zug 1 der Probewelt zieht niemand.
  */
 export function snapshot(view, { bot, me, lp, botMain, meMain, table, weights = {} }, rand) {
   const cards = [];
@@ -54,9 +55,9 @@ export function snapshot(view, { bot, me, lp, botMain, meMain, table, weights = 
   const bag = unseenPool(counted(meMain), [...open, ...mine.gy, ...mine.banished].map((c) => c.code)).copies;
   const setMonsters = draw(bag, mine.mz.filter((c) => c && down(c)).length, rand, (code) => (isMonster(code) ? weights[code] ?? 1 : 0));
   const setBackrow = draw(bag, mine.st.filter((c) => c && down(c)).length, rand, (code) => (isMonster(code) ? 0 : 1));
-  // Ich ziehe in Zug 1 der Probewelt eine Karte: eine Handkarte weniger, eine Deckkarte mehr.
-  draw(bag, Math.max(0, mine.hand.length - 1), rand).forEach((code, i) => put('me', code, L.HAND, i, P.FACEDOWN));
-  draw(bag, mine.deck + Math.min(1, mine.hand.length), rand).forEach((code) => put('me', code, L.DECK));
+  // Zug 1 der Probewelt zieht niemand (noFirstDraw): Hand und Deck wie auf dem echten Brett, auch bei leerer Hand.
+  draw(bag, mine.hand.length, rand).forEach((code, i) => put('me', code, L.HAND, i, P.FACEDOWN));
+  draw(bag, mine.deck, rand).forEach((code) => put('me', code, L.DECK));
 
   for (const [side, v, hidden] of [['bot', b, null], ['me', mine, { mz: setMonsters, st: setBackrow }]]) {
     for (const [zone, location] of [['mz', L.MZONE], ['st', L.SZONE]]) {
@@ -67,7 +68,8 @@ export function snapshot(view, { bot, me, lp, botMain, meMain, table, weights = 
     v.banished.forEach((c) => put(side, c.code, L.REMOVED, 0, P.FACEUP));
     v.extra.forEach((c) => put(side, c.code, L.EXTRA));
   }
-  return { lp: { me: lp[me], bot: lp[bot] }, cards };
+  // Leere Bot-Hand: keine Karte liegt zum Ziehen bereit, also zieht der Bot in Zug 2 nicht (sonst eine Karte zu viel).
+  return { lp: { me: lp[me], bot: lp[bot] }, cards, noFirstDraw: true, botDraws: b.hand.length > 0 };
 }
 
 const value = (g) => {

@@ -227,6 +227,17 @@ assert.deepEqual(a.log, b.log);
   const v = rollout({ lib, table, scripts, me: codes(decks.frogOtk), bot: codes(decks.blackwing) }, before, { action: IDLE.TO_BP });
   console.log(`  eine Probewelt: ${(performance.now() - t0).toFixed(0)} ms`);
   assert.equal(typeof v, 'number');
+  // Empty hands stay empty: the sampled world must not hand anyone a card the real board does not have.
+  const empty = structuredClone(view); empty[g.me].hand = []; empty[g.bot].hand = [];
+  const bare = snapshot(empty, info, seededRandom([9n, 9n, 9n, 9n]));
+  const w = newGame({ lib, table, scripts, me: codes(decks.frogOtk), bot: codes(decks.blackwing), start: bare, seed: [1n, 1n, 1n, 1n], stopTurn: 3 });
+  for (let i = 0; i < 60 && w.prompt; i += 1) w.respond(botAnswer(w.prompt, table, w));
+  assert.equal(w.turn, 3);
+  const after = w.view();
+  assert.equal(after[w.me].hand.length, 0, 'opponent with an empty hand draws nothing extra in the dummy turn');
+  assert.equal(after[w.bot].hand.length, 0, 'bot with an empty hand draws nothing extra in its probe turn');
+  assert.equal(after[w.me].deck, empty[g.me].deck, 'opponent deck size as on the real board');
+  w.close();
   g.close();
 }
 
