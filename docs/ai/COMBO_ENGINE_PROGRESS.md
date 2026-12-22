@@ -1,6 +1,6 @@
 # Combo Engine: Fortschritt
 
-Stand: 17.12.2026, Branch `claude/combo-engine`. Auftrag: „Advanced Combo Engine & Strategic Bot AI (Edison)“. Dieses Dokument wird
+Stand: 22.12.2026 (gemergt mit PR #14, Probewelt-Fehler behoben in PR #17). Auftrag: „Advanced Combo Engine & Strategic Bot AI (Edison)“. Dieses Dokument wird
 nach jeder Phase aktualisiert. Alle Zahlen sind gemessen; der Befehl steht jeweils dabei. Was fehlt, steht als „offen“ da.
 
 ## 1. Kurzfassung
@@ -10,8 +10,10 @@ nach jeder Phase aktualisiert. Alle Zahlen sind gemessen; der Befehl steht jewei
 - Kern: Probewelten, die den laufenden Zug nachspielen (Merker der Engine wie „Normalbeschwörung verbraucht“ stimmen), darauf eine
   budgetierte Mehrschritt-Suche über ganze Aktionen, Gewinnprüfung, Ziele, Muster, Unterbrechungsanalyse, Softmax-Auswahl.
 - Der leere Plan heißt „weiter wie der bisherige Bot“: Die Engine weicht nur ab, wenn ein Plan in denselben Probewelten besser abschneidet.
-- **Stärke: bisher kein statistisch belegter Gewinn gegenüber dem bisherigen Bot** (Abschnitt 7). Infrastruktur, Tests und Messwerkzeuge
-  stehen; die Bewertung (Gewichte, Budget) ist der Engpass.
+- **Stärke (22.12., nach dem Probewelt-Fix, 300 gepaarte Partien auf unbenutzten Test-Seeds 9510–9559, Profil fortgeschritten):**
+  142 Siege gegenüber 116 des bisherigen Bots, nur einer gewinnt 40 zu 14, Vorzeichentest p = 0,0005. Der Gewinn kommt fast ganz
+  aus Gigavise (39 zu 19) und Frog OTK (10 zu 3); Blackwing ist gleich (93 zu 94). Die früheren kleinen Läufe (Abschnitt 7) waren
+  ohne Fix und mit 60 Partien zu klein für einen Beleg.
 
 ## 2. Phase 0: Audit und Ausgangslage
 
@@ -130,7 +132,9 @@ Gegnerhand, verdeckte Gegnerkarten, Deckreihenfolge.
    Test in `scripts/duel-server.test.mjs`.
 2. `js/lookahead.js` `snapshot()`: Hat der Gegner keine Handkarte, bekommt er in der Probewelt durch die Ziehung in Zug 1 eine Karte
    zu viel. Für die Combo Engine: Nachspielen scheitert an der Ankerprüfung, Rückfall auf Modus „now“. Betrifft auch Lookahead und
-   Advisor. **Nicht behoben** (fremdes Modul, braucht eigenen Test). Anteil „now“ im Benchmark: 129 von 569 Suchen.
+   Advisor. **Behoben in PR #17:** In Zug 1 der Probewelt zieht niemand (`start.noFirstDraw`), der Bot zieht nur, wenn eine seiner
+   Handkarten bereitliegt (`start.botDraws`). Test in `js/duel-core.test.mjs`. Anteil „now“ (dev-Seeds, fortgeschritten): vorher 129
+   von 569 Suchen (23 %), nachher 56 von 528 (11 %).
 3. Eigener Fehler, gefunden in der Prüfung (Abschnitt 10): Eine festgelegte Wahl eines Plans konnte in einer späteren, fremden
    Kartenwahl verbraucht werden. Behoben: gilt nur im eigenen Zug des Plans.
 4. Die 47/39-Aussage (Abschnitt 2) ist veraltet.
@@ -178,6 +182,21 @@ Ablation in denselben 44 Fällen: ohne Muster andere Wahl in 9, ohne Mehrschritt
 6. Nebenwirkung: keine weitere Abweichung in diesem Zug.
 7. Rechenaufwand: eine Suche mit 6 Plänen in 2 Welten, etwa 0,5 s.
 
+**Großer Vergleich nach dem Fix (22.12.2026)**, Test-Seeds 9510–9559, je Seed 3 Deckpaare und beide Sitze = 300 Partien, Gegner
+immer der bisherige Bot, Profil fortgeschritten. Befehle: `scripts/combo-benchmark.mjs combo <bis> test fortgeschritten <ab>` bzw.
+`legacy …` (das zweite Argument ist der Seed, bei dem aufgehört wird, nicht die Anzahl), dann `--compare`.
+
+| Bot-Deck | Combo Engine | bisheriger Bot | nur Combo gewinnt | nur bisheriger gewinnt |
+|---|---|---|---|---|
+| Frog OTK | 10/100 | 3/100 | 8 | 1 |
+| Blackwing | 93/100 | 94/100 | 4 | 5 |
+| Gigavise | 39/100 | 19/100 | 28 | 8 |
+| **gesamt** | **142/300** (Wilson 41,8–53,0 %) | **116/300** (33,3–44,3 %) | **40** | **14** |
+
+Vorzeichentest über die 54 ungleichen Partien: p = 0,0005. 3020 Suchen, 0 Engine-Fehler, 481 im Modus „now“ (16 %). Suchzeit
+Median 2,1 s, p95 3,1 s, max 4,6 s (vier Läufe parallel auf 4 Kernen, also langsamer als allein). Offen: Wie viel davon der Fix
+beiträgt, ist nicht getrennt gemessen (die Test-Seeds 9500–9509 vor dem Fix: 31 zu 28 von 60).
+
 Für Ziele, Lethal und Unterbrechungen gibt es noch keinen Fall, in dem das Modul allein die Wahl im echten Duell verbessert. Lethal
 erzwang in den Läufen keine andere erste Aktion, weil der bisherige Bot in denselben Stellungen ebenfalls gewann (combo.test 9 zeigt
 die Erkennung und das Erzwingen selbst).
@@ -210,7 +229,7 @@ Der Nachher-Wert ist mit 2–6 Welten zu verrauscht. Entscheidung: Vorwissen nut
 ## 9. Nächste Schritte
 
 1. Gewichte messen statt setzen: `data/combo-profiles.json` mit den dev-Seeds abstimmen, nur mit den test-Seeds bestätigen.
-2. `snapshot()`-Fehler bei leerer Gegnerhand beheben (mit Test), dann den Anteil „now“ neu messen.
+2. Erledigt: `snapshot()`-Fehler (PR #17). Rest-Anteil „now“ (16 %) untersuchen: Welten, die beim Nachspielen abweichen.
 3. Mit PR #8 und Branch `claude/gigavise-combos` zusammenführen; deren Gigavise-Combos als Muster übernehmen.
 4. Kettenantworten durch die Combo Engine (heute bisheriger Bot).
 5. Rückwärtssuche vom Ziel aus und Gedächtnis über Züge.
