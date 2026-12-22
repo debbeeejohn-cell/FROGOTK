@@ -232,5 +232,89 @@
   "von": "Richter",
   "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 2100. Mit b: 3 von 3 gewonnen, Stand 6400. Besser ist b.",
   "datum": "2026-12-14"
+ },
+ {
+  "key": "16|mein|gegnerLeer|kette:ja|mein:st:53567095>kette:nein",
+  "von": "Leope",
+  "grund": "gegner hat keine karten zu zerstören. weil icarus aber 2 karten zerstören muss, dann müsste man seine eigenen karten zerstören",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:9622164>wahl|mein:deck:45247637",
+  "von": "Leope",
+  "grund": "nettles auf der hand könnte mit dem übernommenen monster von dem effekt von mark of the rose eine synchro machen oder als tribut angeboten werden für Gigaplant. dafür wird dandylion erst gesetzt um dies in dem nächsten zug zu machen",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "16|mein|gegnerLeer|kette:ja|mein:mz:75498415>kette:nein",
+  "von": "Leope",
+  "grund": "hier tatsächlich irrelevant. nur wegen gegnerischer Oppression keine Synchro machen. einfach in Battlephase gehen und gewinnen",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:93369354>wahl|mein:deck:19665973",
+  "von": "Richter",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -800. Mit b: 3 von 3 gewonnen, Stand -900. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:hand:95750695>wahl|mein:hand:81439173",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -5900. Mit b: 2 von 3 gewonnen, Stand -4600. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "10|mein|gegnerMonster|bat:ep>bat:angriff|mein:mz:88671720",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 0. Mit b: 2 von 3 gewonnen, Stand -3333. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:deck:9418534>wahl|mein:deck:4906301",
+  "von": "Richter",
+  "grund": "Mit a: 3 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel 12133. Mit b: 3 von 3 gewonnen, Stand 13800. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:activates|mein:mz:53257892>idle:bp",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 2 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -3900. Mit b: 0 von 3 gewonnen, Stand -3300. Besser ist a.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:summons|mein:hand:93369354>idle:summons|mein:hand:20663556",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -12100. Mit b: 0 von 3 gewonnen, Stand -3000. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:activates|mein:hand:75500286>idle:activates|mein:hand:52105192",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -600. Mit b: 2 von 3 gewonnen, Stand -100. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "15|mein|gegnerMonster|wahl|mein:hand:81439173>wahl|mein:hand:52105192",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4733. Mit b: 0 von 3 gewonnen, Stand -2433. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "11|mein|gegnerMonster|idle:summons|mein:mz:53257892>idle:activates|mein:hand:52105192",
+  "von": "Richter",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -3900. Mit b: 1 von 3 gewonnen, Stand -1733. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "15|mein|gegnerLeer|wahl|mein:deck:58054262>wahl|mein:deck:5556499",
+  "von": "Richter",
+  "grund": "Mit a: 0 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -5300. Mit b: 2 von 3 gewonnen, Stand -700. Besser ist b.",
+  "datum": "2026-12-15"
+ },
+ {
+  "key": "11|mein|gegnerLeer|idle:spell_sets|mein:hand:41420027>idle:ep",
+  "von": "Richter (Frage des Schülers)",
+  "grund": "Mit a: 1 von 3 Welten gewonnen, Stand nach 2 Zügen im Mittel -4933. Mit b: 3 von 3 gewonnen, Stand 1300. Besser ist b.",
+  "datum": "2026-12-15"
  }
 ]
