@@ -89,6 +89,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     begründet seine Wahl), Richter (`judge.mjs`, spielt eine Frage in der echten Partie mit beiden Antworten aus). `train.mjs`:
     Lektionen, Warum-Fragen, eigenständiges Lernen, Prüfung mit Rating (`scripts/arena/rating.mjs`). Daten in `data/schule/`,
     Leopes Liste `unklarheiten.json` (Feld `korrektur` auf "a" oder "b" setzen). Test `scripts/schule/schule.test.mjs`.
+    Zusehen: `Lernen-zuschauen.bat` bzw. `scripts/schule/zuschauen.mjs` startet das Training und zeigt die Duelle vereinfacht in einem
+    kleinen Fenster (`zuschauen.html`, Port 8132); `live.mjs` zeichnet dafür auf, ohne das Lernen zu ändern (`live.test.mjs`).
 - `docs/duel-ui/`: Wunschbild des Nutzers für Look und Animationen (5D's-Nachtstadion, schräges Feld, LP-Ringe, Phasenleiste,
   Ansagen mit Hologramm und Sprechblase, Synchro-Ringe). `reference/duel-preview.html` im Browser öffnen (braucht Internet für die
   Schriften), `UI-SPEC.md` hat Maße, Farben und Abläufe, `EVENTS.md` die Ereignis-Schnittstelle. Nur Referenz, noch nicht umgesetzt.
