@@ -149,6 +149,17 @@ node --no-warnings scripts/schule/train.mjs --ordner /tmp/versuch ...           
 
 Weitere Schalter: `--decks frogOtk,blackwing`, `--richter 4` (Prüfungen je Partie), `--stichprobe 0.2`, `--selbstspiel` (Schüler gegen sich selbst, nur Richter).
 
+## Zusehen
+
+`Lernen-zuschauen.bat` doppelklicken (oder `node --no-warnings scripts/schule/zuschauen.mjs`). Das startet das Training Runde für
+Runde und öffnet ein kleines Fenster: oben der Lehrer, unten der Schüler, dazwischen die letzte Aktion, darunter, was der
+Schüler gerade gelernt hat und von wem, und die Siege gegen den Lehrer je Runde. „Immer vorne“ hält das Fenster über allen anderen (Edge, Chrome).
+
+- Das Training rechnet viel schneller, als man zusehen kann. Gezeigt wird darum immer ein ganzes Duell, danach das neueste.
+- Ohne Schalter lernt der echte Schüler weiter (`data/schule/` ändert sich nach jeder Runde). Mit `--neu` fängt ein Probe-Schüler
+  in `.data/schule-neu` bei null an; der echte bleibt unberührt.
+- Strg+C oder Schließen des schwarzen Fensters beendet das Training; die angefangene Runde geht verloren.
+
 ## Grenzen
 
 - Der Schüler ist ein lineares Modell über gehashte Merkmalspaare (Antwort × Lage). Klein und auf der CPU in Sekunden
