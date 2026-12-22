@@ -81,7 +81,7 @@ export function answer(p, step, name, ctx) {
 export const needed = (steps) => new Set(steps.flatMap((s) => (s.split(/:(.*)/s)[1] ?? '').split(';')).map((n) => n.split(/[#@]/)[0].trim()).filter((n) => n && n[0] !== '$' && n !== '-'));
 
 /** Kontext für answer() aus Sicht des Spielers own; spec liefert die eigenen Combo-Karten für $fremd. */
-export const context = (g, own, steps, spec) => ({ own, need: needed(steps), mine: new Set((spec?.karten ?? []).filter((k) => k.seite === 'me').map((k) => k.karte).concat('Fluff Token')), atk: (c) => (c.location === L.MZONE ? g.view()[c.controller].mz[c.sequence]?.attack ?? 0 : 0) });
+export const context = (g, own, steps, spec) => ({ own, need: needed(steps), mine: new Set((spec?.karten ?? []).filter((k) => k.seite === 'me').map((k) => k.karte).concat('Fluff Token')), atk: (c) => { const x = c.location === L.MZONE && g.view()[c.controller].mz[c.sequence]; return x && !(x.position & P.FACEDOWN) ? x.attack : 0; } }); // verdeckte Monster: ATK unbekannt
 
 /** Passt die Stellung zum Plan? deck = eigene Decklist ({ main: [codes] }), table = cardTable. Nur eigenes Wissen und offenes Brett. */
 export function ready(spec, g, own, deck, table) {

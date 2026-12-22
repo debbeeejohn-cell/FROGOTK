@@ -72,4 +72,13 @@ const watcher = (m, ctx, seat) => {
 };
 play(env, { deckA: 'blackwing', seed: 11, A: watcher, B: lehrer }).g.close();
 assert.equal(fixed, true);
+
+// Combo-Pläne: der Lehrer spielt sie mit Gigavise (auch gigaviseDamien) auf beiden Plätzen, nie mit anderen Decks, und begründet sie.
+for (const [dA, dB, k] of [['gigaviseDamien', 'frogOtk', 0], ['frogOtk', 'gigaviseDamien', 1]]) {
+  const cnt = [0, 0]; let why = null;
+  const w = (i) => (m, ctx, seat) => { const o = lehrer(m, ctx, seat); if (o.source === 'plan') { cnt[i] += 1; why ??= explain(env, m, ctx, o, null); } return o; };
+  play(env, { deckA: dA, deckB: dB, seed: 46, A: w(0), B: w(1) }).g.close();
+  assert.ok(cnt[k] > 0 && cnt[1 - k] === 0, `Plan-Züge ${cnt}`);
+  assert.ok(why.sicher && /Combo GC/.test(why.text), why.text);
+}
 console.log('all checks passed');

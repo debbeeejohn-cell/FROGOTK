@@ -1,9 +1,23 @@
-// Der Lehrer: der bisherige aktive Bot (js/decide.js botPlay, sonst die Standardantwort botAnswer), plus Korrekturen, die er
+// Der Lehrer: der bisherige aktive Bot (Combo-Pläne aus data/combos/<deck>.json über js/combo-plan.js, dann js/decide.js botPlay,
+// sonst die Standardantwort botAnswer), plus Korrekturen, die er
 // vom Richter oder von Leope bekommen hat (data/schule/korrekturen.json). Er kann jede seiner Entscheidungen begründen,
 // soweit seine Regeln eine Begründung haben. Eine Standardantwort hat keine: dann sagt er „weiß ich nicht“.
 import { botAnswer, M } from '../../js/duel-core.js';
 import { botPlay, mainCandidates } from '../../js/decide.js';
+import { comboHook } from '../../js/combo-plan.js';
 import { same, choices } from './student.mjs';
+import fs from 'node:fs';
+
+// gigaviseDamien spielt dieselbe Engine wie gigavise; alle Plan-Karten sind in beiden Listen.
+const PLAN_FILE = { gigaviseDamien: 'gigavise' };
+const combosOf = new Map();
+const combos = (deck) => {
+  if (!combosOf.has(deck)) {
+    const f = new URL(`../../data/combos/${PLAN_FILE[deck] ?? deck}.json`, import.meta.url);
+    combosOf.set(deck, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).combos : null);
+  }
+  return combosOf.get(deck);
+};
 
 // Kategorien von js/decide.js WEIGHTS.kind; innerhalb einer Kategorie verschiebt die Bewertung den Wert um höchstens ~300.
 const KINDS = [[4000, 'Zauber spielen'], [3000, 'Normalbeschwörung'], [2000, 'Spezialbeschwörung'], [1000, 'Monster-Effekt'], [500, 'Falle setzen'], [-Infinity, 'Battle Phase']];
@@ -22,11 +36,25 @@ export function fixKey(m, ctx, a, b) {
   return `${m.type}|${ctx.active === ctx.bot ? 'mein' : 'fremd'}|${foe ? 'gegnerMonster' : 'gegnerLeer'}|${desc(a)}>${desc(b)}`;
 }
 
-/** Lehrer-Entscheider mit Korrekturtabelle (Map fixKey → { von, grund }). Rückgabe { resp, source: 'regel'|'standard'|'korrektur', why }. */
-export function teacher(env, korrekturen = new Map()) {
+/** Lehrer-Entscheider mit Korrekturtabelle (Map fixKey → { von, grund }). Rückgabe { resp, source: 'plan'|'regel'|'standard'|'korrektur', why }.
+ *  plans: false = ohne Combo-Pläne (Vergleich). */
+export function teacher(env, korrekturen = new Map(), { plans = true } = {}) {
+  // Combo-Plan-Haken je Partie und Platz: an dem Objekt der Kette, das deckName selbst trägt (match.mjs: g bzw. der Spiegel),
+  // damit Hüllen wie Object.create(ctx) in train.mjs denselben Haken treffen.
+  const hooks = new WeakMap();
+  const plan = (m, ctx) => {
+    let o = ctx; while (o && !Object.hasOwn(o, 'deckName')) o = Object.getPrototypeOf(o);
+    if (!plans || !o) return null;
+    if (!hooks.has(o)) {
+      const list = combos(o.deckName); const log = [];
+      hooks.set(o, list && { log, hook: comboHook({ table: env.table, deck: env.deck(o.deckName), combos: list, log }) });
+    }
+    const h = hooks.get(o); const resp = h?.hook(m, ctx);
+    return resp ? { resp, source: 'plan', why: `Das ist ein Schritt meiner Combo ${h.log.findLast((l) => /Plan \S+/.test(l))?.match(/Plan (\S+)/)[1]}.` } : null;
+  };
   return (m, ctx) => {
-    const rule = botPlay(m, env.table, ctx);
-    const out = rule ? { resp: rule, source: 'regel' } : { resp: botAnswer(m, env.table, ctx), source: 'standard' };
+    const combo = plan(m, ctx); const rule = !combo && botPlay(m, env.table, ctx);
+    const out = combo ?? (rule ? { resp: rule, source: 'regel' } : { resp: botAnswer(m, env.table, ctx), source: 'standard' });
     if (!korrekturen.size) return out;
     const ch = choices(m, ctx.bot, env.table);
     const a = ch && !ch.multi && ch.list.find((x) => same(x.resp, out.resp));
@@ -43,7 +71,7 @@ export function teacher(env, korrekturen = new Map()) {
  * der Richter muss ran. Liest nur, ändert den Zustand nicht (mainCandidates ist rein).
  */
 export function explain(env, m, ctx, decided, b) {
-  if (decided.source === 'korrektur') return { sicher: true, text: decided.why };
+  if (decided.source === 'korrektur' || decided.source === 'plan') return { sicher: true, text: decided.why };
   if (decided.source === 'standard') return { sicher: false, text: 'Dafür habe ich keine Regel, ich nehme die Standardantwort.' };
   if (m.type === M.SELECT_IDLECMD) {
     const cands = mainCandidates(m, env.table, ctx);
