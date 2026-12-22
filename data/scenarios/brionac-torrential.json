@@ -1,0 +1,61 @@
+{
+  "szenarien": [
+    {
+      "id": "regel-brionac-entfernt-torrential-vor-der-beschwoerung", "art": "regel",
+      "beschreibung": "Brionac liegt schon offen auf dem Feld und schickt die gesetzte Torrential Tribute zurück auf die Hand. Brionacs Effekt ist keine Beschwörung, also darf Torrential darauf nicht antworten. Die danach beschworene Karte bleibt liegen.",
+      "quelle": "Engine-Verhalten (ProjectIgnis-Skripte c50321796, c53582587); Kartentexte data/cards.json: Torrential braucht eine Beschwörung als Auslöser. Kein Edison-Ruling. Hinweis: das Brionac-Skript erlaubt nur gegnerische Ziele (CLAUDE.md, bekannte Abweichung), hier ohne Folgen.",
+      "seed": [1, 1, 1, 1], "stopTurn": 2, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "me", "karte": "Brionac, Dragon of the Ice Barrier", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "me", "karte": "Bokoichi the Freightening Car", "ort": "hand", "platz": 0 },
+        { "seite": "me", "karte": "Bokoichi the Freightening Car", "ort": "hand", "platz": 1 },
+        { "seite": "bot", "karte": "Torrential Tribute", "ort": "st", "platz": 0, "lage": "verdeckt" }
+      ],
+      "ich": ["activate:Brionac, Dragon of the Ice Barrier", "summon:Bokoichi the Freightening Car", "ep"], "wahl": "Torrential Tribute",
+      "pruefung": [
+        { "typ": "zone", "seite": "bot", "ort": "hand", "karte": "Torrential Tribute" },
+        { "typ": "zone", "seite": "bot", "ort": "gy", "anzahl": 0 },
+        { "typ": "zone", "seite": "me", "ort": "mz", "karte": "Brionac, Dragon of the Ice Barrier" },
+        { "typ": "zone", "seite": "me", "ort": "mz", "karte": "Bokoichi the Freightening Car" }
+      ]
+    },
+    {
+      "id": "regel-torrential-antwortet-auf-brionac-synchro", "art": "regel",
+      "beschreibung": "Brionac umgeht Torrential Tribute nicht automatisch: Die Synchrobeschwörung von Brionac ist selbst eine Beschwörung. Der Bot aktiviert Torrential darauf, Brionac wird zerstört, bevor sein Effekt genutzt werden kann.",
+      "quelle": "Engine-Verhalten (ProjectIgnis-Skripte); Kartentext Torrential Tribute. Kein Edison-Ruling. Auftrag: Brionac-gegen-Torrential-Regressionstest.",
+      "seed": [1, 1, 1, 1], "stopTurn": 2, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "me", "karte": "Krebons", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "me", "karte": "Blackwing - Bora the Spear", "ort": "mz", "platz": 1, "lage": "offenAngriff" },
+        { "seite": "me", "karte": "Brionac, Dragon of the Ice Barrier", "ort": "extra", "platz": 0 },
+        { "seite": "me", "karte": "Bokoichi the Freightening Car", "ort": "hand", "platz": 0 },
+        { "seite": "bot", "karte": "Torrential Tribute", "ort": "st", "platz": 0, "lage": "verdeckt" }
+      ],
+      "ich": ["special:Brionac, Dragon of the Ice Barrier", "ep"],
+      "pruefung": [
+        { "typ": "zone", "seite": "bot", "ort": "gy", "karte": "Torrential Tribute" },
+        { "typ": "zone", "seite": "me", "ort": "gy", "karte": "Brionac, Dragon of the Ice Barrier" },
+        { "typ": "zone", "seite": "me", "ort": "mz", "anzahl": 0 },
+        { "typ": "zone", "seite": "me", "ort": "hand", "karte": "Bokoichi the Freightening Car" }
+      ]
+    },
+    {
+      "id": "regel-brionac-reihenfolge-zaehlt", "art": "regel",
+      "beschreibung": "Brionac liegt offen, aber zuerst wird ein Monster beschworen: Torrential Tribute antwortet auf diese Beschwörung und zerstört auch Brionac. Brionac kann darauf nicht antworten (Zündeffekt, kein Schnelleffekt). Die Reihenfolge entscheidet, nicht die Karte.",
+      "quelle": "Engine-Verhalten (ProjectIgnis-Skripte); Kartentexte. Kein Edison-Ruling.",
+      "seed": [1, 1, 1, 1], "stopTurn": 2, "lp": { "me": 8000, "bot": 8000 },
+      "karten": [
+        { "seite": "me", "karte": "Brionac, Dragon of the Ice Barrier", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+        { "seite": "me", "karte": "Bokoichi the Freightening Car", "ort": "hand", "platz": 0 },
+        { "seite": "me", "karte": "Bokoichi the Freightening Car", "ort": "hand", "platz": 1 },
+        { "seite": "bot", "karte": "Torrential Tribute", "ort": "st", "platz": 0, "lage": "verdeckt" }
+      ],
+      "ich": ["summon:Bokoichi the Freightening Car", "ep"],
+      "pruefung": [
+        { "typ": "zone", "seite": "bot", "ort": "gy", "karte": "Torrential Tribute" },
+        { "typ": "zone", "seite": "me", "ort": "gy", "karte": "Brionac, Dragon of the Ice Barrier" },
+        { "typ": "zone", "seite": "me", "ort": "mz", "anzahl": 0 }
+      ]
+    }
+  ]
+}

@@ -61,6 +61,10 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     (Schalter `advisor` in `POST /new`, Standard aus). Die Engine misst jede Aktion in Probewelten, Dimensionen und Grenzen
     stehen in `docs/ADVISOR.md`, Gewichte in `data/advisor-weights.json`. Vergleich: `scripts/advisor-eval.mjs`; Vergleichsbasis
     ist der Tag `bot-baseline` (`data/bot-baseline.json`).
+  - `js/combo/`: Combo Engine, dritte Bot-Variante (Schalter `combo` in `POST /new`, Standard aus). Probewelten spielen den laufenden
+    Zug nach, Mehrschritt-Suche über ganze Aktionen, Ziele, Muster (`data/combos/patterns.json`), Gewinnprüfung, Unterbrechungen,
+    Profile/Budgets in `data/combo-profiles.json`. Test `js/combo/combo.test.mjs`, `js/combo/world.test.mjs`. Werkzeuge
+    `scripts/combo-{analyzer,benchmark,cases,calibration}.mjs`. Stand, Messungen, offene Punkte: `docs/ai/COMBO_ENGINE_PROGRESS.md`.
   - `scripts/arena/`: Übungsumgebung. `watch.mjs` zeigt Bot gegen Bot live als ASCII-Brett
     (`node --no-warnings scripts/arena/watch.mjs frogOtk blackwing 7 advisor 400`: Deck A, Deck B, Seed, Variante B, ms je Schritt;
     Variante `bot-v0` = eingefrorener Bot aus Commit d84437b per git worktree unter `.arena/`, Liste `VERSIONS`),

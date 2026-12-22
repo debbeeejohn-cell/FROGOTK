@@ -1,0 +1,15 @@
+{
+  "beschreibung": "Beispiel für scripts/combo-analyzer.mjs: Blackwing-Hand gegen ein Feld mit einem offenen Dupe Frog und einer gesetzten Karte.",
+  "bot": "blackwing", "gegner": "frogOtk", "lp": { "me": 4000, "bot": 8000 },
+  "karten": [
+    { "seite": "bot", "karte": "Blackwing - Shura the Blue Flame", "ort": "hand" },
+    { "seite": "bot", "karte": "Blackwing - Bora the Spear", "ort": "hand" },
+    { "seite": "bot", "karte": "Black Whirlwind", "ort": "hand" },
+    { "seite": "bot", "karte": "Heavy Storm", "ort": "hand" },
+    { "seite": "bot", "karte": "Allure of Darkness", "ort": "hand" },
+    { "seite": "me", "karte": "Dupe Frog", "ort": "mz", "platz": 0, "lage": "offenAngriff" },
+    { "seite": "me", "karte": "Mirror Force", "ort": "st", "platz": 0, "lage": "verdeckt" },
+    { "seite": "me", "karte": "Treeborn Frog", "ort": "hand" },
+    { "seite": "me", "karte": "Swap Frog", "ort": "hand" }
+  ]
+}
