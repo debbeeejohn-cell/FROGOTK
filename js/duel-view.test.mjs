@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCore, cardTable, newGame, M, R, IDLE, PHASE, P } from './duel-core.js';
+
+import { EFFECTS, effectFor } from './duel-effects.js';
 import { actionsByCard, phaseButtons, phaseMenu, zoneCounts, sumState, key, PHASE_SHORT, PHASE_BANNER, animationSteps, animationPlan, lpRing, zoneKey, atkTotal } from './duel-view.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}`, import.meta.url)));
@@ -76,7 +78,7 @@ let step = animationSteps(h.events.slice(n), seen.lastPhase);
 assert.deepEqual(kinds(step), ['fly', 'show'], 'a summon: the card flies from the hand to the zone, then the summon show');
 assert.deepEqual(step.steps[0].from, { side: 'me', zone: 'hand', index: 0, down: true, pos: 'def' });
 assert.equal(step.steps[0].to.zone, 'mz');
-assert.deepEqual(step.steps[1], { kind: 'show', name: 'Swap Frog', atk: 1000, def: 500, pos: 'atk', side: 'me' });
+assert.deepEqual(step.steps[1], { kind: 'show', name: 'Swap Frog', atk: 1000, def: 500, pos: 'atk', side: 'me', zone: 'mz', index: 0 });
 assert.deepEqual(atkTotal(h.view()[h.me].mz), { attack: 1000, monsters: 1, defense: 0 }, 'the engine view: Swap Frog is 1000 ATK');
 n = h.events.length;
 h.respond({ type: R.SELECT_EFFECTYN, yes: true });
@@ -104,7 +106,7 @@ h.respond([...actionsByCard(h.prompt, table).values()].flat().find((a) => a.labe
 assert.equal(h.prompt.type, M.SELECT_CHAIN, 'the engine first offers a chain response to the attack declaration');
 h.respond({ type: R.SELECT_CHAIN, index: null });
 next = animationSteps(h.events.slice(n), seen.lastPhase);
-assert.deepEqual(next.steps, [{ kind: 'attack', from: { side: 'me', zone: 'mz', index: 0, down: false, pos: 'atk' }, to: null }, { kind: 'lp', change: 'damage', side: 'bot', amount: 1000, lp: 7000 }],
+assert.deepEqual(next.steps, [{ kind: 'attack', name: 'Swap Frog', from: { side: 'me', zone: 'mz', index: 0, down: false, pos: 'atk' }, to: null }, { kind: 'lp', change: 'damage', side: 'bot', amount: 1000, lp: 7000 }],
   'the attack: the attacker goes to the foe, then the damage; the Damage Step has no banner');
 assert.deepEqual(animationSteps([], 'Main-Phase 1'), { steps: [], lastPhase: 'Main-Phase 1' });
 
@@ -155,5 +157,32 @@ assert.deepEqual(lpRing(0), { ratio: 0, hue: 0 });
 assert.equal(lpRing(12000).ratio, 1);
 assert.equal(lpRing(-50).ratio, 0);
 for (const phase of Object.values(PHASE).filter((p) => p !== 'Damage Step')) assert.ok(PHASE_BANNER[phase], `banner text for ${phase}`);
+
+// Leuchteffekte: jede Karte der Decks hat einen Effekt für Angriff, Aktivierung und Beschwörung, jedes Rezept seine Dateien
+{
+  const info = (name) => { const c = json('cards.json').cards.find((x) => x.name === name); return { name, type: c.type, race: c.race, attribute: c.attribute }; };
+  assert.equal(effectFor({ kind: 'attack' }, info('Des Frog')), 'water');
+  assert.equal(effectFor({ kind: 'attack' }, info('Blackwing - Shura the Blue Flame')), 'feathers', 'the type goes before the attribute');
+  assert.equal(effectFor({ kind: 'attack' }, info('Goyo Guardian')), 'slash');
+  assert.equal(effectFor({ kind: 'chain' }, info('Pot of Avarice')), 'spell');
+  assert.equal(effectFor({ kind: 'chain' }, info('Heavy Storm')), 'wind');
+  assert.equal(effectFor({ kind: 'chain' }, info('Threatening Roar')), 'trap');
+  assert.equal(effectFor({ kind: 'chain' }, info('Jinzo')), 'dark');
+  assert.equal(effectFor({ kind: 'show' }, info('Goyo Guardian')), 'synchro');
+  assert.equal(effectFor({ kind: 'show' }, info('Swap Frog')), 'summon');
+  assert.equal(effectFor({ kind: 'fly', destroyed: true }), 'destroy');
+  assert.equal(effectFor({ kind: 'fly' }), null, 'a tribute does not explode');
+  assert.equal(effectFor({ kind: 'lp', change: 'pay' }), null);
+  assert.equal(effectFor({ kind: 'attack' }), 'slash', 'unknown attacker (token): a plain slash');
+  for (const { card } of Object.values(decks).flatMap((d) => [...d.main, ...(d.extra ?? [])])) {
+    assert.ok(EFFECTS[effectFor({ kind: 'chain' }, info(card))], `${card} has an effect`);
+  }
+  for (const { file } of Object.values(EFFECTS)) { // Verweise im .efk (UTF-16) müssen neben der Datei liegen, sonst lädt der Effekt nicht
+    const at = new URL(`../assets/effects/${file}`, import.meta.url);
+    const refs = fs.readFileSync(at).toString('latin1').replaceAll('\0', '').match(/(?:Texture|Parts|Model)\/[\w.-]+?\.(?:png|efkmat|efkmodel)/g) ?? [];
+    assert.ok(refs.length, `${file} names its textures`);
+    for (const ref of refs) assert.ok(fs.existsSync(new URL(ref, at)), `${file}: ${ref}`);
+  }
+}
 
 console.log('duel-view: all checks passed');

@@ -29,6 +29,9 @@ angenommen wird. Alle Karten tragen eine eindeutige `uid`.
 | `to_grave` | `p, card` | Friedhof +1, oberste Karte offen (`toGrave`) |
 | `win` | `p` | Banner „Spieler X gewinnt“ |
 
+Im Bot Duel (`g.events`) steht die Zerstörung als `destroyed: true` am `move`-Ereignis vom Feld in den Friedhof (Tribut und Material
+haben es nicht), und `attack` nennt den Angreifer in `name`. Daran hängen die Leuchteffekte (`js/duel-effects.js`).
+
 Beispiel, Zug 1 der Referenz:
 
 ```json

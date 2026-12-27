@@ -83,11 +83,11 @@ export function animationSteps(events, lastPhase = '') {
       if (text && text !== last) { steps.push({ kind: 'banner', text }); last = text; }
     } else if (e.type === 'damage' || e.type === 'pay' || e.type === 'heal') {
       steps.push({ kind: 'lp', change: e.type, side: e.side, amount: e.amount, lp: e.lp });
-    } else if (e.type === 'move') steps.push({ kind: 'fly', name: e.name, from: e.from, to: e.to });
+    } else if (e.type === 'move') steps.push({ kind: 'fly', name: e.name, from: e.from, to: e.to, ...(e.destroyed ? { destroyed: true } : {}) });
     else if (e.type === 'draw') steps.push({ kind: 'draw', side: e.side, count: e.count });
-    else if (e.type === 'summon' && !e.down) steps.push({ kind: 'show', name: e.name, atk: e.atk, def: e.def, pos: e.pos, side: e.side });
+    else if (e.type === 'summon' && !e.down) steps.push({ kind: 'show', name: e.name, atk: e.atk, def: e.def, pos: e.pos, side: e.side, zone: e.zone, index: e.index });
     else if (e.type === 'chain') steps.push({ kind: 'chain', name: e.name, link: e.link, side: e.side, zone: e.zone, index: e.index });
-    else if (e.type === 'attack') steps.push({ kind: 'attack', from: e.from, to: e.to });
+    else if (e.type === 'attack') steps.push({ kind: 'attack', name: e.name, from: e.from, to: e.to });
   }
   return { steps, lastPhase: last };
 }

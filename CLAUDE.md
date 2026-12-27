@@ -50,6 +50,10 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     wartet 0,7 s; am Ende steht das echte Endbrett. Läuft nur nach `answer()` (nicht bei Rückgängig, Start, Combo); währenddessen
     sind Eingaben gesperrt, ein Klick oder Escape überspringt. Respektiert „Animationen“ (`data-anim-mode`) und `prefers-reduced-motion` (die gelten nicht für die Web Animations API,
     deshalb prüft `speed()` sie selbst).
+  - `js/duel-effects.js`: Leuchteffekte mit Effekseer (`vendor/effekseer`, WebGL/WASM, MIT; Effekte in `assets/effects`, CC-0), neben den
+    Schritten von `js/duel-fx.js`: Angriff nach Typ/Eigenschaft, Zauber, Falle, Beschwörung, Synchro, Zerstörung, Schaden, einzelne Karten
+    in `BY_CARD`. Nur bei „Animationen an“; ohne WebGL oder auf zu langsamen Geräten entfallen sie. Vorschau aller Effekte:
+    `/docs/duel-ui/effekte.html`. Neue Effekte: `duel-env/.claude/skills/yugioh-duel-ui/EFFEKTE.md`.
   - `js/decide.js`: Entscheidungen des aktiven Bots (Merkmale, Score, Angriffsregel).
   - `js/guess.js`: Schätzung verdeckter Karten aus Decklist, offen gesehenen Karten, Zone und Setz-Tendenz
     (`data/set-tendencies.json`). Messung gegen die Engine: `node --no-warnings scripts/guess-eval.mjs`.

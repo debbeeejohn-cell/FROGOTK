@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duell-Effekte ansehen</title>
+    <!-- Vorschau aller Rezepte aus js/duel-effects.js. Server im Hauptordner starten, dann /docs/duel-ui/effekte.html öffnen. -->
+    <style>
+      body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 40%, #151b48, #05070d); color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+      nav { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
+      button { min-height: 44px; padding: 8px 16px; border: 1px solid #3a3f52; border-radius: 8px; background: #131828; color: inherit; font: inherit; cursor: pointer; }
+      .card { position: fixed; left: 50%; top: 55%; width: 84px; height: 118px; margin: -59px 0 0 -42px; border: 1px solid #c9a24c; border-radius: 6px; background: #2a2440; transform: perspective(1000px) rotateX(40deg); }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+      canvas[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Effekte"></nav>
+    <div class="card"></div>
+    <canvas hidden></canvas>
+    <script type="module">
+      import { EFFECTS, createEffects } from '../../js/duel-effects.js';
+      const glow = createEffects(document.querySelector('canvas'));
+      const nav = document.querySelector('nav');
+      const box = document.querySelector('.card').getBoundingClientRect();
+      const show = (name) => { glow.stop(); glow.play(name, box.left + box.width / 2, box.top + box.height / 2, 118); };
+      nav.textContent = 'Lädt …';
+      await glow.preload();
+      nav.replaceChildren(...Object.keys(EFFECTS).map((name) => Object.assign(document.createElement('button'), { type: 'button', textContent: name, onclick: () => show(name) })));
+    </script>
+  </body>
+</html>

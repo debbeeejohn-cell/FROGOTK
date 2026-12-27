@@ -41,7 +41,7 @@ export async function initDuel(root) {
     extra: codes((deck.extra || []).flatMap((c) => Array(c.count).fill(c.card)))
   });
 
-  root.innerHTML = '<div class="dl-main"></div><dialog class="dl-dialog" data-prompt aria-labelledby="dlPromptTitle"></dialog><dialog class="dl-dialog" data-pile aria-labelledby="dlPileTitle"></dialog><div class="dl-fx" aria-hidden="true"></div>';
+  root.innerHTML = '<div class="dl-main"></div><dialog class="dl-dialog" data-prompt aria-labelledby="dlPromptTitle"></dialog><dialog class="dl-dialog" data-pile aria-labelledby="dlPileTitle"></dialog><canvas class="dl-glow" aria-hidden="true" hidden></canvas><div class="dl-fx" aria-hidden="true"></div>';
   const main = root.querySelector('.dl-main');
   const promptDlg = root.querySelector('[data-prompt]');
   const pileDlg = root.querySelector('[data-pile]');
@@ -355,7 +355,7 @@ export async function initDuel(root) {
   const snapshot = () => ({ view: g.view(), lp: { ...g.lp }, turn: g.turn, active: g.active, phase: g.phase });
 
   const cardFace = (cardName) => (idOf.has(cardName) ? face(idOf.get(cardName)) : `<span>${esc(cardName)}</span>`); // Bild oder Name, für die Geister
-  const meta = (cardName) => { const code = idOf.get(cardName); const c = byId.get(code); return { code, level: c?.level, img: !!c?.img && !missing.has(code) }; };
+  const meta = (cardName) => { const code = idOf.get(cardName); const c = byId.get(code); return { code, name: cardName, type: c?.type, race: c?.race, attribute: c?.attribute, level: c?.level, img: !!c?.img && !missing.has(code) }; };
   const cardPoses = () => new Map([...main.querySelectorAll('.dl-board .dl-card[data-key]')].map((el) => [el.dataset.key, { def: el.classList.contains('def'), label: el.getAttribute('aria-label') }]));
   /** Wechselt dieselbe Karte auf ihrem Platz den Modus (Angriff ↔ Verteidigung), dreht sie sich per Übergang, statt zu springen. */
   function turnCards(before) {
@@ -380,7 +380,7 @@ export async function initDuel(root) {
     if (plans) opts.plans = () => comboHook({ table, deck: opts.bot, combos: plans });
     duelDeck = deckId; duelSetup = chosen; answers = []; redo = []; sel = null; status = '';
     try { g = newGame(opts); } catch (error) { g = null; status = error.message; }
-    if (g) syncPhase();
+    if (g) { syncPhase(); fx.preload(); }
     openHand = g ? g.view()[g.me].hand.map((c) => name(c.code)) : [];
   }
 

@@ -8,6 +8,7 @@ description: Gibt den verbindlichen Look und die Animationen des Duell-Simulator
 Der Simulator soll genau so aussehen und sich so bewegen wie die Referenz in
 `reference/duel-preview.html`. Diese Datei ist die Wahrheit für Look und Timing.
 `UI-SPEC.md` beschreibt sie in Zahlen, `EVENTS.md` beschreibt die Schnittstelle zur Spiellogik.
+`EFFEKTE.md` beschreibt die Leuchteffekte (Effekseer) für Angriffe, Zauber, Fallen und Beschwörungen.
 
 ## Vorgehen
 
@@ -24,7 +25,8 @@ Der Simulator soll genau so aussehen und sich so bewegen wie die Referenz in
 4. **Am Stack des Projekts bleiben.** Web-Projekt: die Referenz-Funktionen (`summon`, `synchroFx`,
    `say`, `flipTrap`, `trappedAttack` …) übernehmen und an die Ereignis-Queue hängen.
    Godot/Unity: den Abschnitt „Umsetzung je Engine“ in `UI-SPEC.md` befolgen.
-5. **Prüfen durch Vergleich.** Dieselbe Szene im Simulator und in der Referenz abspielen und
+5. **Leuchteffekte aus Effekseer nehmen**, nicht selbst zeichnen: Zuordnung, Einbau und neue Effekte stehen in `EFFEKTE.md`.
+6. **Prüfen durch Vergleich.** Dieselbe Szene im Simulator und in der Referenz abspielen und
    Screenshots an denselben Momenten nebeneinanderlegen: Ruhebild, Synchro-Ringe mit Sternen,
    aufgeklappte Falle, Zoom auf getroffenen Spieler. Abweichungen benennen, nicht verschweigen.
 

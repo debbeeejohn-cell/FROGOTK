@@ -121,12 +121,17 @@ for (let i = 0; i < 8 && g.prompt.type !== M.SELECT_IDLECMD; i += 1) {
 }
 assert.ok(g.view()[g.me].gy.some((c) => name(c) === 'Dupe Frog'));
 assert.ok(!asked.includes(M.SELECT_EFFECTYN), 'tributed for cost: timing missed, no search offered');
+const toGrave = () => g.events.filter((e) => e.type === 'move' && e.name === 'Dupe Frog' && e.from.zone === 'mz' && e.to.zone === 'gy');
+assert.deepEqual(toGrave().map((e) => !!e.destroyed), [false], 'a tribute is no destruction');
 
 g = start({ botPlays: true, hand: [id.get('Dupe Frog')], preset: { monsters: [id.get('Cyber Dragon')] } });
 g.respond(pickIdle('summons', IDLE.SELECT_SUMMON, 'Dupe Frog'));
 g.respond({ type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
 while (g.prompt?.type === M.SELECT_CHAIN) g.respond({ type: R.SELECT_CHAIN, index: null });
 assert.equal(g.prompt.type, M.SELECT_EFFECTYN, 'destroyed by battle: search is offered');
+assert.deepEqual(toGrave().map((e) => !!e.destroyed), [true], 'the move event says so, for the animation');
+const attacker = g.events.find((e) => e.type === 'attack').name;
+assert.ok(attacker && g.log.some((l) => l.startsWith(`Bot: ${attacker} greift an`)), 'the attack event names the attacker');
 assert.equal(table.name(g.prompt.code), 'Dupe Frog');
 
 // Teacher: reviews my turn when it ends
