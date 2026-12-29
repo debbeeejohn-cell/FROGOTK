@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCore, cardTable, newGame, M, R, IDLE, PHASE, P } from './duel-core.js';
 
-import { EFFECTS, effectFor } from './duel-effects.js';
+import { EFFECTS, SHOTS, STRIKES, effectFor } from './duel-effects.js';
 import { actionsByCard, phaseButtons, phaseMenu, zoneCounts, sumState, key, PHASE_SHORT, PHASE_BANNER, animationSteps, animationPlan, lpRing, zoneKey, atkTotal } from './duel-view.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}`, import.meta.url)));
@@ -110,6 +110,14 @@ assert.deepEqual(next.steps, [{ kind: 'attack', name: 'Swap Frog', from: { side:
   'the attack: the attacker goes to the foe, then the damage; the Damage Step has no banner');
 assert.deepEqual(animationSteps([], 'Main-Phase 1'), { steps: [], lastPhase: 'Main-Phase 1' });
 
+// Karten mit eigener Inszenierung: was sie vom Feld nehmen, ist EIN Schritt; bei allen anderen fliegt jede Karte einzeln
+{
+  const from = (index) => ({ side: 'bot', zone: 'st', index }); const to = { side: 'bot', zone: 'gy', index: 0 }; const source = { side: 'me', zone: 'st', index: 0 };
+  const moves = (by) => [0, 1].map((i) => ({ type: 'move', name: `Falle ${i}`, from: from(i), to, destroyed: true, by, source }));
+  assert.deepEqual(animationSteps(moves('Heavy Storm')).steps, [{ kind: 'strike', by: 'Heavy Storm', source, cards: [{ name: 'Falle 0', from: from(0) }, { name: 'Falle 1', from: from(1) }] }]);
+  assert.deepEqual(animationSteps(moves('Giant Trunade')).steps.map((s) => s.kind), ['fly', 'fly']);
+}
+
 // Zuordnung Ereignis -> Element: Spielerindex, Ort, Platz
 assert.equal(zoneKey({ side: 'me', zone: 'mz', index: 2 }, 0, 1), '0:4:2');
 assert.equal(zoneKey({ side: 'bot', zone: 'st', index: 1 }, 0, 1), '1:8:1');
@@ -162,13 +170,16 @@ for (const phase of Object.values(PHASE).filter((p) => p !== 'Damage Step')) ass
 {
   const info = (name) => { const c = json('cards.json').cards.find((x) => x.name === name); return { name, type: c.type, race: c.race, attribute: c.attribute }; };
   assert.equal(effectFor({ kind: 'attack' }, info('Des Frog')), 'water');
-  assert.equal(effectFor({ kind: 'attack' }, info('Blackwing - Shura the Blue Flame')), 'feathers', 'the type goes before the attribute');
-  assert.equal(effectFor({ kind: 'attack' }, info('Goyo Guardian')), 'slash');
+  assert.equal(effectFor({ kind: 'attack' }, info('Blackwing - Shura the Blue Flame')), 'feathers', 'Blackwings keep their feathers');
+  assert.equal(effectFor({ kind: 'attack' }, info('Goyo Guardian')), 'earth', 'the attribute decides, not the type');
   assert.equal(effectFor({ kind: 'chain' }, info('Pot of Avarice')), 'spell');
-  assert.equal(effectFor({ kind: 'chain' }, info('Heavy Storm')), 'wind');
+  assert.equal(effectFor({ kind: 'chain' }, info('Heavy Storm')), 'spell', 'the storm itself comes when it resolves');
+  assert.equal(effectFor({ kind: 'chain' }, info('Giant Trunade')), 'wind');
   assert.equal(effectFor({ kind: 'chain' }, info('Threatening Roar')), 'trap');
   assert.equal(effectFor({ kind: 'chain' }, info('Jinzo')), 'dark');
   assert.equal(effectFor({ kind: 'show' }, info('Goyo Guardian')), 'synchro');
+  for (const shot of Object.values(SHOTS)) assert.ok(EFFECTS[shot], `shot ${shot} has a recipe`);
+  for (const card of Object.keys(STRIKES)) assert.ok(info(card), `${card} is a real card name`);
   assert.equal(effectFor({ kind: 'show' }, info('Swap Frog')), 'summon');
   assert.equal(effectFor({ kind: 'fly', destroyed: true }), 'destroy');
   assert.equal(effectFor({ kind: 'fly' }), null, 'a tribute does not explode');

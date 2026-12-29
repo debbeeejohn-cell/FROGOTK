@@ -1,6 +1,7 @@
 // Bot Duel, reine Hilfen ohne DOM (testbar in Node): was die Engine anbietet, als Aktionen je Karte, Phasenmenü, Zonenzahlen, Summenregel.
 // js/duel.js zeichnet damit das Brett und die Menüs; die Engine bleibt die einzige Regel-Quelle.
 import { M, R, IDLE, BATTLE, L, P } from './duel-core.js';
+import { STRIKES } from './duel-effects.js';
 
 export const key = (c) => `${c.controller}:${c.location}:${c.sequence}`;
 
@@ -71,6 +72,7 @@ export const PHASE_BANNER = { 'Draw Phase': 'Draw-Phase', 'Standby Phase': 'Stan
  *   show    Beschwörung eines offenen Monsters: Vollbild mit Wappen
  *   chain   Effekt-Aktivierung mit Kettennummer
  *   attack  Angriff auf ein Monster (to) oder direkt (null)
+ *   strike  Karten, die eine Karte mit eigener Inszenierung (STRIKES) vom Feld nimmt: alle zusammen in einem Schritt
  *   lp      LP-Änderung
  * `lastPhase` ist der zuletzt gezeigte Banner-Text; das Ergebnis liefert den neuen.
  */
@@ -83,6 +85,10 @@ export function animationSteps(events, lastPhase = '') {
       if (text && text !== last) { steps.push({ kind: 'banner', text }); last = text; }
     } else if (e.type === 'damage' || e.type === 'pay' || e.type === 'heal') {
       steps.push({ kind: 'lp', change: e.type, side: e.side, amount: e.amount, lp: e.lp });
+    } else if (e.type === 'move' && STRIKES[e.by]) {
+      const card = { name: e.name, from: e.from };
+      if (steps.at(-1)?.by === e.by) steps.at(-1).cards.push(card);
+      else steps.push({ kind: 'strike', by: e.by, source: e.source, cards: [card] });
     } else if (e.type === 'move') steps.push({ kind: 'fly', name: e.name, from: e.from, to: e.to, ...(e.destroyed ? { destroyed: true } : {}) });
     else if (e.type === 'draw') steps.push({ kind: 'draw', side: e.side, count: e.count });
     else if (e.type === 'summon' && !e.down) steps.push({ kind: 'show', name: e.name, atk: e.atk, def: e.def, pos: e.pos, side: e.side, zone: e.zone, index: e.index });

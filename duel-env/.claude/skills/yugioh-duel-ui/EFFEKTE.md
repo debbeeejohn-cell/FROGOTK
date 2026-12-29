@@ -8,12 +8,13 @@ Server im Hauptordner starten (`python -m http.server 8130`), dann `http://local
 
 | Moment | Effekt | Ort |
 |---|---|---|
-| Angriff | nach Typ: Geflügeltes Ungeheuer `feathers`, Donner `thunder`, Krieger und Ungeheuer-Krieger `slash`; sonst nach Eigenschaft: `fire`, `water`, `wind`, `earth`, `light`, `dark` | Ziel, beim Einschlag |
+| Angriff | nach Eigenschaft: `fire`, `water`, `wind`, `earth`, `light`, `dark`; Blackwings `feathers`, Spielmarken `slash` | Ziel, beim Einschlag; bei Feuer, Wasser und Finsternis fliegt vorher ein Geschoss (`SHOTS`) |
 | Zauber aktiviert | `spell` (türkis) | hinter der großen Karte |
 | Falle aktiviert | `trap` (violetter Blitz) | hinter der großen Karte |
 | Monstereffekt | wie beim Angriff | hinter der großen Karte |
-| Einzelne Karten | `BY_CARD`, z. B. Heavy Storm `wind`, Torrential Tribute `water`, Mirror Force `light`, Icarus Attack `feathers` | hinter der großen Karte |
+| Einzelne Karten | `BY_CARD`, z. B. Giant Trunade `wind`, Torrential Tribute `water`, Mirror Force `light`, Icarus Attack `feathers` | hinter der großen Karte |
 | Beschwörung / Synchro und Fusion | `summon` / `synchro` | Zone, nach der Show |
+| Karte mit eigener Inszenierung (`STRIKES`) | Schwerer Sturm, Mystischer Raum-Taifun, Dark Armed Dragon, Judgment Dragon | ganzes Feld, beim Auflösen statt der Einzelflüge |
 | Zerstörung (`destroyed: true`) | `destroy` | alte Zone der Karte |
 | Kampf- und Effektschaden | `damage` | LP-Kreis |
 
@@ -28,6 +29,10 @@ Server im Hauptordner starten (`python -m http.server 8130`), dann `http://local
 ## Karte oder Effekt ändern
 
 - Andere Wirkung für eine Karte: eine Zeile in `BY_CARD` (`js/duel-effects.js`).
+- Eigene Inszenierung: Karte in `STRIKES` eintragen und die Szene in `strikes` (`js/duel-fx.js`) schreiben. Sie bekommt alle Karten,
+  die diese Karte beim Auflösen vom Feld nimmt (`by` am Ereignis `move`), ihren eigenen Platz und ihren Friedhof. Unterbrochene Effekte
+  nehmen nichts vom Feld und zeigen deshalb keine Szene. Bausteine: `light` (Effekt, der sich bewegen lässt), `shoot`, `lift`, `shake`.
+- Farbe eines Effekts: `tint` im Rezept färbt helle Effekte ein.
 - Größe, Tempo, Ausschnitt: das Rezept in `EFFECTS` (`size` in Kartenhöhen, `start`/`end` in Bildern zu 1/60 s, `speed`).
 - `node --no-warnings js/duel-view.test.mjs` prüft Zuordnung und fehlende Texturen.
 

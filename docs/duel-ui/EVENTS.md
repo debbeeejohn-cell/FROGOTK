@@ -50,3 +50,5 @@ tatsächliche Aktion nie auseinanderlaufen.
 
 Hinweis: In der Referenz ist der Schadens-Ablauf (`damage`) im aktuellen Szenario nicht verbaut,
 weil Spiegelkraft keinen Schaden macht. Die Choreografie steht in `UI-SPEC.md` Abschnitt 6.
+Nimmt eine Karte beim Auflösen ihrer Kette etwas vom Feld, trägt das `move`-Ereignis zusätzlich `by` (Name dieser Karte) und `source`
+(ihr Platz bei der Aktivierung). Kosten, Tribute und die benutzte Zauberkarte selbst haben kein `by`.

@@ -134,6 +134,34 @@ const attacker = g.events.find((e) => e.type === 'attack').name;
 assert.ok(attacker && g.log.some((l) => l.startsWith(`Bot: ${attacker} greift an`)), 'the attack event names the attacker');
 assert.equal(table.name(g.prompt.code), 'Dupe Frog');
 
+// What a resolving card removes from the field names that card (by, source), for its own staging; a cost, a tribute and the used spell itself do not
+{
+  const put = (side, card, location, sequence, position) => ({ side, code: id.get(card), location, sequence, position });
+  const d = start({ hand: [], start: { lp: { me: 8000, bot: 8000 }, cards: [
+    put('me', 'Heavy Storm', L.HAND, 0, P.FACEDOWN), put('me', 'Mystical Space Typhoon', L.HAND, 1, P.FACEDOWN),
+    put('me', 'Dark Armed Dragon', L.MZONE, 2, P.FACEUP_ATTACK), put('me', 'Jinzo', L.GRAVE, 0, P.FACEUP_ATTACK),
+    put('bot', 'Cyber Dragon', L.MZONE, 1, P.FACEUP_ATTACK),
+    put('bot', 'Mirror Force', L.SZONE, 0, P.FACEDOWN), put('bot', 'Bottomless Trap Hole', L.SZONE, 1, P.FACEDOWN), put('bot', 'Icarus Attack', L.SZONE, 3, P.FACEDOWN),
+    ...['me', 'bot'].flatMap((side) => [0, 1, 2].map(() => put(side, 'Cyber Dragon', L.DECK, 0, P.FACEDOWN_DEFENSE))) // sonst verliert man beim Ziehen
+  ] } });
+  const use = (card) => {
+    const n = d.events.length;
+    d.respond({ type: R.SELECT_IDLECMD, action: IDLE.SELECT_ACTIVATE, index: d.prompt.activates.findIndex((c) => name(c) === card) });
+    for (let i = 0; i < 9 && d.prompt.type !== M.SELECT_IDLECMD; i += 1) {
+      const foe = d.prompt.selects?.findIndex((c) => c.controller === d.bot);
+      d.respond(d.prompt.type === M.SELECT_CARD ? { type: R.SELECT_CARD, indicies: [Math.max(0, foe)] } : { type: R.SELECT_CHAIN, index: null });
+    }
+    const moves = d.events.slice(n).filter((e) => e.type === 'move');
+    assert.ok(moves.length > moves.filter((e) => e.by).length, `${card}: the cost or the spell itself has no "by"`);
+    return moves.filter((e) => e.by).map((e) => [e.by, e.source.zone, e.from.side, e.from.zone, e.from.index, !!e.destroyed]);
+  };
+  assert.deepEqual(use('Dark Armed Dragon'), [['Dark Armed Dragon', 'mz', 'bot', 'mz', 1, true]]);
+  assert.deepEqual(use('Mystical Space Typhoon').map((e) => [e[0], ...e.slice(2)]), [['Mystical Space Typhoon', 'bot', 'st', 0, true]]);
+  assert.deepEqual(use('Heavy Storm').map((e) => [e[0], ...e.slice(2)]), [1, 3].map((i) => ['Heavy Storm', 'bot', 'st', i, true]));
+  assert.deepEqual(d.errors, []);
+  d.close();
+}
+
 // Teacher: reviews my turn when it ends
 const endTurn = { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null };
 g = start();

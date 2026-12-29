@@ -4,29 +4,93 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Duell-Effekte ansehen</title>
-    <!-- Vorschau aller Rezepte aus js/duel-effects.js. Server im Hauptordner starten, dann /docs/duel-ui/effekte.html öffnen. -->
+    <!-- Vorschau der Angriffe, Inszenierungen und Einzeleffekte auf einem Probefeld, gespielt vom echten js/duel-fx.js.
+         Server im Hauptordner starten, dann /docs/duel-ui/effekte.html öffnen. -->
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/duel.css" />
     <style>
-      body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 40%, #151b48, #05070d); color: #fff; font: 16px/1.5 system-ui, sans-serif; }
-      nav { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
-      button { min-height: 44px; padding: 8px 16px; border: 1px solid #3a3f52; border-radius: 8px; background: #131828; color: inherit; font: inherit; cursor: pointer; }
-      .card { position: fixed; left: 50%; top: 55%; width: 84px; height: 118px; margin: -59px 0 0 -42px; border: 1px solid #c9a24c; border-radius: 6px; background: #2a2440; transform: perspective(1000px) rotateX(40deg); }
-      canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
-      canvas[hidden] { display: none; }
+      body { margin: 0; padding: 16px; background: #05070d; color: #fff; }
+      main { display: grid; grid-template-columns: minmax(240px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+      nav h2 { margin: 12px 0 8px; font-size: 1rem; }
+      nav div { display: flex; flex-wrap: wrap; gap: 8px; }
+      nav button { min-height: 44px; padding: 8px 14px; border: 1px solid #3a3f52; border-radius: 8px; background: #131828; color: inherit; font: inherit; cursor: pointer; }
+      .dl-mat { display: block; }
+      .dl-stage { margin: -4% 0; }
+      .dl-handrow, .dl-hand { min-height: 24px; }
+      .dl-card span { font-size: 0.6rem; overflow-wrap: anywhere; }
+      @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
-    <nav aria-label="Effekte"></nav>
-    <div class="card"></div>
-    <canvas hidden></canvas>
+    <main>
+      <nav aria-label="Effekte">Lädt …</nav>
+      <section class="dl-mat">
+        <div class="dl-handrow"></div>
+        <div class="dl-stage"><div class="dl-board"></div></div>
+        <div class="dl-hand"></div>
+      </section>
+    </main>
+    <div class="dl-fx" aria-hidden="true"></div>
+    <canvas class="dl-glow" aria-hidden="true" hidden></canvas>
     <script type="module">
-      import { EFFECTS, createEffects } from '../../js/duel-effects.js';
-      const glow = createEffects(document.querySelector('canvas'));
+      import { EFFECTS, STRIKES } from '../../js/duel-effects.js';
+      import { createFx } from '../../js/duel-fx.js';
+
+      const board = document.querySelector('.dl-board');
       const nav = document.querySelector('nav');
-      const box = document.querySelector('.card').getBoundingClientRect();
-      const show = (name) => { glow.stop(); glow.play(name, box.left + box.width / 2, box.top + box.height / 2, 118); };
-      nav.textContent = 'Lädt …';
-      await glow.preload();
-      nav.replaceChildren(...Object.keys(EFFECTS).map((name) => Object.assign(document.createElement('button'), { type: 'button', textContent: name, onclick: () => show(name) })));
+      const canvas = document.querySelector('.dl-glow');
+      const fx = createFx(document.body);
+      const card = (label) => `<div class="dl-card"><span>${label}</span></div>`;
+
+      /** Probefeld: Spieler 0 unten, Spieler 1 oben; mine = Karte in meiner mittleren Monsterzone. */
+      function draw(mine) {
+        const cells = [];
+        const cell = (row, col, z, html) => cells.push(`<div class="dl-cell" style="grid-row:${row};grid-column:${col}"><div class="dl-slot${html ? '' : ' empty'}" data-z="${z}">${html}</div></div>`);
+        for (let i = 0; i < 5; i += 1) {
+          cell(1, 6 - i, `1:8:${i}`, i % 2 ? '' : '<div class="dl-card down"></div>');
+          cell(2, 6 - i, `1:4:${i}`, i === 2 || i === 4 ? card('Gegner-Monster') : '');
+          cell(4, 2 + i, `0:4:${i}`, i === 2 ? card(mine) : '');
+          cell(5, 2 + i, `0:8:${i}`, i === 1 || i === 3 ? '<div class="dl-card down"></div>' : '');
+        }
+        cell(2, 1, '1:gy', ''); cell(4, 7, '0:gy', card('Friedhof'));
+        board.innerHTML = cells.join('');
+      }
+      const place = (side, zone, index) => ({ side, zone, index });
+      const context = (attribute) => ({ lpBefore: {}, lpAfter: {}, me: 0, bot: 1, cardFace: (name) => `<span>${name}</span>`, meta: (name) => ({ name, type: 'Effect Monster', attribute }) });
+      async function scene(mine, step, attribute) {
+        fx.skip();
+        await new Promise((done) => { setTimeout(done, 50); });
+        draw(mine); fx.start();
+        await fx.play([step], context(attribute));
+        setTimeout(() => { if (!fx.busy()) draw(mine); }, 900);
+      }
+      const attack = (name, attribute) => scene(name, { kind: 'attack', name, from: place('me', 'mz', 2), to: place('bot', 'mz', 2) }, attribute);
+      const backrow = [...[0, 2, 4].map((i) => place('bot', 'st', i)), ...[1, 3].map((i) => place('me', 'st', i))];
+      const removed = {
+        'Heavy Storm': backrow, 'Mystical Space Typhoon': [place('bot', 'st', 2)], 'Dark Armed Dragon': [place('bot', 'mz', 4)],
+        'Judgment Dragon': [...backrow, place('bot', 'mz', 2), place('bot', 'mz', 4)]
+      };
+      const strike = (by) => scene(by.includes('Dragon') ? by : 'Mein Monster', { kind: 'strike', by, source: by.includes('Dragon') ? place('me', 'mz', 2) : place('me', 'st', 0), cards: removed[by].map((from) => ({ name: null, from })) });
+      function effect(name) {
+        fx.skip(); draw('Mein Monster');
+        const box = board.getBoundingClientRect();
+        canvas.style.clipPath = '';
+        fx.glow.play(name, box.left + box.width / 2, box.top + box.height / 2, 93);
+      }
+
+      const group = (title, buttons) => {
+        const row = document.createElement('div');
+        row.append(...buttons.map(([textContent, onclick]) => Object.assign(document.createElement('button'), { type: 'button', textContent, onclick })));
+        return [Object.assign(document.createElement('h2'), { textContent: title }), row];
+      };
+      draw('Mein Monster');
+      await fx.glow.preload();
+      const kinds = { Feuer: 'FIRE', Wasser: 'WATER', Erde: 'EARTH', Wind: 'WIND', Licht: 'LIGHT', Finsternis: 'DARK' };
+      nav.replaceChildren(
+        ...group('Karten', Object.keys(STRIKES).map((by) => [by, () => strike(by)])),
+        ...group('Angriffe', [...Object.entries(kinds).map(([label, attribute]) => [label, () => attack(label, attribute)]), ['Blackwing', () => attack('Blackwing', 'DARK')]]),
+        ...group('Einzelne Effekte', Object.keys(EFFECTS).map((name) => [name, () => effect(name)]))
+      );
     </script>
   </body>
 </html>

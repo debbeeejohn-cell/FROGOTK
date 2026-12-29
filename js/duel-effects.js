@@ -4,15 +4,16 @@
 
 /**
  * Rezepte: file (assets/effects), unit = Durchmesser des Effekts in seinen eigenen Einheiten, size = gewünschter Durchmesser in
- * Kartenhöhen, start = so viele Bilder überspringen (Vorlauf, greller Anfangsblitz), end = letztes Bild, speed = Tempo.
+ * Kartenhöhen, start = so viele Bilder überspringen (Vorlauf, greller Anfangsblitz), end = letztes Bild, speed = Tempo,
+ * tint = Farbe [r, g, b], die den Effekt einfärbt.
  */
 export const EFFECTS = {
   fire: { file: 'AndrewFM01/fire.efk', unit: 10, size: 2.4, start: 0, end: 60, speed: 0.8 },
   water: { file: 'NextSoft01/MagicWater.efk', unit: 11, size: 2, start: 25, end: 130, speed: 1.6 },
   wind: { file: 'NextSoft01/MagicTornade.efk', unit: 11, size: 2.2, start: 14, end: 110, speed: 1.4 },
-  earth: { file: 'Pierre01/HolySandstorm.efk', unit: 24, size: 1.5, start: 92, end: 170, speed: 1.3 },
+  earth: { file: 'Pierre01/HolySandstorm.efk', unit: 24, size: 1.5, start: 92, end: 150, speed: 1.3 },
   light: { file: 'Pierre02/Benediction.efk', unit: 14, size: 0.9, start: 34, end: 120, speed: 1.3 },
-  dark: { file: 'Pierre02/BloodLance.efk', unit: 14, size: 1.8, start: 8, end: 60, speed: 1 },
+  dark: { file: 'Pierre01/SonicBoom.efk', unit: 18, size: 1.7, start: 24, end: 90, speed: 1.2, tint: [150, 60, 255] },
   thunder: { file: 'NextSoft01/MagicThunder.efk', unit: 9, size: 1.6, start: 0, end: 60, speed: 1 },
   feathers: { file: 'Pierre02/FeatherBomb.efk', unit: 20, size: 1.5, start: 8, end: 110, speed: 1.3 },
   slash: { file: 'NextSoft01/Sword2.efk', unit: 6, size: 1.8, start: 8, end: 60, speed: 1 },
@@ -21,23 +22,36 @@ export const EFFECTS = {
   summon: { file: 'Tktk03/Light.efk', unit: 9, size: 1.8, start: 66, end: 200, speed: 1.6 },
   synchro: { file: 'NextSoft01/MagicHeal2.efk', unit: 10, size: 2.4, start: 40, end: 160, speed: 1.4 },
   destroy: { file: 'Tktk03/ToonHit.efk', unit: 9, size: 1.7, start: 12, end: 70, speed: 1 },
-  damage: { file: 'AndrewFM01/hit_eff.efk', unit: 7, size: 1.6, start: 0, end: 40, speed: 0.6 }
+  damage: { file: 'AndrewFM01/hit_eff.efk', unit: 7, size: 1.6, start: 0, end: 40, speed: 0.6 },
+  // Geschosse und Teile der Inszenierungen (SHOTS, STRIKES)
+  fireball: { file: 'Pierre02/FireBall.efk', unit: 6, size: 1, start: 30, end: 120, speed: 1 },
+  waterball: { file: 'NextSoft01/MagicWater.efk', unit: 6, size: 1, start: 14, end: 60, speed: 0.8 },
+  shadow: { file: 'Pierre01/PhantasmMeteor_Single.efk', unit: 6, size: 1, start: 60, end: 180, speed: 1.4, tint: [170, 80, 255] },
+  blade: { file: 'NextSoft01/Sword2.efk', unit: 6, size: 2.6, start: 8, end: 60, speed: 1, tint: [190, 70, 255] },
+  storm: { file: 'NextSoft01/MagicTornade.efk', unit: 11, size: 5, start: 14, end: 200, speed: 1.4 },
+  typhoon: { file: 'NextSoft01/MagicTornade.efk', unit: 11, size: 1.9, start: 14, end: 110, speed: 2.2, tint: [120, 170, 255] },
+  sun: { file: 'Pierre02/Benediction.efk', unit: 14, size: 1.8, start: 34, end: 190, speed: 1 }
 };
 
-// Karten, deren Name ein eigenes Bild verlangt; alle anderen richten sich nach Kartenart, Typ und Eigenschaft.
+/** Karten mit eigener Inszenierung (js/duel-fx.js): was sie vom Feld nehmen, verschwindet gemeinsam statt Karte für Karte. */
+export const STRIKES = { 'Heavy Storm': 'storm', 'Mystical Space Typhoon': 'typhoon', 'Dark Armed Dragon': 'darkblade', 'Judgment Dragon': 'judgment' };
+
+/** Angriffe, bei denen erst ein Geschoss zum Ziel fliegt; die übrigen Eigenschaften treffen beim Zusammenstoß. */
+export const SHOTS = { fire: 'fireball', water: 'waterball', dark: 'shadow' };
+
+// Karten, deren Name ein eigenes Bild verlangt; alle anderen richten sich nach Kartenart und Eigenschaft.
 const BY_CARD = {
-  'Heavy Storm': 'wind', 'Giant Trunade': 'wind', 'Mystical Space Typhoon': 'wind', 'Dust Tornado': 'wind',
+  'Giant Trunade': 'wind', 'Dust Tornado': 'wind',
   'Icarus Attack': 'feathers', 'Black Whirlwind': 'feathers',
   'Torrential Tribute': 'water', Salvage: 'water', 'Moray of Greed': 'water',
   'Lightning Vortex': 'thunder', 'Raigeki Break': 'thunder',
   'Mirror Force': 'light', 'Starlight Road': 'light', 'Solemn Judgment': 'light',
   Fissure: 'earth', 'Bottomless Trap Hole': 'dark', 'Allure of Darkness': 'dark', 'Deck Devastation Virus': 'dark'
 };
-const BY_RACE = { 'Winged Beast': 'feathers', Thunder: 'thunder', Warrior: 'slash', 'Beast-Warrior': 'slash' };
 const BY_ATTRIBUTE = { FIRE: 'fire', WATER: 'water', WIND: 'wind', EARTH: 'earth', LIGHT: 'light', DARK: 'dark' };
-const monster = (info) => BY_RACE[info.race] ?? BY_ATTRIBUTE[info.attribute] ?? null;
+const monster = (info) => (info.name?.startsWith('Blackwing') ? 'feathers' : BY_ATTRIBUTE[info.attribute] ?? null); // Blackwings haben ihr eigenes Bild
 
-/** Name des Effekts zu einem Animationsschritt (animationSteps) oder null. info: Kartendaten { name, type, race, attribute } der handelnden Karte. */
+/** Name des Effekts zu einem Animationsschritt (animationSteps) oder null. info: Kartendaten { name, type, attribute } der handelnden Karte. */
 export function effectFor(step, info = {}) {
   switch (step.kind) {
     case 'attack': return monster(info) ?? 'slash';
@@ -111,24 +125,31 @@ export function createEffects(canvas, base = new URL('../', import.meta.url)) {
     requestAnimationFrame(frame);
   }
 
+  /** Fensterpunkt → Welt, die Kamera-Drehung zurückgerechnet. */
+  function world(x, y) {
+    const py = (innerHeight / 2 - y) / PX;
+    return [(x - innerWidth / 2) / PX, py * Math.cos(PITCH), -py * Math.sin(PITCH)];
+  }
+
   return {
     preload: () => (ready ??= load().catch((error) => { console.warn('Effekseer:', error); })),
-    /** Spielt den Effekt `name` am Fensterpunkt (x, y); card = Kartenhöhe in Pixeln, behind = hinter den fliegenden Karten. */
+    /** Spielt den Effekt `name` am Fensterpunkt (x, y); card = Kartenhöhe in Pixeln, behind = hinter den fliegenden Karten.
+     * Ergebnis: { move(x, y), stop() } für wandernde Effekte oder null. */
     play(name, x, y, card, behind = false) {
       const effect = context && loaded.get(name);
-      if (!effect) return false;
+      if (!effect) return null;
       fit();
       canvas.classList.toggle('behind', behind);
-      const { unit, size, start, end, speed } = EFFECTS[name];
-      const [px, py] = [(x - innerWidth / 2) / PX, (innerHeight / 2 - y) / PX];
-      const handle = context.play(effect, px, py * Math.cos(PITCH), -py * Math.sin(PITCH)); // Kamera-Drehung zurückgerechnet
+      const { unit, size, start, end, speed, tint } = EFFECTS[name];
+      const handle = context.play(effect, ...world(x, y));
       const scale = card * size / PX / unit;
       handle.setScale(scale, scale, scale);
       handle.setSpeed(speed);
+      if (tint) handle.setAllColor(...tint, 255);
       if (start) handle.setFrame(start);
       active.add({ handle, speed, left: end - start });
       if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); }
-      return true;
+      return { move: (toX, toY) => { if (handle.exists) handle.setLocation(...world(toX, toY)); }, stop: () => handle.stop() };
     },
     /** Beendet alles sofort (Überspringen, neues Duell). */
     stop() { if (context) { context.stopAll(); active.clear(); } }
