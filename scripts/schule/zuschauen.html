@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Bot lernt</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #12161f; color: #e8ebf2; font: 14px/1.4 system-ui, sans-serif; padding: 12px; }
+  #app { display: flex; flex-direction: column; gap: 10px; max-width: 460px; margin: 0 auto; }
+  .leise { color: #a3acbf; font-size: 13px; }
+  .seite { display: flex; flex-direction: column; gap: 6px; }
+  .kopf { display: flex; justify-content: space-between; gap: 8px; }
+  .kopf b.dran::after { content: ' (am Zug)'; font-weight: 400; color: #a3acbf; }
+  .lp { height: 8px; background: #2a3142; border-radius: 4px; overflow: hidden; }
+  .lp i { display: block; height: 100%; background: #5b9bf0; transition: width .4s; }
+  #l .lp i { background: #e0705f; }
+  .mon { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .mon div { height: 56px; border-radius: 6px; background: #1a2030; padding: 4px; font-size: 11px; line-height: 1.2; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+  .mon .da { background: #35425f; }
+  .mon .zu { background: #4a3a2c; }
+  .mon span { overflow: hidden; max-height: 26px; overflow-wrap: anywhere; }
+  #tut { min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; }
+  #lern { min-height: 140px; padding: 10px; border-radius: 8px; background: #1a2030; }
+  #lern.neu { background: #1f3b2f; }
+  #lern.offen { background: #3f3520; }
+  .knoepfe { display: flex; gap: 8px; }
+  button { flex: 1; min-height: 44px; padding: 8px; border: 1px solid #46506a; border-radius: 8px; background: #232b3d; color: inherit; font: inherit; cursor: pointer; }
+  button:hover { background: #2e384f; }
+  button:focus-visible { outline: 2px solid #8bb8ff; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .lp i { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <p class="leise" id="kopf">Das Training startet, gleich kommt das erste Duell …</p>
+  <div id="duell" hidden>
+    <div class="seite" id="l"><div class="kopf"><b>Lehrer</b><span></span></div><div class="lp"><i></i></div><div class="mon"></div></div>
+    <p id="tut"></p>
+    <div class="seite" id="s"><div class="mon"></div><div class="lp"><i></i></div><div class="kopf"><b>Schüler</b><span></span></div></div>
+  </div>
+  <div id="lern"><b></b><p></p></div>
+  <p class="leise" id="bilanz"></p>
+  <p class="leise" id="quote"></p>
+  <div class="knoepfe"><button id="pause">Pause</button><button id="neu">Neuestes Duell</button><button id="oben" hidden>Immer vorne</button></div>
+</div>
+<script>
+const $ = (id) => app.querySelector('#' + id); // über app, damit es auch im „Immer vorne“-Fenster gilt
+const app = document.getElementById('app');
+const ART = { lektion: 'Übt mit dem Lehrer', allein: 'Probiert allein', pruefung: 'Prüfung' };
+const TITEL = { lehrer: 'Vom Lehrer gelernt', richter: 'Durch Ausprobieren gelernt', selbst: 'Selbst herausgefunden', offen: 'Offene Frage' };
+const DECK = { frogOtk: 'Frog OTK', gigavise: 'Gigavise', gigaviseDamien: 'Gigavise (Damien)', jinzoOtk: 'Jinzo OTK', jinzoOtkCyberdueler: 'Jinzo OTK (Cyberdueler)', blackwing: 'Blackwing', blackwingLotario: 'Blackwing (Lotario)' };
+let win = window; // Fenster, dessen Uhr läuft: das „Immer vorne“-Fenster, solange es offen ist (verdeckte Fenster bremst der Browser)
+let d = null; let i = 0; let pause = false; let uhr = null; let gelernt = 0; let richtig = 0;
+
+function seite(el, name, f, lp, dran) {
+  el.querySelector('b').textContent = name;
+  el.querySelector('b').className = dran ? 'dran' : '';
+  el.querySelector('span').textContent = `${lp} LP · ${f.hand} Hand · ${f.zf} Zauber/Fallen`;
+  el.querySelector('i').style.width = `${Math.max(0, Math.min(100, lp / 80))}%`;
+  el.querySelector('.mon').replaceChildren(...f.mon.slice(0, 5).map((m) => {
+    const box = document.createElement('div');
+    if (m) {
+      box.className = m.zu ? 'zu' : 'da'; box.title = m.name;
+      const n = document.createElement('span'); n.textContent = m.name.replace(/^Blackwing - /, '');
+      const a = document.createElement('b'); a.textContent = m.zu ? 'verdeckt' : m.def ? 'Verteid.' : m.atk;
+      box.append(n, a);
+    }
+    return box;
+  }));
+}
+
+const kurz = (t) => t.replaceAll(' (Hand)', ''); // „aus der Hand“ ist der Normalfall
+
+function lernBox(titel, text, art = '') {
+  $('lern').className = art; $('lern').querySelector('b').textContent = titel; $('lern').querySelector('p').textContent = text;
+}
+
+/** Ein Bild zeigen, Rückgabe: wie lange (ms). */
+function zeige() {
+  const b = d.bilder[i]; const s = d.ich; const l = 1 - s;
+  $('duell').hidden = false;
+  $('kopf').textContent = `${ART[d.art]} · Runde ${d.runde} · Duell ${d.partie} von ${d.von} · ${DECK[d.deck] ?? d.deck} · Zug ${b.zug}`;
+  seite($('l'), 'Lehrer', b.feld[l], b.lp[l], b.dran === l); seite($('s'), 'Schüler', b.feld[s], b.lp[s], b.dran === s);
+  if (i === d.bilder.length - 1) {
+    $('tut').textContent = d.sieg === null ? 'Kein Sieger' : d.sieg ? 'Der Schüler gewinnt' : 'Der Lehrer gewinnt';
+    return 4000;
+  }
+  $('tut').textContent = kurz(`${b.wer === s ? 'Schüler' : 'Lehrer'}: ${b.tut}`);
+  if (!b.lern) return 1000;
+  if (b.lern.art === 'richtig') { richtig += 1; bilanz(); return 1000; }
+  if (b.lern.art !== 'offen') gelernt += 1;
+  lernBox(TITEL[b.lern.art], kurz(b.lern.text), b.lern.art === 'offen' ? 'offen' : 'neu'); bilanz();
+  return 4500;
+}
+function bilanz() {
+  $('bilanz').textContent = d.art === 'pruefung' ? 'In der Prüfung lernt er nicht, hier wird nur gemessen.'
+    : `In diesem Duell: ${gelernt} Mal etwas gelernt${d.art === 'lektion' ? `, ${richtig} Mal sicher wie der Lehrer gespielt` : ''}.`;
+}
+
+async function hole() {
+  try {
+    const st = await (await fetch('/stand')).json();
+    $('quote').textContent = st.verlauf.length ? `Siege gegen den Lehrer je Runde: ${st.verlauf.map((r) => `${r.quote} %`).join(' → ')}` : 'Siege gegen den Lehrer: erst nach der ersten Runde bekannt.';
+    if (st.fehler) { $('kopf').textContent = st.fehler; return false; }
+    if (!st.duell || st.duell.id === d?.id) return false;
+    d = st.duell; i = 0; gelernt = 0; richtig = 0;
+    lernBox('Was er gerade lernt', d.art === 'pruefung' ? 'Prüfung: Er zeigt, was er kann.' : 'Noch nichts Neues in diesem Duell.'); bilanz();
+    return true;
+  } catch { $('kopf').textContent = 'Das Training läuft nicht mehr. Starte „Lernen-zuschauen“ neu.'; return false; }
+}
+
+const warte = (ms) => { win.clearTimeout(uhr); uhr = win.setTimeout(weiter, ms); };
+async function weiter() {
+  if (pause) return;
+  if (d && i < d.bilder.length) { const ms = zeige(); i += 1; warte(ms); return; }
+  warte(await hole() ? 0 : 1000);
+}
+
+$('pause').onclick = () => { pause = !pause; $('pause').textContent = pause ? 'Weiter' : 'Pause'; if (pause) win.clearTimeout(uhr); else warte(0); };
+$('neu').onclick = () => { if (d) i = d.bilder.length; if (pause) $('pause').click(); else warte(0); };
+if ('documentPictureInPicture' in window) { // Chrome und Edge: kleines Fenster, das über allen anderen bleibt
+  $('oben').hidden = false;
+  $('oben').onclick = async () => {
+    if (win !== window) { win.close(); return; }
+    const oben = await documentPictureInPicture.requestWindow({ width: 400, height: 600 });
+    win.clearTimeout(uhr); win = oben;
+    oben.document.head.append(document.querySelector('style').cloneNode(true)); oben.document.body.append(app);
+    $('oben').textContent = 'Zurück';
+    oben.addEventListener('pagehide', () => { win = window; document.body.append(app); $('oben').textContent = 'Immer vorne'; if (!pause) warte(0); });
+    if (!pause) warte(0);
+  };
+}
+weiter();
+</script>
+</body>
+</html>

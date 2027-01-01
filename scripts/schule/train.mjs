@@ -23,6 +23,7 @@ import { Student, observe, choices, same } from './student.mjs';
 import { teacher, explain, fixKey, desc } from './teacher.mjs';
 import { judge } from './judge.mjs';
 import { play } from './match.mjs';
+import { recorder } from './live.mjs';
 
 let DIR = new URL('../../data/schule/', import.meta.url);
 const file = (name) => new URL(name, DIR);
@@ -88,6 +89,7 @@ export async function main(argv = process.argv.slice(2)) {
     selbstspiel: { type: 'boolean', default: false }
   } });
   if (a.ordner) DIR = new URL(`file://${a.ordner.replace(/\/?$/, '/')}`); // Versuche außerhalb von data/schule
+  fs.mkdirSync(DIR, { recursive: true });
   const env = await setup();
   const decks = a.decks.split(',');
   // Gewichte gepackt (gzip), sonst wären es mehrere MB Text
@@ -157,43 +159,46 @@ export async function main(argv = process.argv.slice(2)) {
     const ti = ch.list.findIndex((x) => same(x.resp, t.resp));
     if (ch.multi || ti < 0) return { target: null };
     const order = scored.map((x, i) => [x.p, i]).sort((x, y) => y[0] - x[0]).map(([, i]) => i);
-    if (order[0] === ti && scored[ti].p >= 0.6) return { target: ti, weight: 1 }; // einig und sicher: keine Frage nötig
+    if (order[0] === ti && scored[ti].p >= 0.6) return { target: ti, weight: 1, live: { art: 'richtig' } }; // einig und sicher: keine Frage nötig
     const bi = order[0] !== ti ? order[0] : order[1]; // „Warum a (Lehrer) und nicht b (mein Favorit bzw. meine zweite Wahl)?“
     if (desc(ch.list[ti]) === desc(ch.list[bi])) return { target: ti, weight: 1 }; // gleiche Karte am gleichen Ort: kein Unterschied
     stats.fragen += 1;
     const answer = explain(env, m, shadow, t, ch.list[bi].resp);
+    const [ta, tb] = [label(env, m, ch.list[ti]), label(env, m, ch.list[bi])]; // für das Zuschauer-Fenster (live.mjs)
+    const vomLehrer = { art: 'lehrer', text: `${order[0] === ti ? 'War unsicher' : `Wollte „${tb}“`}. Lehrer: lieber „${ta}“.${answer.sicher ? ` ${answer.text}` : ''}` };
     if (answer.sicher) stats.lehrerSicher += 1; else stats.lehrerWeissNicht += 1;
     const check = budget.n > 0 && (!answer.sicher || rand() < Number(a.stichprobe));
-    if (!check) return { target: ti, weight: answer.sicher ? 1 : 0.3 }; // ungeprüft ohne Begründung: nur leise lernen
+    if (!check) return { target: ti, weight: answer.sicher ? 1 : 0.3, live: vomLehrer }; // ungeprüft ohne Begründung: nur leise lernen
     budget.n -= 1; stats.richterGeprueft += 1;
     const verdict = judge(env, { ...game, trace }, trace.length, seat, ch.list[ti].resp, ch.list[bi].resp, lehrer);
     if (verdict.ungueltig) { stats.richterUngueltig += 1; return { target: null }; } // Engine-Fehler: weder lernen noch Unklarheit
-    if (verdict.besser === 'a') return { target: ti, weight: 2 };
+    if (verdict.besser === 'a') return { target: ti, weight: 2, live: { art: 'richter', text: `Ausprobiert: „${ta}“ ist besser als „${tb}“. Der Lehrer hatte recht.` } };
     if (verdict.besser === 'b') { // Richter weiß es besser: er antwortet beiden
       if (answer.sicher) stats.unfug += 1; else stats.richterAntwort += 1;
       addKorrektur(fixKey(m, ctx, ch.list[ti], ch.list[bi]), 'Richter', verdict.text);
-      return { target: bi, weight: 2 };
+      return { target: bi, weight: 2, live: { art: 'richter', text: `Ausprobiert: „${tb}“ ist besser als „${ta}“. Der Lehrer lag falsch.` } };
     }
-    if (answer.sicher) return { target: ti, weight: 1 };
+    if (answer.sicher) return { target: ti, weight: 1, live: vomLehrer };
     unklarheit(q, ti, bi, answer, verdict);
-    return { target: null };
+    return { target: null, live: { art: 'offen', text: `„${ta}“ oder „${tb}“? Weiß keiner. Kommt auf Leopes Liste.` } };
   }
 
   /** Eigenständig: der Schüler fragt den Richter direkt nach seinen zwei besten Antworten, ohne Lehrer. */
   function selbst({ m, ctx, seat, trace, ch, scored, game, budget }) {
-    if (ch.multi || budget.n <= 0) return;
+    if (ch.multi || budget.n <= 0) return undefined;
     const order = scored.map((x, i) => [x.p, i]).sort((x, y) => y[0] - x[0]);
-    if (order[0][0] > 0.8) return; // sicher genug
+    if (order[0][0] > 0.8) return undefined; // sicher genug
     budget.n -= 1; stats.eigenstaendig += 1;
     const [i, j] = [order[0][1], order[1][1]];
-    if (desc(ch.list[i]) === desc(ch.list[j])) return;
+    if (desc(ch.list[i]) === desc(ch.list[j])) return undefined;
     const v = judge(env, { ...game, trace }, trace.length, seat, ch.list[i].resp, ch.list[j].resp, lehrer);
-    if (!v.klar) return;
+    if (!v.klar) return undefined;
     const [want, other] = v.besser === 'a' ? [i, j] : [j, i];
     stu.learn(scored, scored.map((_, k) => (k === want ? 1 : 0)), 2);
     // Hätte der Lehrer hier die schlechtere genommen, lernt er mit: der Schüler hat ihm etwas beigebracht.
     const t = lehrer(m, notes(ctx), seat);
     if (same(t.resp, ch.list[other].resp)) addKorrektur(fixKey(m, ctx, ch.list[other], ch.list[want]), 'Richter (Frage des Schülers)', v.text);
+    return { art: 'selbst', text: `Selbst ausprobiert: „${label(env, m, ch.list[want])}“ ist besser als „${label(env, m, ch.list[other])}“.` };
   }
 
   const seedOf = (k) => 100000 + verlauf.length * 1000 + k;
@@ -204,15 +209,18 @@ export async function main(argv = process.argv.slice(2)) {
       const deck = decks[k % decks.length]; const seed = seedOf(r * 100 + k); const game = { deckA: deck, deckB: deck, seed };
       const budget = { n: Number(a.richter) };
       const alone = a.selbstspiel || (verlauf.length + r > 0 && k % 2 === 1);
+      const rec = recorder(env, label, { art: alone ? 'allein' : 'lektion', runde: verlauf.length + 1, partie: k + 1, von: Number(a.lektionen), deck });
       const me = studentPlayer(env, stu, { temp: 1, rand, onAsk: (q) => {
-        if (alone) return selbst({ ...q, game, budget });
-        const { target, weight } = frage({ ...q, game, budget });
+        if (alone) { const live = selbst({ ...q, game, budget }); if (live) rec?.lern(live); return; }
+        const { target, weight, live } = frage({ ...q, game, budget });
+        if (live) rec?.lern(live);
         if (target === null || target === undefined) return;
         stats.lektionen += 1;
         q.scored.length && stu.learn(q.scored, q.scored.map((_, i) => (i === target ? 1 : 0)), weight);
       } });
       // --selbstspiel: Schüler gegen sich selbst, gelernt wird nur über den Richter (keine Lektionen des Lehrers)
-      const r1 = a.selbstspiel ? play(env, { ...game, A: me, B: me }) : k % 4 < 2 ? play(env, { ...game, A: me, B: lehrer }) : play(env, { ...game, A: lehrer, B: me });
+      const r1 = a.selbstspiel ? play(env, { ...game, A: me, B: me, onDecision: rec?.onDecision }) : k % 4 < 2 ? play(env, { ...game, A: me, B: lehrer, onDecision: rec?.onDecision }) : play(env, { ...game, A: lehrer, B: me, onDecision: rec?.onDecision });
+      await rec?.ende(r1, a.selbstspiel || k % 4 < 2 ? 'A' : 'B');
       r1.g?.close(); if (r1.failure) { stats.fehler += 1; if (stats.fehler === 1) console.error(r1.failure); }
     }
     // 3. Prüfung
@@ -223,7 +231,9 @@ export async function main(argv = process.argv.slice(2)) {
         const exam = studentPlayer(env, stu, { rand: seededRandom([BigInt(s), 99n, 0n, 0n]) }); // gleicher Zufall in jeder Runde
         const matches = [['schueler', exam, 'lehrer', lehrer], ['lehrer', lehrer, 'lehrer-v0', lehrer0], ...(neu.size ? [['probe', lehrerProbe, 'lehrer', lehrer]] : [])];
         for (const [name, x, other, y] of matches) {
-          const sides = [play(env, { deckA: deck, seed: s, A: x, B: y }), play(env, { deckA: deck, seed: s, A: y, B: x })];
+          const recs = [0, 1].map(() => (name === 'schueler' ? recorder(env, label, { art: 'pruefung', runde: verlauf.length + 1, partie: decks.indexOf(deck) * Number(a.pruefung) + s, von: decks.length * Number(a.pruefung), deck }) : null));
+          const sides = [play(env, { deckA: deck, seed: s, A: x, B: y, onDecision: recs[0]?.onDecision }), play(env, { deckA: deck, seed: s, A: y, B: x, onDecision: recs[1]?.onDecision })];
+          await recs[0]?.ende(sides[0], 'A'); await recs[1]?.ende(sides[1], 'B');
           sides.forEach((p) => { p.g?.close(); if (p.failure) stats.fehler += 1; });
           pairs[name].push([sides[0].winner === 'A', sides[1].winner === 'B'], [sides[0].winner === 'B', sides[1].winner === 'A']);
           if (name !== 'probe') sides.forEach((p, i) => games.push({ deckA: 'edison', deckB: 'edison', botA: i ? other : name, botB: i ? name : other, winner: p.winner }));
