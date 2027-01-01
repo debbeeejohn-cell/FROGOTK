@@ -29,6 +29,9 @@ angenommen wird. Alle Karten tragen eine eindeutige `uid`.
 | `to_grave` | `p, card` | Friedhof +1, oberste Karte offen (`toGrave`) |
 | `win` | `p` | Banner „Spieler X gewinnt“ |
 
+Im Bot Duel (`g.events`) steht die Zerstörung als `destroyed: true` am `move`-Ereignis vom Feld in den Friedhof (Tribut und Material
+haben es nicht), und `attack` nennt den Angreifer in `name`. Daran hängen die Leuchteffekte (`js/duel-effects.js`).
+
 Beispiel, Zug 1 der Referenz:
 
 ```json
@@ -47,3 +50,5 @@ tatsächliche Aktion nie auseinanderlaufen.
 
 Hinweis: In der Referenz ist der Schadens-Ablauf (`damage`) im aktuellen Szenario nicht verbaut,
 weil Spiegelkraft keinen Schaden macht. Die Choreografie steht in `UI-SPEC.md` Abschnitt 6.
+Nimmt eine Karte beim Auflösen ihrer Kette etwas vom Feld, trägt das `move`-Ereignis zusätzlich `by` (Name dieser Karte) und `source`
+(ihr Platz bei der Aktivierung). Kosten, Tribute und die benutzte Zauberkarte selbst haben kein `by`.

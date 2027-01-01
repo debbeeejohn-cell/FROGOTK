@@ -172,6 +172,10 @@
 
 /* Animationsebene: Phasen-Banner und schwebende LP-Zahlen (js/duel-fx.js) */
 .dl-fx { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+/* Leuchteffekte (js/duel-effects.js): schwarzer Grund ist durch „screen“ unsichtbar; „behind“ = hinter fliegenden Karten und Aktivierung */
+.dl-glow { position: fixed; inset: 0; z-index: 31; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.dl-glow.behind { z-index: 29; }
+.dl-glow[hidden] { display: none; }
 .dl-banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 10px 28px; border: 2px solid #f2cc59; border-radius: 8px; background: rgba(13, 18, 41, 0.94); color: #ffeb99; font-size: 2rem; font-weight: 800; white-space: nowrap; }
 .dl-pop { position: absolute; font-size: 1.7rem; font-weight: 800; white-space: nowrap; text-shadow: -2px 0 #000, 2px 0 #000, 0 -2px #000, 0 2px #000; }
 /* wandernde Karten: Geister in der Ebene (Friedhof bläulich, Verbannt violett getönt, kein Leuchten) */
@@ -185,6 +189,9 @@
 .dl-hero .face { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; backface-visibility: hidden; }
 .dl-hero .face.back { transform: rotateY(180deg); }
 .dl-link { position: absolute; z-index: 2; top: -14px; left: -14px; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid #f2cc59; border-radius: 50%; background: #0b0d14; color: #ffeb99; font-weight: 800; }
+/* Judgment Dragon: Feld dunkel, Lichtsäulen */
+.dl-dim { position: absolute; border-radius: 8px; background: rgba(4, 3, 16, 0.72); }
+.dl-pillar { position: absolute; background: linear-gradient(90deg, transparent, #ffd873 25%, #fffbe6 50%, #ffd873 75%, transparent); mix-blend-mode: screen; }
 .dl-ringfx { position: absolute; width: 60px; height: 60px; border: 3px solid #f2cc59; border-radius: 50%; }
 /* Beschwörungs-Show (Vorlage summon_show.gd): Blende mit Sternen, Kartenausschnitt, Name, rundes ATK/DEF-Wappen mit Stufe */
 .dl-show {

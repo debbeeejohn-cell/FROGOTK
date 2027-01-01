@@ -185,19 +185,31 @@ export function newGame(opts) {
   const isPublic = (c) => c.location & (L.GRAVE | L.REMOVED) || (c.location & L.ONFIELD && !(c.position & P.FACEDOWN));
   const isMine = (c) => c.controller === ME && c.location & (L.HAND | L.ONFIELD | L.EXTRA);
   const known = (m) => [m.from, m.to].some((c) => isPublic(c) || isMine(c));
+  // The wrapper drops the reason of a move, so ask the engine for the card in the graveyard. Tribute, material and cost are no destruction.
+  const REASON_DESTROY = 1;
+  const destroyed = (m) => {
+    if (!(m.from.location & L.ONFIELD) || m.to.location !== L.GRAVE) return false;
+    const c = lib.duelQuery(h, { flags: Q.CODE | Q.REASON, controller: m.to.controller, location: L.GRAVE, sequence: m.to.sequence });
+    return c?.code === m.card && !!(c.reason & REASON_DESTROY);
+  };
   const stats = (code) => ({ atk: table.data.get(code)?.attack ?? 0, def: table.data.get(code)?.defense ?? 0 });
   const summonEvent = (kind) => (m) => ({ type: 'summon', kind, name: named(m.code), ...stats(m.code), ...at(m) });
   const lpEvent = (type) => (m) => ({ type, side: side(m.player), amount: m.amount, lp: g.lp[m.player] });
+  // While a chain link resolves: its card, so that whatever leaves the field then can say what removed it.
+  const links = {}; let solving = null;
+  const takenBy = (m) => (solving && m.from.location & L.ONFIELD && !(m.to.location & L.ONFIELD) ? { by: solving.name, source: solving.source } : {});
   const EVENT = {
     [M.NEW_TURN]: (m) => ({ type: 'turn', side: side(m.player), turn: g.turn }),
     [M.NEW_PHASE]: (m) => ({ type: 'phase', phase: PHASE[m.phase] }),
     [M.DRAW]: (m) => ({ type: 'draw', side: side(m.player), count: m.drawn.length }),
     [M.SUMMONING]: summonEvent('normal'), [M.SPSUMMONING]: summonEvent('special'), [M.FLIPSUMMONING]: summonEvent('flip'),
     [M.SET]: (m) => ({ type: 'set', name: m.controller === ME && m.code ? named(m.code) : null, ...at(m) }),
-    [M.CHAINING]: (m) => ({ type: 'chain', name: named(m.code), link: m.chain_size, ...at(m) }),
+    [M.CHAINING]: (m) => { links[m.chain_size] = { name: named(m.code), source: at(m) }; return { type: 'chain', name: named(m.code), link: m.chain_size, ...at(m) }; },
+    [M.CHAIN_SOLVING]: (m) => { solving = links[m.chain_size]; },
+    [M.CHAIN_SOLVED]: () => { solving = null; },
     [M.CHAIN_NEGATED]: (m) => ({ type: 'negate', link: m.chain_size }),
-    [M.MOVE]: (m) => ({ type: 'move', name: known(m) ? named(m.card) : null, from: at(m.from), to: at(m.to) }),
-    [M.ATTACK]: (m) => ({ type: 'attack', from: at(m.card), to: m.target ? at(m.target) : null }),
+    [M.MOVE]: (m) => ({ type: 'move', name: known(m) ? named(m.card) : null, from: at(m.from), to: at(m.to), ...(destroyed(m) ? { destroyed: true } : {}), ...takenBy(m) }),
+    [M.ATTACK]: (m) => ({ type: 'attack', name: named(g.view()[m.card.controller].mz[m.card.sequence]?.code), from: at(m.card), to: m.target ? at(m.target) : null }),
     [M.DAMAGE]: lpEvent('damage'), [M.PAY_LPCOST]: lpEvent('pay'), [M.RECOVER]: lpEvent('heal'),
     [M.WIN]: (m) => ({ type: 'win', side: m.player === ME ? 'me' : m.player === BOT ? 'bot' : 'draw' })
   };

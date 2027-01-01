@@ -3,9 +3,10 @@
 // ersetzt das Feld bei jeder Antwort. Das Feld zeigt dabei schon den Endzustand; die Karten am Ziel bleiben bis zur Landung unsichtbar.
 // Der Aufrufer sperrt währenddessen die Eingaben; skip() beendet alles sofort.
 import { lpRing, zoneKey } from './duel-view.js';
+import { createEffects, effectFor, SHOTS, STRIKES } from './duel-effects.js';
 
 // ms bei vollem Tempo: Banner (ein, halten, aus), LP-Zählen, schwebende Zahl, Flug, Aktivierung (groß, halten, aus), Angriff (hin, zurück), Show, Wackeln
-const MS = { banner: [100, 350, 120], lp: 600, pop: 1000, fly: 250, chain: [300, 600, 200], attack: [200, 300], show: [150, 700, 200], shake: 260 };
+const MS = { banner: [100, 350, 120], lp: 600, pop: 1000, fly: 250, chain: [300, 600, 200], attack: [200, 300], show: [150, 700, 200], shake: 260, shot: 300, storm: 1500, typhoon: 750, soul: 420, blade: 200, judgment: [500, 800, 300] };
 const POP_COLOR = { damage: '#ff5a4d', pay: '#ff9933', heal: '#66ff80' };
 const CARD = { w: 64, h: 93 }; // Größe einer Karte, wenn nur die Hand als Ganzes da ist
 
@@ -20,6 +21,7 @@ export function createFx(root) {
   const layer = root.querySelector('.dl-fx');
   const stops = new Set(); // laufende Animationen: jede Funktion beendet ihre sofort
   const hidden = new Set(); // Karten am Ziel, die bis zur Landung unsichtbar sind
+  const glow = createEffects(root.querySelector('.dl-glow')); // Leuchteffekte, laufen neben den Schritten her
   let running = false;
   let skipped = false;
 
@@ -38,7 +40,7 @@ export function createFx(root) {
     stops.add(stop);
     a.onfinish = stop;
   });
-  const tween = (ms, step) => new Promise((done) => {
+  const tween = (ms, step, ease = (t) => 1 - (1 - t) ** 3) => new Promise((done) => {
     if (skipped) { step(1); return done(); }
     const t0 = performance.now();
     const stop = () => { if (!stops.delete(stop)) return; step(1); done(); };
@@ -46,7 +48,7 @@ export function createFx(root) {
     const frame = (now) => {
       if (!stops.has(stop)) return;
       const t = Math.min(1, (now - t0) / ms);
-      step(1 - (1 - t) ** 3); // ease-out
+      step(ease(t));
       if (t < 1) requestAnimationFrame(frame); else stop();
     };
     requestAnimationFrame(frame);
@@ -78,6 +80,31 @@ export function createFx(root) {
     return name ? `<div class="dl-card">${c.cardFace(name)}</div>` : '<div class="dl-card down"></div>';
   }
 
+  /** Spielt einen Leuchteffekt am Fensterpunkt; nur bei vollen Animationen (die Effekte blitzen). Ergebnis: { move, stop } oder null. */
+  function light(effect, x, y, card, behind = false) {
+    if (speed() !== 1 || skipped || !effect) return null;
+    const mat = root.querySelector('.dl-mat').getBoundingClientRect(); // nur über dem Spielfeld leuchten (seitlich 80 px mehr, dort ragen die LP-Kreise heraus), nie über der Kopfzeile
+    root.querySelector('.dl-glow').style.clipPath = `inset(${topOf(mat)}px ${innerWidth - mat.right - 80}px ${Math.max(0, innerHeight - mat.bottom)}px ${mat.left - 80}px)`;
+    return glow.play(effect, x, y, card, behind);
+  }
+  const topOf = (mat) => Math.max(mat.top, document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0);
+  const center = (box) => [box.left + box.width / 2, box.top + box.height / 2];
+
+  /** Leuchteffekt, der in gerader Linie von a nach b wandert (Fensterpunkte); ohne Leuchteffekte keine Wartezeit. */
+  async function shoot(effect, a, b, card, ms) {
+    const shot = light(effect, ...a, card);
+    if (!shot) return;
+    await tween(ms, (t) => shot.move(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (t) => t * t);
+    shot.stop();
+  }
+
+  /** Passender Leuchteffekt zum Schritt in der Mitte eines Rechtecks. */
+  function shine(s, info, box, { card = box?.height, behind = false } = {}) {
+    if (!box) return;
+    const [x, y] = center(box);
+    light(effectFor(s, info), x, Math.max(topOf(root.querySelector('.dl-mat').getBoundingClientRect()) + card, y), card, behind); // eine verdeckte Bot-Hand trifft es am sichtbaren Rand
+  }
+
   /** Zahl, Bogen und Farbe des Kreises auf einen LP-Wert setzen. */
   function setRing(side, lp) {
     const el = ring(side);
@@ -104,6 +131,105 @@ export function createFx(root) {
     ghost.remove();
   }
 
+  /** Nimmt eine Karte vom Feld: ein Geist mit ihrem Bild an ihrer Stelle; das Original bleibt bis zum nächsten render() unsichtbar. */
+  function lift(card) {
+    const ghost = Object.assign(document.createElement('div'), { className: 'dl-ghost', innerHTML: card.html });
+    ghost.style.cssText = `left:${card.box.left}px;top:${card.box.top}px;width:${card.box.width}px;height:${card.box.height}px`;
+    if (card.el) card.el.style.visibility = 'hidden';
+    layer.append(ghost);
+    return ghost;
+  }
+
+  // ---------- Inszenierungen einzelner Karten (STRIKES): cards = [{ el, box, html }], src = Platz der Karte, gy = ihr Friedhof ----------
+  const strikes = {
+    /** Schwerer Sturm: ein großer Wirbel zieht über das Feld und reißt jede Karte hoch, die er erreicht. */
+    async storm({ cards, f }) {
+      const mat = root.querySelector('.dl-mat').getBoundingClientRect();
+      const [h, y] = [cards[0].box.height, mat.top + mat.height * 0.55];
+      const pos = (t) => mat.left + mat.width * t;
+      const wind = light('storm', pos(0), y, h);
+      const ms = MS.storm * f;
+      const travel = tween(ms, (t) => wind?.move(pos(t), y), (t) => t);
+      await Promise.all([travel, ...cards.map(async (card) => {
+        const [x, cy] = center(card.box);
+        const t = Math.max(0, Math.min(1, (x - mat.left) / mat.width));
+        await pause(ms * t * 0.85);
+        const ghost = lift(card);
+        const [dx, dy] = [pos(Math.min(1, t * 0.85 + 0.25)) - x, y - h - cy];
+        shake(f, 0.4);
+        await go(ghost, [{ transform: 'translate(0, 0) rotate(0) scale(1)' }, { transform: `translate(${dx * 0.2}px, ${dy * 0.5 - 30}px) rotate(200deg) scale(1.1)`, offset: 0.45 }, { transform: `translate(${dx}px, ${dy}px) rotate(620deg) scale(0.35)` }], 420 * f, 'ease-in');
+        ghost.remove();
+        light('destroy', x + dx, cy + dy, h * 0.7);
+      })]);
+      wind?.stop();
+    },
+
+    /** Mystischer Raum-Taifun: ein enger Wirbel mit Blitzen genau auf der Karte, er zieht sich zusammen und reißt sie weg. */
+    async typhoon({ cards, f }) {
+      await Promise.all(cards.map(async (card) => {
+        const [x, y] = center(card.box);
+        const h = card.box.height;
+        const wind = light('typhoon', x, y + h * 0.3, h);
+        await pause(MS.typhoon * f * 0.4);
+        light('thunder', x, y, h);
+        const ghost = lift(card);
+        await go(ghost, [{ transform: 'rotate(0) scale(1)' }, { transform: 'translateY(-14px) rotate(320deg) scale(0.9)', offset: 0.5 }, { transform: 'translateY(-40px) rotate(1080deg) scale(0)' }], MS.typhoon * f, 'ease-in');
+        ghost.remove();
+        wind?.stop();
+        light('thunder', x, y - 40, h * 0.7);
+        await shake(f, 0.6);
+      }));
+    },
+
+    /** Dark Armed Dragon: eine dunkle Seele fliegt aus dem Friedhof in den Drachen, dann schlägt eine dunkle Klinge die Karte entzwei. */
+    async darkblade({ cards, src, gy, f }) {
+      const h = src.height;
+      await shoot('shadow', center(gy), center(src), h * 0.8, MS.soul * f);
+      light('dark', ...center(src), h * 0.8);
+      await pause(120 * f);
+      for (const card of cards) {
+        await shoot('shadow', center(src), center(card.box), h * 1.2, MS.blade * f);
+        light('blade', ...center(card.box), h);
+        const halves = [['polygon(0 0, 100% 0, 0 100%)', -1], ['polygon(100% 0, 100% 100%, 0 100%)', 1]].map(([cut, way]) => {
+          const ghost = lift(card);
+          ghost.style.clipPath = cut;
+          return go(ghost, [{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(${way * 8}px, ${way * 6}px)`, opacity: 1, offset: 0.4 }, { transform: `translate(${way * 26}px, ${way * 22}px) rotate(${way * 14}deg)`, opacity: 0 }], 420 * f).then(() => ghost.remove());
+        });
+        await Promise.all([shake(f), ...halves]);
+      }
+    },
+
+    /** Judgment Dragon: das Feld wird dunkel, über dem Drachen geht eine Sonne auf, Lichtsäulen lösen alle anderen Karten auf. */
+    async judgment({ cards, src, self, f }) {
+      const [riseMs, fallMs, outMs] = MS.judgment.map((ms) => ms * f);
+      const mat = root.querySelector('.dl-mat').getBoundingClientRect();
+      const dim = Object.assign(document.createElement('div'), { className: 'dl-dim' });
+      dim.style.cssText = `left:${mat.left}px;top:${mat.top}px;width:${mat.width}px;height:${mat.height}px`;
+      layer.append(dim);
+      if (self) { // der Drache bleibt hell stehen
+        const dragon = Object.assign(document.createElement('div'), { className: 'dl-ghost', innerHTML: ghostOf(self) });
+        dragon.style.cssText = `left:${src.left}px;top:${src.top}px;width:${src.width}px;height:${src.height}px`;
+        layer.append(dragon);
+      }
+      const ghosts = cards.map(lift);
+      const top = topOf(mat);
+      const sun = light('sun', src.left + src.width / 2, Math.max(top + src.height, src.top - src.height * 0.6), src.height);
+      await go(dim, [{ opacity: 0 }, { opacity: 1 }], riseMs);
+      const order = cards.map((card, i) => ({ card, ghost: ghosts[i], far: Math.hypot(center(card.box)[0] - center(src)[0], center(card.box)[1] - center(src)[1]) })).sort((a, b) => a.far - b.far);
+      await Promise.all([shake(f, 1.4), ...order.map(async ({ card, ghost }, i) => {
+        await pause((fallMs * 0.45 * i) / order.length); // von innen nach außen
+        const pillar = Object.assign(document.createElement('div'), { className: 'dl-pillar' });
+        pillar.style.cssText = `left:${card.box.left}px;top:${top}px;width:${card.box.width}px;height:${Math.max(0, card.box.bottom - top)}px`;
+        layer.append(pillar);
+        go(pillar, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleX(0.1)', opacity: 0 }], fallMs * 0.55).then(() => pillar.remove());
+        await go(ghost, [{ filter: 'brightness(1)', opacity: 1, transform: 'translateY(0)' }, { filter: 'brightness(2.6) sepia(0.6)', opacity: 1, transform: 'translateY(0)', offset: 0.35 }, { filter: 'brightness(3) sepia(0.6)', opacity: 0, transform: 'translateY(-24px)' }], fallMs * 0.55, 'ease-in');
+        ghost.remove();
+      })]);
+      await go(dim, [{ opacity: 1 }, { opacity: 0 }], outMs);
+      sun?.stop();
+    }
+  };
+
   // ---------- die Schritte ----------
   const run = {
     async banner(s, f) {
@@ -126,7 +252,7 @@ export function createFx(root) {
       pop.style.cssText = `left:${box.left - 8}px;top:${box.top + box.height / 2 - 16}px;color:${POP_COLOR[s.change]}`; // links neben dem Kreis, die Zahl im Kreis bleibt lesbar
       layer.append(pop);
       const float = go(pop, [{ transform: 'translate(-100%, 0)', opacity: 1 }, { transform: 'translate(-100%, -36px)', opacity: 1, offset: 0.6 }, { transform: 'translate(-100%, -48px)', opacity: 0 }], MS.pop * f);
-      if (s.change === 'damage') shake(f, 0.6);
+      if (s.change === 'damage') { shake(f, 0.6); shine(s, null, box); }
       await tween(MS.lp * f, (t) => setRing(s.side, from + (s.lp - from) * t));
       await float;
       pop.remove();
@@ -137,9 +263,24 @@ export function createFx(root) {
       if (!fromKey || !toKey || fromKey === toKey) return;
       const [src, dst] = [rectOf(fromKey, s.from.side), rectOf(toKey, s.to.side)];
       if (!src || !dst) return;
+      shine(s, null, src);
       const real = cardIn(at(toKey));
       await glide(ghostOf(real, s.name, c), src, dst, f, { gy: 'to-gy', banished: 'to-removed' }[s.to.zone]);
       reveal(real);
+    },
+
+    /** Karten mit eigener Inszenierung: alles, was sie vom Feld nehmen, verschwindet in einer Szene. */
+    async strike(s, f, c) {
+      const cards = s.cards.map(({ name, from }) => {
+        const key = zoneKey(from, c.me, c.bot);
+        const el = cardIn(at(key));
+        const box = key && rectOf(key, from.side);
+        return box && { el, box, html: ghostOf(el, name, c) };
+      }).filter(Boolean);
+      const key = zoneKey(s.source, c.me, c.bot);
+      const src = (key && rectOf(key, s.source.side)) ?? cards[0]?.box;
+      const gy = rectOf(`${s.source.side === 'me' ? c.me : c.bot}:gy`, s.source.side) ?? src;
+      if (cards.length) await strikes[STRIKES[s.by]]({ cards, src, gy, self: s.source.zone === 'mz' ? cardIn(at(key)) : null, f });
     },
 
     async draw(s, f, c) {
@@ -166,6 +307,8 @@ export function createFx(root) {
       go(badge, [{ transform: 'translateX(-90px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], 300 * f);
       await go(el, [{ opacity: 0 }, { opacity: 1, offset: inMs / total }, { opacity: 1, offset: (inMs + holdMs) / total }, { opacity: 0 }], total, 'linear');
       el.remove();
+      const key = zoneKey(s, c.me, c.bot);
+      shine(s, m, key && rectOf(key, s.side));
     },
 
     /** Effekt-Aktivierung: die Karte wird groß in der Mitte gezeigt (Handkarten und gesetzte Karten drehen sich auf), mit Kettennummer; Monster bekommen einen Ring. */
@@ -180,6 +323,7 @@ export function createFx(root) {
       hero.style.cssText = `left:${cx - W / 2}px;top:${cy - H / 2}px;width:${W}px;height:${H}px`;
       hero.innerHTML = `<div class="face"><div class="dl-card">${c.cardFace(s.name)}</div></div><div class="face back"><div class="dl-card down"></div></div><span class="dl-link">${Number(s.link)}</span>`;
       layer.append(hero);
+      shine(s, c.meta(s.name), stage, { card: H, behind: true });
       const flip = s.zone !== 'mz';
       if (!flip && src) {
         const ringFx = Object.assign(document.createElement('div'), { className: 'dl-ringfx' });
@@ -205,9 +349,14 @@ export function createFx(root) {
       ghost.style.cssText = `left:${src.left}px;top:${src.top}px;width:${src.width}px;height:${src.height}px`;
       hide(attacker);
       layer.append(ghost);
-      const hit = `translate(${dx}px, ${dy}px) scale(1.15)`;
+      const info = c.meta(s.name);
+      const shot = speed() === 1 && SHOTS[effectFor(s, info)];
+      const reach = shot ? 0.12 : 1; // mit Geschoss nur ein kurzer Ruck nach vorn
+      const hit = `translate(${dx * reach}px, ${dy * reach}px) scale(1.15)`;
       await go(ghost, [{ transform: 'translate(0, 0) scale(1)' }, { transform: hit }], MS.attack[0] * f, 'ease-in');
-      await shake(f);
+      if (shot) await shoot(shot, center(src), center(dst), src.height, MS.shot * f);
+      shine(s, info, dst, { card: src.height });
+      await shake(f, info.attribute === 'EARTH' ? 1.8 : 1);
       await go(ghost, [{ transform: hit }, { transform: 'translate(0, 0) scale(1)' }], MS.attack[1] * f);
       ghost.remove();
       reveal(attacker);
@@ -215,11 +364,13 @@ export function createFx(root) {
   };
 
   return {
+    glow, // für die Vorschauseite docs/duel-ui/effekte.html
     busy: () => running,
     /** Beginn einer ganzen Abfolge (mehrere Abschnitte): ab jetzt gilt ein Überspringen für alle Abschnitte. */
     start() { skipped = false; },
     skipped: () => skipped,
-    skip() { skipped = true; [...stops].forEach((stop) => stop()); },
+    skip() { skipped = true; [...stops].forEach((stop) => stop()); glow.stop(); },
+    preload() { if (speed() === 1) glow.preload(); },
     /** Pause zwischen zwei Bot-Aktionen (ms bei vollem Tempo). */
     wait: (ms) => pause(ms * speed()),
     /**
