@@ -226,6 +226,7 @@ export function newGame(opts) {
   // While a chain link resolves: its card, so that whatever leaves the field then can say what removed it.
   const links = {}; let solving = null;
   const takenBy = (m) => (solving && m.from.location & L.ONFIELD && !(m.to.location & L.ONFIELD) ? { by: solving.name, source: solving.source } : {});
+  const negated = (m) => ({ type: 'negate', link: m.chain_size, name: links[m.chain_size]?.name ?? null, ...links[m.chain_size]?.source });
   const EVENT = {
     [M.NEW_TURN]: (m) => ({ type: 'turn', side: side(m.player), turn: g.turn }),
     [M.NEW_PHASE]: (m) => ({ type: 'phase', phase: PHASE[m.phase] }),
@@ -235,7 +236,8 @@ export function newGame(opts) {
     [M.CHAINING]: (m) => { links[m.chain_size] = { name: named(m.code), source: at(m) }; return { type: 'chain', name: named(m.code), link: m.chain_size, ...at(m) }; },
     [M.CHAIN_SOLVING]: (m) => { solving = links[m.chain_size]; },
     [M.CHAIN_SOLVED]: () => { solving = null; },
-    [M.CHAIN_NEGATED]: (m) => ({ type: 'negate', link: m.chain_size }),
+    // Aktivierung (NEGATED) oder nur der Effekt (DISABLED) annulliert; Karte und Platz wie beim Ereignis 'chain'.
+    [M.CHAIN_NEGATED]: negated, [M.CHAIN_DISABLED]: negated,
     [M.MOVE]: (m) => ({ type: 'move', name: known(m) ? named(m.card) : null, from: at(m.from), to: at(m.to), ...(destroyed(m) ? { destroyed: true } : {}), ...takenBy(m) }),
     [M.ATTACK]: (m) => ({ type: 'attack', name: named(g.view()[m.card.controller].mz[m.card.sequence]?.code), from: at(m.card), to: m.target ? at(m.target) : null }),
     [M.DAMAGE]: lpEvent('damage'), [M.PAY_LPCOST]: lpEvent('pay'), [M.RECOVER]: lpEvent('heal'),

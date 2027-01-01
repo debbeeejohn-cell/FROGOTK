@@ -76,10 +76,11 @@ func _event(e: Dictionary) -> void:
 		"heal": await _lp_change(e, "+", Color(0.4, 1.0, 0.5), false)
 		"move": await _move(e)
 		"chain": await _chain(e)
+		"negate": await _negate(e)
 		"phase": await _phase(e)
 		"draw": await _draw_card(e)
 		"win": await _win(e)
-		_: pass   # turn, phase, negate: nur Zustand, keine Animation nötig
+		_: pass   # turn: nur Zustand, keine Animation nötig
 
 
 func _summon(e: Dictionary) -> void:
@@ -137,6 +138,18 @@ func _chain(e: Dictionary) -> void:
 	await _cam_to(_home, 0.35 * speed)
 
 
+# Annullierter Effekt: dieselbe Karte erscheint noch einmal, wird grau und bricht rot auseinander. Gelungene Effekte
+# leuchten nur auf (_chain). Ein Monster mit Bewegungen zuckt dazu wie bei einem Treffer.
+func _negate(e: Dictionary) -> void:
+	if speed <= 0.0 or e.get("name") == null:
+		return
+	var view = board.view_at(e.side, e.zone, e.index)
+	if view != null and view.data.get("name", "") == e.name:
+		view.act("Treffer", speed)
+	trauma = minf(trauma + 0.25, 1.0)
+	await board.break_card(str(e.name), cam.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.3, -6.0)), 1.4 * speed)
+
+
 # Welche Darstellung eine aktivierte Karte bekommt:
 #   ray   Monstereffekt auf dem Feld (Strahlen)
 #   flip  Monster aus der Hand, verdeckte Falle oder verdeckter Schnellzauber (umklappen; verdeckt = Stand des Bretts)
@@ -178,20 +191,33 @@ func _attack(e: Dictionary) -> void:
 	var home := mover.global_position
 	var foe: String = "bot" if e.from.side == "me" else "me"
 	var target_pos: Vector3 = board.duelist_pos(foe)
+	var target_view = null
 	if e.to != null:
-		var target_view = board.view_at(e.to.side, e.to.zone, e.to.index)
+		target_view = board.view_at(e.to.side, e.to.zone, e.to.index)
 		target_pos = target_view.global_position if target_view != null else board.zone_pos(e.to.side, e.to.zone, e.to.index)
 	var dir := (target_pos - home).normalized()
 	var focus := (home + target_pos) / 2.0
 	var zoom := Transform3D(cam.transform.basis, focus + cam.transform.basis.z * ZOOM_DIST + Vector3(0.0, 2.0, 0.0))
 	await _cam_to(zoom, 0.3)
+	var gap := 1.2
+	var yaw := mover.rotation.y
+	var aim := yaw
+	if attacker.act("Angriff", speed):   # Figur mit Bewegungen: zum Ziel drehen, ausholen, dann losstürmen
+		gap = 2.0   # das Modell ragt nach vorn
+		aim += angle_difference(mover.global_rotation.y, atan2(dir.x, dir.z))
+		create_tween().tween_method(func(t: float) -> void: mover.rotation.y = lerp_angle(yaw, aim, t), 0.0, 1.0, 0.2 * speed)
+		await get_tree().create_timer(maxf(attacker.ATTACK_HIT * speed - 0.2, 0.0)).timeout
 	var tw := create_tween()
-	tw.tween_property(mover, "global_position", target_pos - dir * 1.2, 0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tw.tween_property(mover, "global_position", target_pos - dir * gap, 0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	await tw.finished
 	trauma = minf(trauma + 0.6, 1.0)
+	if target_view != null:
+		target_view.act("Treffer", speed)
 	await _hit_stop()
 	var back := create_tween()
 	back.tween_property(mover, "global_position", home, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if aim != yaw:
+		back.parallel().tween_method(func(t: float) -> void: mover.rotation.y = lerp_angle(aim, yaw, t), 0.0, 1.0, 0.3)
 	await back.finished
 
 
@@ -224,6 +250,9 @@ func _move(e: Dictionary) -> void:
 		dest += Vector3(0.0, 0.5, 0.0)
 	else:
 		start = node.position
+		if e.get("destroyed", false) and node.shatter(speed):
+			trauma = minf(trauma + 0.35, 1.0)
+			await _pause(0.6)   # bis der Panzer abgeplatzt ist; der Rest läuft weiter, während die Karte fliegt
 	var fly := func(t: float) -> void:
 		node.position = start.lerp(dest, t) + Vector3(0.0, sin(t * PI) * 1.6, 0.0)
 	var tw := create_tween()

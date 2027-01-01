@@ -405,6 +405,7 @@ func hand_center(side: String) -> Vector3:
 # die Regie klappt sie um. yaw 0 = Spieler (Vorderseite zu ihm), PI = Bot.
 const HERO := Vector3(0.0, 2.6, 0.0)
 const HERO_SIZE := Vector2(2.4, 3.4)
+const BREAK_SHADER = preload("res://duel3d/break_card.gdshader")
 
 func hero_card(card_name: String, side: String, face_down: bool) -> Node3D:
 	var root := Node3D.new()
@@ -430,7 +431,8 @@ func hero_card(card_name: String, side: String, face_down: bool) -> Node3D:
 		name_label.font_size = 64
 		name_label.pixel_size = 0.01
 		name_label.outline_size = 12
-		name_label.position = Vector3(0.0, 0.0, 0.02)
+		name_label.position = Vector3(0.0, 0.02, 0.0)   # front_node ist gekippt: das Schild wieder aufrichten
+		name_label.rotation_degrees.x = -90.0
 		front_node.add_child(name_label)
 	front_mat.emission_enabled = true   # Licht: wird über light_card() hochgedreht und wieder gesenkt
 	front_mat.emission = Color(1.0, 0.95, 0.6)
@@ -446,6 +448,55 @@ func hero_card(card_name: String, side: String, face_down: bool) -> Node3D:
 	back.material_override = back_mat
 	root.add_child(back)
 	return root
+
+
+# Annulliert: die Karte steht in Farbe da, wird grau, ein roter Riss geht durch und zwei Hälften fallen auseinander.
+func break_card(card_name: String, at: Transform3D, seconds: float) -> void:
+	var facts: Dictionary = cards.get(card_name, {})
+	var root := Node3D.new()
+	add_child(root)
+	root.global_transform = at   # frei vor der Kamera: das Zeichen ist aus jeder Ansicht lesbar
+	var plane := PlaneMesh.new()
+	plane.size = HERO_SIZE
+	plane.orientation = PlaneMesh.FACE_Z
+	var tw := create_tween().set_parallel(true)
+	for half in [1.0, -1.0]:
+		var node := MeshInstance3D.new()
+		node.mesh = plane
+		var mat := ShaderMaterial.new()
+		mat.shader = BREAK_SHADER
+		mat.render_priority = 10   # auch über den Werte-Plaketten, die selbst durch alles scheinen
+		mat.set_shader_parameter("half", half)
+		for start in [["gray", 0.0], ["crack", 0.0], ["alpha", 1.0]]:   # Tweens brauchen gesetzte Startwerte
+			mat.set_shader_parameter(start[0], start[1])
+		mat.set_shader_parameter("tint", CardView.FRAME.get(facts.get("frame", "effect"), CardView.FRAME["effect"]))
+		if facts.get("tex") != null:
+			mat.set_shader_parameter("picture", facts["tex"])
+			mat.set_shader_parameter("tint", Color.WHITE)
+		node.material_override = mat
+		root.add_child(node)
+		tw.tween_property(mat, "shader_parameter/gray", 1.0, seconds * 0.2).set_delay(seconds * 0.1)
+		tw.tween_property(mat, "shader_parameter/crack", 1.0, seconds * 0.15).set_delay(seconds * 0.25)
+		tw.tween_property(node, "position", Vector3(-0.35 * half, -0.3 if half > 0.0 else 0.25, 0.05 * half), seconds * 0.5).set_delay(seconds * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(node, "rotation:z", 0.3 * half, seconds * 0.5).set_delay(seconds * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(mat, "shader_parameter/alpha", 0.0, seconds * 0.25).set_delay(seconds * 0.75)
+	var label := Label3D.new()
+	label.text = "ANNULLIERT" if facts.get("tex") != null else "%s\nANNULLIERT" % card_name
+	label.modulate = Color(1.0, 0.35, 0.35)
+	label.no_depth_test = true
+	label.render_priority = 12
+	label.outline_render_priority = 11
+	label.font_size = 96
+	label.pixel_size = 0.006
+	label.outline_size = 24
+	label.position = Vector3(0.0, -1.1, 0.2)
+	label.scale = Vector3.ONE * 0.01
+	root.add_child(label)
+	tw.tween_property(label, "scale", Vector3.ONE, seconds * 0.15).set_delay(seconds * 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(label, "modulate:a", 0.0, seconds * 0.15).set_delay(seconds * 0.85)
+	tw.tween_property(label, "outline_modulate:a", 0.0, seconds * 0.15).set_delay(seconds * 0.85)
+	await tw.finished
+	root.queue_free()
 
 
 # Leuchten einer hochstehenden Karte (Dauerzauber werden so ausgespielt): Energie hoch, dann wieder runter.

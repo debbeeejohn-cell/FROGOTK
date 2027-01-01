@@ -144,6 +144,8 @@ rule('Treeborn Frog: nach einer Annullierung in derselben Standby Phase erneut',
   assert.equal(g.turn, 1);
   assert.ok(g.log.some((l) => l.includes('aktiviert Royal Oppression')));
   assert.ok(tries() >= 2, 'zweiter Versuch in derselben Standby Phase');
+  const { name: card, side, zone } = g.events.find((e) => e.type === 'negate');
+  assert.deepEqual([card, side, zone], ['Treeborn Frog', 'me', 'gy'], 'das Ereignis nennt die annullierte Karte');
 });
 rule('Machina Gearframe: höchstens ein Union-Monster je Monster', (b) => {
   const g = b({ atk: ['Machina Fortress', 'Machina Gearframe', 'Machina Gearframe'] });
