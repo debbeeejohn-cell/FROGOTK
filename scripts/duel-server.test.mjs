@@ -1,5 +1,6 @@
 // Run: node --no-warnings scripts/duel-server.test.mjs  (the JSON bridge a Godot client talks to)
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { server } from './duel-server.mjs';
 
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -96,9 +97,13 @@ for (let i = 0; i < 60 && st.winner === null && st.turn < 4; i += 1) {
 assert.ok(combo.some((e) => e.kind === 'search' && e.explanation.includes('Beste gefundene Kombination')), 'Combo Engine hat entschieden und erklärt');
 
 // card pictures for other front ends: the web page's own files, nothing else
+// (assets/cards-small liegt nur lokal, nicht im Repo: ohne Bilddatei muss die Brücke mit 404 antworten)
+const swapId = (JSON.parse(fs.readFileSync(new URL('../data/cards.json', import.meta.url)))).cards.find((c) => c.name === 'Swap Frog').id;
 const picture = await fetch(`${base}/image?name=Swap%20Frog`);
-assert.equal(picture.headers.get('content-type'), 'image/jpeg');
-assert.ok((await picture.arrayBuffer()).byteLength > 1000);
+if (fs.existsSync(new URL(`../assets/cards-small/${swapId}.jpg`, import.meta.url))) {
+  assert.equal(picture.headers.get('content-type'), 'image/jpeg');
+  assert.ok((await picture.arrayBuffer()).byteLength > 1000);
+} else assert.equal(picture.status, 404);
 assert.equal((await fetch(`${base}/image?name=..%2F..%2Fpackage`)).status, 404);
 
 assert.equal((await call('GET', '/nope')).status, 404);
