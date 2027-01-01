@@ -13,11 +13,13 @@ Reihenfolge nach Wirkung. Jeder Punkt ist einzeln baubar.
    groß in der Mitte, Plakette fährt ein. Synchro: Stufen-Sterne und Ringe davor. Dauer unter 1,5 Sekunden, abschaltbar.
 3. **Monster als Hologramm über der Karte.** Solange es keine 3D-Modelle gibt: das Kartenbild als stehende,
    leicht leuchtende Fläche über der Karte statt der Kapsel-Figur. Eigene Modelle ersetzen es (`art/models`).
+   Ab Stufe 5 steht dort jetzt die Probekreatur. Test: `godot/tests/test_creature.gd`.
 4. **Karte aktivieren wie im Anime.** Die Karte richtet sich auf, wird groß und leuchtet, bevor der Effekt kommt
    (statt der flachen Einblendung in der Bildmitte).
 5. **Duellant mit Duel Disk.** CC0-Figur statt Kapsel, Arm-Bewegung beim Ziehen und Ausspielen.
 6. **Umgebung.** CC0-Stadt oder Stadion statt grauer Quader, Nachthimmel mit Sternen, Bodenspiegelung der Zonen.
-7. **Angriff.** Spur hinter dem Angreifer, Treffer-Blitz am Ziel, zerstörtes Monster zerspringt in Splitter.
+7. **Angriff.** Spur hinter dem Angreifer, Treffer-Blitz am Ziel. (Gebaut: die Probekreatur holt aus, zuckt beim Treffer und
+   zerspringt bei Zerstörung; Wappen und 2D-Bilder noch nicht. Annullierte Karten werden grau und brechen rot auseinander.)
 8. **Kamera.** Schwenk zum Gegner in seinem Zug, Nahaufnahme bei direktem Angriff, ruhige Übersicht sonst.
 9. **Ton.** Ziehen, Setzen, Beschwören, Treffer, LP-Zählen. Nur eigene oder CC0-Klänge.
 10. **Bedienung.** Phasen-Leiste (Draw, Standby, Main 1, Battle, Main 2, End) statt Text, Kettenanzeige mit
