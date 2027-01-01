@@ -35,7 +35,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     Lehrer (`teach`, `compareCombo`). Regelmodus `MODE_MR1` = Regeln von 2010.
   - `js/duel.js`: Oberfläche. Zeigt nur Aktionen, die die Engine anbietet; Dialoge für Ketten,
     Kartenwahl, Summen, Position, Ansagen. Rückgängig = Duell mit gleichem Seed neu abspielen.
-    Combos (Setup + Seed + Antworten) liegen in localStorage `duelLines`.
+    Combos (Setup + Seed + Antworten) liegen in localStorage `duelLines`, dazu je Antwort ein Fingerabdruck der Lage (`comboChecks`).
+    Beim Abspielen prüft `comboFits` vorab alles und stoppt vor der ersten Antwort, die nicht mehr zur Aufnahme passt.
     Das Spielfeld ist ein 7-Spalten-Raster, das `css/duel.css` per `perspective` und `rotateX` nach hinten kippt (eigener Code,
     Hintergrund aus CSS-Verlauf). Hände nicht gekippt, meine als Fächer.
   - `js/duel-view.js`: reine Hilfen ohne DOM (Aktionen je Karte, Phasenmenü, Zonenzahlen, Summenregel, Animationsschritte
