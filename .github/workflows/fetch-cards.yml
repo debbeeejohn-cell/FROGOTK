@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # die Arena-Tests holen eingefrorene Bot-Versionen aus der Historie
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -21,6 +23,10 @@ jobs:
         run: node scripts/fetch-cards.mjs
       - name: Download duel engine data (card scripts)
         run: node --no-warnings scripts/fetch-core.mjs
+      - name: Tests mit den neuen Daten (schlagen sie fehl, wird nichts gespeichert)
+        run: |
+          git ls-files '*.test.mjs' | xargs -P 4 -I{} sh -c '
+            if out=$(node --no-warnings {} 2>&1); then echo "ok      {}"; else echo "FEHLER  {}"; echo "$out"; exit 1; fi'
       - name: Commit result
         run: |
           git config user.name "github-actions[bot]"
