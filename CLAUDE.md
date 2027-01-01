@@ -132,7 +132,8 @@ node --no-warnings scripts/duel-server.test.mjs   # Test
 `godot/bridge/` in ein Godot-4.3-Projekt kopieren (als `res://bridge/`) und `bridge_demo.tscn` starten:
 ein komplettes Duell mit Text und Knöpfen. `state.events` ist der Ereignisstrom für einen Director.
 Hauptszene ist `godot/duel3d/duel3d.tscn` (3D-Feld, Hand, LP-Ringe, Kartenbilder über `GET /image`, Friedhof per Klick,
-Karten-Detail, Zieh-Animation). Der Nutzer startet sie in Godot; hier lässt sie sich nur mit `gdparse` auf Syntax prüfen.
+Karten-Detail, Zieh-Animation). Der Nutzer startet sie in Godot. Prüfen ohne Bildschirm: Godot 4.7 von den GitHub-Releases
+laden, dann `godot/tests/test_creature.gd` (Aufruf im Dateikopf); Bilder über `xvfb-run` mit `mesa-vulkan-drivers` und `--write-movie`.
 Offene Design-Punkte für den Anime-Look: `godot/ROADMAP.md`.
 
 ## Regeln für Änderungen
