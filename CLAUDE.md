@@ -56,7 +56,13 @@ Alle `*.test.mjs` laufen auf GitHub bei jedem Pull Request (`.github/workflows/t
     Schritten von `js/duel-fx.js`: Angriff nach Eigenschaft (Blackwings: Federn), Zauber, Falle, Beschwörung, Synchro, Zerstörung, Schaden, einzelne Karten
     in `BY_CARD`. Ganze Szenen (`STRIKES`, Code in `js/duel-fx.js`) für Heavy Storm, Mystical Space Typhoon, Dark Armed Dragon, Judgment Dragon. Nur bei „Animationen an“; ohne WebGL oder auf zu langsamen Geräten entfallen sie. Vorschau aller Effekte:
     `/docs/duel-ui/effekte.html`. Neue Effekte: `duel-env/.claude/skills/yugioh-duel-ui/EFFEKTE.md`.
-  - `js/strategy.js`: Deckstratege, Standard-Bot im Duell (`bot: 'strategie'`, `opts.strategist` in `newGame`; `'aktiv'` = Faustregeln aus `js/decide.js`).
+  - Standard im Duell ist `bot: 'stark'`: je Bot-Deck der stärkere Bot, gemessen in `docs/BOT_TURNIER.md` (`scripts/arena/tournament.mjs`).
+    `EDISON_DECKS` (`js/decks.js`) spielt der Edison-Bot, den Rest die Deckstrategie.
+  - `js/edison-engine.js`: Edison-Bot (`vendor/edison-bot`, AGPL-3.0, Netz und Suche) im Duell. Er spielt in seiner eigenen gepatchten
+    Engine, die hier die Schnittstelle von ocgcore-wasm bekommt, damit `newGame` unverändert läuft. Wird erst bei Bedarf geladen. Nur EIN Duell
+    zur Zeit: nach `comboChecks`/`comboFits` spielt `again()` in `js/duel.js` meines neu ab. Feste Zahl Probespiele statt Zeit, damit Rückgängig
+    und Combos dasselbe ergeben. Test `js/edison-engine.test.mjs`.
+  - `js/strategy.js`: Deckstratege (`bot: 'strategie'`, `opts.strategist` in `newGame`; `'aktiv'` = Faustregeln aus `js/decide.js`).
     Linien je Deck und Bedingungen für Torrential Tribute, Solemn Judgment, Mirror Force, Abwurf und schwache Monster. Ersetzt `botPlay`, Combo-Pläne
     kommen weiter zuerst. Stellungstests `js/strategy.test.mjs`, Messung `scripts/arena/ladder.mjs` (Varianten `strategie`, `strategie:/pfad/strategy.js`).
   - Kettenfrage: `chainReason` (`js/duel-view.js`) sagt, worauf man reagiert, und nennt nie eine verdeckte Karte. Schalter Auto / An / Aus im Dialog und im Menü:

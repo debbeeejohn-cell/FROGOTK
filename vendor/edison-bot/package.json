@@ -1,0 +1,9 @@
+{
+  "name": "edison-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node tools/serve.mjs", "test": "node --test test/", "arena": "node tools/arena.mjs" },
+  "license": "AGPL-3.0-or-later",
+  "engines": { "node": ">=20" }
+}

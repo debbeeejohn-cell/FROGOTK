@@ -1,8 +1,8 @@
 // Bot Duel: practice duel against a passive bot on the real rules engine (duel-core.js, ygopro-core).
 // The engine decides what is legal and asks the questions (activate? which cards? which position?);
 // this module only draws the board and turns clicks into engine responses, like Dueling Nexus.
-import { loadCore, cardTable, newGame, traceOf, compareCombo, comboChecks, comboFits, L, P, M, R, PLACE } from './duel-core.js';
-import { loadDecks, loadCards, deckOptions } from './decks.js';
+import { loadCore, cardTable, newGame, traceOf, compareCombo, randomSeed, comboChecks, comboFits, L, P, M, R, PLACE } from './duel-core.js';
+import { loadDecks, loadCards, deckOptions, EDISON_DECKS } from './decks.js';
 import { ocgRaceString, ocgAttributeString } from '../vendor/ocgcore/index.js';
 import { esc } from './util.js';
 import { comboHook } from './combo-plan.js';
@@ -34,6 +34,8 @@ export async function initDuel(root) {
     return { setDeck() {} };
   }
   const table = cardTable(coreCards);
+  let edisonBot; // Edison-Bot (js/edison-engine.js, rund 9 MB): erst laden, wenn ein Duell ihn braucht
+  const loadEdisonBot = () => (edisonBot ??= import('./edison-engine.js').then(({ loadEdison }) => loadEdison(lib, coreCards, scripts)).catch((error) => { edisonBot = undefined; throw error; }));
   const byId = new Map(cardDb.cards.map((c) => [c.id, c]));
   const idOf = new Map(cardDb.cards.map((c) => [c.name, c.id]));
   const codes = (names) => names.map((n) => idOf.get(n)).filter((code) => table.data.has(code));
@@ -48,18 +50,19 @@ export async function initDuel(root) {
   const pileDlg = root.querySelector('[data-pile]');
   const skipBtn = root.querySelector('.dl-skip'); // sichtbar, solange eine Animation läuft; der Klick läuft über den Klick-Handler unten
   const fx = createFx(root);
-  let playing = false; let lastPhase = ''; // playing: eine Animation läuft, Eingaben sind gesperrt; lastPhase: zuletzt gezeigter Banner
+  let playing = false; let lastPhase = ''; // playing: eine Animation läuft (true) oder der Bot rechnet ('rechnet'), Eingaben sind gesperrt; lastPhase: zuletzt gezeigter Banner
   let shown = null; // Zwischenstand des Bretts, solange die Animation einer Bot-Runde läuft (sonst der echte Stand)
   const PAUSE_MS = 350; // Pause zwischen zwei Aktionen des Bots
   promptDlg.addEventListener('cancel', (ev) => ev.preventDefault()); // the engine waits for an answer
 
+  let edison = null; // der Edison-Bot, wenn er dieses Duell spielt
   let myId; let g = null; let opts = null; let answers = [];
   let sel = null; let picked = new Set(); let status = '';
   let tab = 'card'; let redo = []; // Inspektor: 'card' | 'log'; redo = zurückgenommene Antworten, jüngste zuletzt
   let menu = null; // offenes Menü am Feld: 'card' (Aktionen der gewählten Karte) | 'phase'
   let duelDeck = null; let duelSetup = null; let openHand = []; let replay = null; // replay: { name, all: recorded answers that still fit, ok: false = the recording goes on but no longer fits, marks: answer counts before each shown step } while a saved combo is shown
   let chains = 'auto'; // Kettenfragen: 'auto' | 'an' | 'aus', gilt ab der nächsten Antwort
-  let setup = { opp: null, bot: 'strategie', first: '1', askAll: '', hand: [] };
+  let setup = { opp: null, bot: 'stark', first: '1', askAll: '', hand: [] };
   const readSetup = (form) => { const fd = new FormData(form); return { askAll: '', ...Object.fromEntries(fd), hand: fd.getAll('hand') }; };
 
   const name = (code) => table.name(code);
@@ -314,7 +317,7 @@ export async function initDuel(root) {
     return `<form class="dl-setup" data-setup>
       <p>Dein Deck: <strong>${esc(decks[myId]?.name ?? '')}</strong> <span class="dl-meta">(oben über „Deck“ wählbar)</span></p>
       <label>Gegner-Deck <select name="opp">${sOpt(options.map((o) => [o.id, o.name]), opp)}</select></label>
-      <label>Verhalten des Bots <select name="bot">${sOpt([['strategie', 'Deckstrategie: kennt die Linien seines Decks (stärker)'], ['aktiv', 'Faustregeln: der bisherige Bot'], ['passiv', 'Passiv: zieht und passt (reines Combo-Training)']], setup.bot)}</select></label>
+      <label>Verhalten des Bots <select name="bot">${sOpt([['stark', 'Stärkster Bot für sein Deck (empfohlen)'], ['strategie', 'Deckstrategie: kennt die Linien seines Decks'], ['aktiv', 'Faustregeln: der bisherige Bot'], ['passiv', 'Passiv: zieht und passt (reines Combo-Training)']], setup.bot)}</select></label>
       <label>Reihenfolge <select name="first">${sOpt([['1', 'Ich beginne'], ['0', 'Der Bot beginnt']], setup.first)}</select></label>
       <fieldset class="dl-handpick"><legend>Starthand (optional)</legend>
         ${[0, 1, 2, 3, 4].map((i) => `<select name="hand" aria-label="Handkarte ${i + 1}">${sOpt([['', 'Zufällig'], ...mine.map((n) => [n, n])], mine.includes(setup.hand[i]) ? setup.hand[i] : '')}</select>`).join('')}
@@ -324,7 +327,7 @@ export async function initDuel(root) {
       ${status ? `<p class="dl-status">${esc(status)}</p>` : ''}
       ${savedLines().length ? `<section class="dl-lines" aria-label="Gespeicherte Combos"><h3>Gespeicherte Combos</h3><ul>${savedLines().map((l, i) => `<li><span><strong>${esc(l.name)}</strong><small>${esc(decks[l.deck]?.name ?? l.deck)} · ${Number(l.steps)} Schritte</small></span>
         <button type="button" class="secondary-button" data-line-play="${i}">Abspielen</button><button type="button" class="ghost-button" data-line-del="${i}" aria-label="${esc(l.name)} löschen">Löschen</button></li>`).join('')}</ul></section>` : ''}
-      <p class="dl-hint">Regeln wie 2010 (Master Rule 1): Der Startspieler zieht, greift im ersten Zug aber nicht an. Effekte laufen über die EDOPro-Engine mit den offiziellen Kartenskripten. Die Deckstrategie spielt die Linien ihres Decks und spart Fallen für Züge auf, in denen sie sich lohnen. Die Faustregeln nehmen das stärkste Monster bis Stufe 4 und aktivieren Fallen, sobald die Engine sie anbietet.</p>
+      <p class="dl-hint">Regeln wie 2010 (Master Rule 1): Der Startspieler zieht, greift im ersten Zug aber nicht an. Effekte laufen über die EDOPro-Engine mit den offiziellen Kartenskripten. Der stärkste Bot ist für Blackwing und Frog OTK der Edison-Bot: er hat im Selbstspiel gelernt und rechnet vor jedem Zug voraus. Für Gigavise und Jinzo OTK ist es die Deckstrategie. Die Deckstrategie spielt die Linien ihres Decks und spart Fallen für Züge auf, in denen sie sich lohnen. Die Faustregeln nehmen das stärkste Monster bis Stufe 4 und aktivieren Fallen, sobald die Engine sie anbietet.</p>
     </form>`;
   }
 
@@ -334,13 +337,14 @@ export async function initDuel(root) {
     if (!g || (menu === 'card' && !sel)) menu = null;
     main.innerHTML = g ? duelHtml() : setupHtml();
     if (focusKey) main.querySelector(focusKey)?.focus();
-    skipBtn.hidden = !playing;
+    skipBtn.hidden = playing !== true;
     renderPrompt();
     placePopup();
   }
 
   // ---------- answering ----------
-  function answer(given, keepRedo = false) {
+  const painted = () => new Promise((done) => { setTimeout(done, 30); }); // erst zeichnen lassen, dann rechnen
+  async function answer(given, keepRedo = false) {
     const response = { ...given, chains };
     answers.push(response);
     if (!keepRedo) redo = [];
@@ -348,6 +352,11 @@ export async function initDuel(root) {
     const n0 = g.events.length; const start = snapshot();
     const poses = speed() > 0 ? cardPoses() : null;
     g.frames.length = 0;
+    if (edison) { // er rechnet voraus: das Brett bleibt so lange stehen und gesperrt
+      playing = 'rechnet'; shown = start; status = 'Der Bot überlegt …'; render();
+      await painted();
+      playing = false; shown = null; status = '';
+    }
     try { g.respond(response); } catch (error) { status = error.message; }
     const plan = animationPlan(g.events, g.frames, n0, start, snapshot(), lastPhase);
     lastPhase = plan.lastPhase;
@@ -397,29 +406,36 @@ export async function initDuel(root) {
   }
   const syncPhase = () => { lastPhase = animationSteps(g.events).lastPhase; }; // undo, Spielstart, Combo: nichts abspielen, nur den Stand merken
 
-  function begin(deckId, chosen, seed) {
-    const deck = decks[deckId];
+  async function begin(deckId, wanted, seed) {
+    const deck = decks[deckId]; const botDeck = decks[wanted.opp] ? wanted.opp : deckId; let chosen = wanted; let notice = '';
+    edison = null;
+    if (chosen.bot === 'stark' && EDISON_DECKS.has(botDeck)) {
+      status = 'Lade den Edison-Bot …'; playing = 'rechnet'; render();
+      try { edison = await loadEdisonBot(); await painted(); } catch { chosen = { ...chosen, bot: 'strategie' }; notice = 'Der Edison-Bot ließ sich nicht laden, es spielt die Deckstrategie.'; }
+      playing = false;
+    }
     // Fixed opening hand: never more copies than the deck has; the rest is drawn at random.
     const left = new Map(deck.main.map((c) => [c.card, c.count]));
     const hand = (chosen.hand ?? []).filter((n) => left.get(n) > 0 && left.set(n, left.get(n) - 1));
     opts = {
-      lib, table, scripts, me: deckCodes(deck), bot: deckCodes(decks[chosen.opp] ?? deck),
-      hand: codes(hand), second: chosen.first === '0', askAllChains: !!chosen.askAll, botPlays: chosen.bot !== 'passiv', seed, frames: true
+      lib: edison?.lib ?? lib, table, scripts, me: deckCodes(deck), bot: deckCodes(decks[botDeck]),
+      hand: codes(hand), second: chosen.first === '0', askAllChains: !!chosen.askAll, botPlays: chosen.bot !== 'passiv', seed: seed ?? randomSeed(), frames: true
     };
-    const plans = PLANS[decks[chosen.opp] ? chosen.opp : deckId];
+    if (edison) opts.botHook = edison.hook(botDeck, opts.seed);
+    const plans = !edison && PLANS[botDeck];
     if (plans) opts.plans = () => comboHook({ table, deck: opts.bot, combos: plans });
-    if (chosen.bot === 'strategie') opts.strategist = (seat) => createStrategist(table, opts.bot, seat);
+    if (!edison && ['stark', 'strategie'].includes(chosen.bot)) opts.strategist = (seat) => createStrategist(table, opts.bot, seat);
     chains = chosen.askAll ? 'an' : 'auto';
-    duelDeck = deckId; duelSetup = chosen; answers = []; redo = []; sel = null; status = '';
+    duelDeck = deckId; duelSetup = chosen; answers = []; redo = []; sel = null; status = notice;
     try { g = newGame(opts); } catch (error) { g = null; status = error.message; }
     if (g) { syncPhase(); fx.preload(); }
     openHand = g ? g.view()[g.me].hand.map((c) => name(c.code)) : [];
   }
 
-  function start(form) {
+  async function start(form) {
     setup = readSetup(form);
     replay = null;
-    begin(myId, setup);
+    await begin(myId, setup);
     render();
   }
 
@@ -431,17 +447,19 @@ export async function initDuel(root) {
     const trace = traceOf(g.log);
     const hand = openHand.filter((card) => trace.some((step) => step.endsWith(card)));
     saveSettings({ duelLines: [...savedLines(), { name: name.slice(0, 60), deck: duelDeck, steps: answers.length, hand, trace, checks: comboChecks(opts, answers), data: toJson({ setup: duelSetup, seed: opts.seed, answers }) }] });
+    if (edison) again();
     status = 'Combo gespeichert. Du findest sie nach „Duell beenden“ im Startbildschirm.';
     render();
   }
 
-  function playLine(index) {
+  async function playLine(index) {
     const line = savedLines()[index];
     if (!line || !decks[line.deck]) { status = 'Das Deck dieser Combo gibt es nicht mehr.'; render(); return; }
     const data = fromJson(line.data);
-    begin(line.deck, data.setup, data.seed);
+    await begin(line.deck, data.setup, data.seed);
     if (g) {
       const fit = comboFits(line, opts, data.answers);
+      if (edison) again();
       replay = { name: line.name, all: data.answers.slice(0, fit.steps), total: data.answers.length, ok: fit.ok, marks: [] };
       stopAtMismatch();
     }
@@ -467,14 +485,19 @@ export async function initDuel(root) {
     render();
   }
 
-  // Undo = replay the same duel (same seed) with every answer except the last one.
-  function undo() {
-    if (replay) answers.length = replay.marks.pop() ?? 0; // back one visible step
-    else redo.push(answers.pop());
+  /** Spielt das Duell bis hierher neu ab. Der Edison-Bot hat nur ein Duell zur Zeit: nach comboChecks und comboFits muss meines wieder her. */
+  function again() {
     g.close();
     g = newGame(opts);
     for (const a of answers) g.respond(a);
     syncPhase();
+  }
+
+  // Undo = replay the same duel (same seed) with every answer except the last one.
+  function undo() {
+    if (replay) answers.length = replay.marks.pop() ?? 0; // back one visible step
+    else redo.push(answers.pop());
+    again();
     sel = null; menu = null; picked = new Set();
     render();
   }
@@ -583,7 +606,7 @@ export async function initDuel(root) {
   root.addEventListener('submit', (ev) => {
     if (!ev.target.matches('[data-setup]')) return;
     ev.preventDefault();
-    start(ev.target);
+    if (!playing) start(ev.target);
   });
 
   return {
