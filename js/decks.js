@@ -33,3 +33,6 @@ export const loadCards = () => (cardsCache ??= fetch('./data/cards.json')
   .catch(() => null));
 
 export const deckTotal = (deck, section) => (deck[section] || []).reduce((sum, c) => sum + c.count, 0);
+
+/** Decks der Website, mit denen der Edison-Bot (js/edison-engine.js) gegen die Deckstrategie klar gewinnt (docs/BOT_TURNIER.md). Mit Gigavise und Jinzo OTK spielt die Deckstrategie besser. */
+export const EDISON_DECKS = new Set(['blackwing', 'blackwingLotario', 'frogOtk']);

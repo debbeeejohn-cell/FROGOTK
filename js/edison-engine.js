@@ -4,7 +4,10 @@
 //   const lib = edisonEngine(ocgcore, engine);  newGame({ ...opts, lib, botHook: () => ({ choice }) })   // choice = Option aus lib.duel.prompt
 import { M, R, L, P, IDLE, BATTLE } from './duel-core.js';
 import { OcgCoreInternal, OcgProcessResult } from '../vendor/ocgcore/index.js';
-import { Duel, Pool } from '../vendor/edison-bot/src/engine/core.js';
+import { Duel, Pool, Rng, loadEngine } from '../vendor/edison-bot/src/engine/core.js';
+import { asset, assetJson } from '../vendor/edison-bot/src/bot/assets.js';
+import { Net } from '../vendor/edison-bot/src/bot/net.js';
+import { Search, decide } from '../vendor/edison-bot/src/bot/search.js';
 import { K, CARD, HEAD_INTS, CARD_INTS } from '../vendor/edison-bot/src/engine/const.js';
 
 /**
@@ -114,26 +117,31 @@ export function edisonEngine(core, engine) {
   };
   return {
     get duel() { return d.duel; },
+    /** Alle Antworten bisher, beide Seiten: gleiche Startlage und gleicher Verlauf = gleiche Stellung. */
+    get trail() { return d.trail; },
     /** Rechnet fn(duel) auf dem laufenden Duell durch (Probezüge), ohne dass die Anzeige etwas davon mitbekommt. fn stellt den Stand wieder her. */
     probe(fn) { d.mute = true; try { return fn(d.duel); } finally { d.mute = false; } },
-    createDuel({ seed }) { d = { lists: [0, 1].map(() => ({ main: [], extra: [] })), out: [], ask: null, graves: new Map(), chain: false, active: 0, phase: 0, seed: Number(BigInt.asIntN(32, seed.reduce((a, b) => a ^ b))) }; return d; },
+    createDuel({ seed }) { d = { lists: [0, 1].map(() => ({ main: [], extra: [], hand: [] })), trail: '', out: [], ask: null, graves: new Map(), chain: false, active: 0, phase: 0, seed: Number(BigInt.asIntN(32, seed.reduce((a, b) => a ^ b))) }; return d; },
     loadScript() {},
     duelNewCard(h, c) {
-      if (!(c.location & (L.DECK | L.EXTRA))) throw new Error('Der Edison-Bot kann nur ganze Duelle spielen, keine gestellten Lagen.');
-      h.lists[c.team][c.location === L.EXTRA ? 'extra' : 'main'].push(c.code);
+      if (!(c.location & (L.DECK | L.EXTRA | L.HAND))) throw new Error('Der Edison-Bot kann nur ganze Duelle spielen, keine gestellten Lagen.');
+      h.lists[c.team][{ [L.EXTRA]: 'extra', [L.HAND]: 'hand' }[c.location] ?? 'main'].push(c.code);
     },
-    startDuel(h) { h.duel = new Duel(engine, { decks: h.lists, seed: h.seed, shuffle: false, tap }); ask(); },
+    startDuel(h) {
+      for (const list of h.lists) list.main.push(...list.hand); // feste Starthand: sie liegt oben auf dem Deck und wird als Erstes gezogen
+      h.duel = new Duel(engine, { decks: h.lists, seed: h.seed, shuffle: false, tap }); ask();
+    },
     duelProcess: (h) => (h.duel.over ? OcgProcessResult.END : OcgProcessResult.WAITING),
     duelGetMessage(h) { const out = h.out; h.out = []; if (h.duel.over && !out.some((m) => m.type === M.WIN) && !h.won) out.push({ type: M.WIN, player: h.duel.winner, reason: 0 }); if (h.duel.over) h.won = true; return out; },
     duelSetResponse(h, r) {
       const { duel } = h; const before = duel.js;
-      if (r.choice !== undefined) { duel.choose(r.choice); ask(); return; }
+      if (r.choice !== undefined) { duel.choose(r.choice); h.trail += `${r.choice},`; ask(); return; }
       const m = h.ask; const multi = r.type === R.SELECT_CARD || r.type === R.SELECT_TRIBUTE; const rest = (multi && r.indicies ? r.indicies : []).map((i) => m.selects[i]);
-      const saved = { ...before };
+      const saved = { ...before }; const { trail } = h;
       do { // Mehrfachauswahl Klick für Klick, bis die Engine die nächste Frage stellt. Erst der letzte Klick verändert das Duell.
         const i = rest.includes(undefined) ? -1 : click(duel.prompt.options, m, r, rest);
-        if (i < 0) { duel.js = saved; h.out.push({ type: M.RETRY }); return; }
-        h.ask = null; duel.choose(i); h.ask ??= m;
+        if (i < 0) { duel.js = saved; h.trail = trail; h.out.push({ type: M.RETRY }); return; }
+        h.ask = null; duel.choose(i); h.trail += `${i},`; h.ask ??= m;
       } while (multi && h.ask === m && !duel.over);
       ask();
     },
@@ -148,5 +156,30 @@ export function edisonEngine(core, engine) {
     duelQuery: (h, { controller, sequence }) => h.graves.get(`${controller}:${sequence}`) ?? null,
     duelQueryCount: (h, controller, location) => h.duel.state().list(controller, location).length,
     destroyDuel() {}
+  };
+}
+
+const SIMS = 40; // Probespiele je Frage, rund 0,1 s am Rechner. Feste Zahl statt Zeit: Rückgängig und gespeicherte Combos spielen dasselbe nach.
+
+/**
+ * Der Edison-Bot für das Bot-Duell. coreCards, scripts = data/core-cards.json, data/core-scripts.json.
+ * Rückgabe { lib, hook(deck, seed) }: lib statt ocgcore in newGame, hook = botHook für dieses Deck der Website.
+ */
+export async function loadEdison(core, coreCards, scripts) {
+  const [json, decks, net] = await Promise.all([assetJson('pool.json'), assetJson('decks.json'), asset('net.bin')]);
+  const pool = websitePool(json, decks, coreCards, scripts); const lib = edisonEngine(core, await loadEngine(pool)); const search = new Search({ net: new Net(net), decks });
+  return {
+    lib,
+    hook(name, seed) {
+      const deck = nearestDeck(name); const known = new Map(); // Verlauf -> Entscheidung: Rückgängig rechnet nichts neu
+      return () => {
+        const { trail } = lib;
+        if (!known.has(trail)) {
+          const rng = new Rng([...`${seed}|${trail}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193), 0x811c9dc5)); // FNV-1a
+          known.set(trail, lib.probe((duel) => decide(search.run(duel, deck, { ms: 1e9, sims: SIMS, rng }), rng).choice));
+        }
+        return { choice: known.get(trail) };
+      };
+    }
   };
 }

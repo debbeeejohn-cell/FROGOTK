@@ -107,7 +107,7 @@ function shuffle(list, rand) {
   return list;
 }
 
-const randomSeed = () => Array.from(crypto.getRandomValues(new BigUint64Array(4)), (n) => n || 1n);
+export const randomSeed = () => Array.from(crypto.getRandomValues(new BigUint64Array(4)), (n) => n || 1n);
 
 /**
  * opts: { lib, table, scripts, me: {main, extra}, bot: {main, extra} (passcode lists),
