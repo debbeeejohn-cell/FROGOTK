@@ -1,0 +1,26 @@
+# Alle Testskripte (*.test.mjs) bei jedem Pull Request und auf main. Neue Testdateien laufen automatisch mit.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # die Arena holt eingefrorene Bot-Versionen aus der Historie
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Alle Testdateien
+        run: |
+          git ls-files '*.test.mjs' | xargs -P 4 -I{} sh -c '
+            if out=$(node --no-warnings {} 2>&1); then echo "ok      {}"; else echo "FEHLER  {}"; echo "$out"; exit 1; fi'

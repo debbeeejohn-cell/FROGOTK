@@ -20,6 +20,7 @@ node js/calc.test.mjs && node js/decklist.test.mjs && node js/sandbox.test.mjs &
 ```
 
 Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all checks passed“.
+Alle `*.test.mjs` laufen auf GitHub bei jedem Pull Request (`.github/workflows/tests.yml`, etwa 1 Minute).
 
 ## Aufbau
 
