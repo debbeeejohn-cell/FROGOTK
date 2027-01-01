@@ -7,10 +7,11 @@
 //   Mehrere Läufe zusammen bewerten (spielt nichts): --from a.jsonl,b.jsonl (z. B. beide Richtungen gegen bot-v0).
 // Varianten: '' = aktueller botPlay, 'passiv' = botAnswer (tut nichts), 'bot-v0' = eingefroren (watch.mjs frozen(), braucht
 // den git worktree unter .arena/), 'advisor' nur für B (advisorHook kennt nur die Bot-Seite).
+// 'strategie' = Deckstratege (js/strategy.js), 'strategie:/pfad/strategy.js' = eine andere Fassung davon (neu gegen alt).
 // Hook für spätere Indikatoren: play(env, ..., { onDecision(m, g, resp, side) }), side 'A' | 'B'.
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
-import { newGame, seedWords, botAnswer } from '../../js/duel-core.js';
+import { newGame, seedWords, autoAnswer, botAnswer } from '../../js/duel-core.js';
 import { botPlay } from '../../js/decide.js';
 import { advisorHook } from '../../js/advisor/index.js';
 import { setup } from '../audit-leak.mjs';
@@ -18,20 +19,30 @@ import { VERSIONS, frozen } from './watch.mjs';
 import { wilson } from './stats.mjs';
 import { rateGames } from './rating.mjs';
 
+const COMBOS = { gigavise: JSON.parse(fs.readFileSync(new URL('../../data/combos/gigavise.json', import.meta.url))).combos }; // wie im Spiel (js/duel.js)
+
 /** Entscheider einer Variante: (m, table, g) → Antwort. g ist für A der gespiegelte Zustand. */
-async function player(variant) {
+export async function player(variant) {
+  if (variant.startsWith('strategie')) {
+    const { createStrategist } = await import(variant.slice(10) || '../../js/strategy.js');
+    return { strategist: (env, deck, seat) => createStrategist(env.table, env.deck(deck), seat, COMBOS[deck]) };
+  }
   if (variant === 'passiv') return (m, table, g) => botAnswer(m, table, g);
   if (VERSIONS[variant]) return frozen(variant);
-  if (variant && variant !== 'advisor') throw new Error(`Variante: '' | passiv | advisor | ${Object.keys(VERSIONS).join(' | ')}`);
+  if (variant && variant !== 'advisor') throw new Error(`Variante: '' | passiv | strategie | advisor | ${Object.keys(VERSIONS).join(' | ')}`);
   return (m, table, g) => botPlay(m, table, g) || botAnswer(m, table, g);
 }
 
 /** Eine Partie; A = me (beginnt), B = bot. Rückgabe im Partienformat von rating.mjs plus seed, turns, ms, errors. */
 export function play(env, deckA, deckB, seed, { botA = '', botB = '', playA, playB, onDecision } = {}) {
   const t0 = performance.now();
-  const opts = { lib: env.lib, table: env.table, scripts: env.scripts, me: env.deck(deckA), bot: env.deck(deckB), seed: seedWords(BigInt(seed)), botPlays: true, stopTurn: 40 };
+  const opts = { lib: env.lib, table: env.table, scripts: env.scripts, me: env.deck(deckA), bot: env.deck(deckB), seed: seedWords(BigInt(seed)), botPlays: true, stopTurn: 40, askAllChains: !!playA.strategist };
   const adv = botB === 'advisor' ? advisorHook(opts, env.weights, { worlds: 2 }) : null;
-  opts.botHook = (m, g) => { const resp = adv?.(m, g) || playB(m, env.table, g); onDecision?.(m, g, resp, 'B'); return resp; };
+  const stratA = playA.strategist?.(env, deckA, 0); const stratB = playB.strategist?.(env, deckB, 1);
+  opts.observe = (m) => { stratA?.observe(m); stratB?.observe(m); };
+  let tries = 0; let asked = null; // wie oft die Engine die Antwort auf dieselbe Frage abgelehnt hat
+  const ask = (strat, m, g) => { tries = asked === m ? tries + 1 : 0; asked = m; return autoAnswer(m) ?? strat.choose(m, g, tries) ?? botAnswer(m, env.table, g); };
+  opts.botHook = (m, g) => { const resp = adv?.(m, g) || (stratB ? ask(stratB, m, g) : playB(m, env.table, g)); onDecision?.(m, g, resp, 'B'); return resp; };
   let g = null; let winner = null; let errors = 0; let turns = 0;
   try {
     g = newGame(opts);
@@ -39,12 +50,12 @@ export function play(env, deckA, deckB, seed, { botA = '', botB = '', playA, pla
     let turn = 0;
     for (let i = 0; g.prompt && g.winner === null && i < 3000; i += 1) {
       if (g.turn !== turn) { turn = g.turn; mirror.botActs = 0; }
-      const resp = playA(g.prompt, env.table, mirror); onDecision?.(g.prompt, g, resp, 'A');
+      const resp = stratA ? ask(stratA, g.prompt, g) : playA(g.prompt, env.table, mirror); onDecision?.(g.prompt, g, resp, 'A');
       g.respond(resp);
     }
     winner = g.winner === null ? null : g.winner === g.me ? 'A' : g.winner === g.bot ? 'B' : 'draw';
     errors = g.errors.length; turns = g.turn;
-  } catch { errors += 1; } finally { g?.close(); }
+  } catch (e) { errors += 1; if (process.env.ZEIGE) console.error(deckA, deckB, seed, e); } finally { g?.close(); }
   return { deckA, deckB, botA, botB, seed, winner, turns, ms: Math.round(performance.now() - t0), errors };
 }
 
