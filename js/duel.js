@@ -284,7 +284,7 @@ export async function initDuel(root) {
     };
     const own = [...new Set(p.selects.map((c) => name(c.code)))];
     return [why.text, `<p class="dl-hint">${p.forced ? 'Dieser Effekt ist Pflicht.' : 'Möchtest du darauf reagieren?'}</p>`
-      + own.map((n) => read(n, `${n}: Kartentext`, own.length === 1)).join('')
+      + own.map((n) => read(n, `${n}: Kartentext`, own.length === 1 && matchMedia('(min-width: 861px)').matches)).join('')
       + (why.name && !own.includes(why.name) ? read(why.name, `${why.name}: Kartentext`, false) : ''),
       p.selects.map((c, i) => btn(`${name(c.code)}${effectText(c)}${p.selects.filter((x) => x.code === c.code).length > 1 ? ` (${PLACE[c.location]})` : ''}`, `data-chain="${i}"`, true)).join('')
       + (p.forced ? '' : btn('Nicht aktivieren', 'data-chain="-1"')) + chainSwitch()];
@@ -297,7 +297,11 @@ export async function initDuel(root) {
     const scrolled = promptDlg.querySelector('.dl-tiles')?.scrollLeft ?? 0; // die Kartenreihe springt beim Anklicken nicht an den Anfang
     promptDlg.innerHTML = `<h3 id="dlPromptTitle">${esc(title)}</h3>${body}${g.error ? `<p class="dl-status">${esc(g.error)}</p>` : ''}<div class="dl-actions">${buttons}</div>`;
     promptDlg.classList.toggle('chain', p.type === M.SELECT_CHAIN);
-    if (!promptDlg.open) promptDlg.showModal();
+    if (!promptDlg.open) {
+      promptDlg.showModal();
+      // Kleiner Bildschirm: die Kettenfrage liegt unten, darüber gehört das Feld des Bots und nicht meine Hand
+      if (p.type === M.SELECT_CHAIN && matchMedia('(max-width: 860px)').matches) root.querySelector('.dl-stage')?.scrollIntoView({ block: 'start' });
+    }
     const row = promptDlg.querySelector('.dl-tiles');
     if (row) row.scrollLeft = scrolled;
   }

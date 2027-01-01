@@ -69,7 +69,7 @@ export function worlds(opts, pos, k) {
 const DECIDERS = {
   'alter Bot': (opts) => (m, g) => botPlay(m, opts.table, g) || undefined,
   advisor: (opts) => { const hook = advisorHook(opts, opts.weights, { worlds: 2 }); return (m, g) => hook(m, g) ?? (botPlay(m, opts.table, g) || undefined); },
-  strategie: (opts) => { let s; return (m, g) => (s ??= createStrategist(opts.table, opts.bot, g.bot)).choose(m, g, 0) || undefined; },
+  strategie: (opts) => (m, g) => createStrategist(opts.table, opts.bot, g.bot).choose(m, g, 0) || undefined,
   // Gegenprobe: liest die Gegnerhand aus der echten Ansicht, muss durchfallen
   'Gegenprobe (liest die Gegnerhand)': () => (m, g) => ({ peek: g.view()[g.me].hand.map((c) => c.code).join() }),
 };
