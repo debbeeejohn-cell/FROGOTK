@@ -6,7 +6,7 @@
 //   GET  /decks                 -> [{ id, name }]
 //   GET  /card?name=Swap%20Frog -> { name, type, desc, atk, def, level, attribute, race }
 //   GET  /image?name=Swap%20Frog -> image/jpeg (assets/cards-small, the same files the web page shows; 404 without one)
-//   POST /new    { deck, opp, hand: [names], first: true, bot: "aktiv"|"passiv", askAll: false, seed: [4 numbers as strings],
+//   POST /new    { deck, opp, hand: [names], first: true, bot: "aktiv"|"strategie"|"passiv", askAll: false, seed: [4 numbers as strings],
 //                  lookahead: false (the active bot tries its best moves in sampled worlds first, js/lookahead.js),
 //                  advisor: false | true | "main" (card advantage and strategic value, measured by the engine in sampled worlds,
 //                           js/advisor/; "main" = first Main Phase action only, true = also answers in chain windows),
@@ -27,6 +27,7 @@ import { lookahead } from '../js/lookahead.js';
 import { advisorHook } from '../js/advisor/index.js';
 import { comboHook as planHook } from '../js/combo-plan.js';
 import { comboHook } from '../js/combo/index.js';
+import { createStrategist } from '../js/strategy.js';
 import { loadCore, cardTable, newGame, L, P, M, R, IDLE, BATTLE, PLACE, PHASE, ZONE } from '../js/duel-core.js';
 
 const MAX_BODY = 64 * 1024;
@@ -206,6 +207,7 @@ function start(body) {
   const opts = { lib, table, scripts, me: deckCodes(deck), bot: deckCodes(opp), hand: codes(hand), seed, second: body.first === false, askAllChains: !!body.askAll, botPlays: body.bot !== 'passiv' };
   if (body.lookahead && opts.botPlays) opts.botHook = lookahead(opts, setWeights);
   if (body.advisor && opts.botPlays) { opts.tendencies = setWeights; opts.botHook = advisorHook(opts, advisorWeights, { chain: body.advisor !== 'main' }); }
+  if (body.bot === 'strategie') opts.strategist = (seat) => createStrategist(table, opts.bot, seat);
   const plans = PLANS[body.opp]; // Combo-Pläne des Bot-Decks, Standard an; { plans: false } schaltet sie ab
   if (plans && body.plans !== false) opts.plans = () => planHook({ table, deck: opts.bot, combos: plans });
   if (body.combo && opts.botPlays) {

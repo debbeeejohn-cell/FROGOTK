@@ -116,6 +116,8 @@ const randomSeed = () => Array.from(crypto.getRandomValues(new BigUint64Array(4)
  *         start: { lp: {me, bot}, cards: [{ side: 'me'|'bot', code, location, sequence, position }] } = a whole position
  *           instead of fresh decks (deck cards in list order, last one on top; nobody draws an opening hand),
  *         botHook(m, g) -> response or undefined (asked before the bot's own rules; js/lookahead.js),
+ *         strategist(seat) -> { observe(m), choose(m, g, retries) } = der Deckstratege des Bots (js/strategy.js), je Partie neu, statt botPlay,
+ *         observe(m) = liest jede Engine-Nachricht mit (ein zweiter Stratege auf meiner Seite, scripts/arena/ladder.mjs),
  *         plans() -> neuer Combo-Plan-Haken je Partie (js/combo-plan.js comboHook), vor botHook gefragt, nur mit botPlays,
  *         stopTurn: the duel stops when this turn begins }
  */
@@ -124,9 +126,10 @@ export function newGame(opts) {
   opts.seed ??= randomSeed(); // kept so the same duel can be replayed (undo)
   const plan = opts.botPlays ? opts.plans?.() : null; // neu je Partie: der Haken merkt sich den laufenden Plan, Rückgängig spielt neu ab
   const ME = second ? 1 : 0; const BOT = 1 - ME;
+  const strategist = opts.botPlays ? opts.strategist?.(BOT) : null;
   const g = {
     me: ME, bot: BOT, lp: [0, 1].map((p) => opts.start?.lp[p === ME ? 'me' : 'bot'] ?? 8000), turn: 0, active: null, phase: 0, winner: null,
-    log: [], events: [], frames: [], errors: [], rejected: 0, prompt: null, hint: '', error: ''
+    log: [], chain: [], chainEnded: false, events: [], frames: [], errors: [], rejected: 0, prompt: null, hint: '', error: ''
   };
   const team = (p) => ({ drawCountPerTurn: 1, startingDrawCount: opts.start ? 0 : p === ME ? Math.max(0, 5 - hand.length) : 5, startingLP: g.lp[p] });
   const h = lib.createDuel({
@@ -163,6 +166,7 @@ export function newGame(opts) {
 
   let summoned = false; // zuletzt ist eine Beschwörung des Zugspielers passiert
   function onMessage(m) {
+    strategist?.observe(m); opts.observe?.(m);
     if ([M.SUMMONING, M.SPSUMMONING, M.FLIPSUMMONING].includes(m.type)) summoned = m.controller === g.active;
     else if ([M.CHAINING, M.CHAIN_SOLVING, M.NEW_PHASE].includes(m.type)) summoned = false;
     switch (m.type) {
@@ -174,8 +178,11 @@ export function newGame(opts) {
       case M.SPSUMMONING: say(`${who(m.controller)}: Spezialbeschwörung ${named(m.code)}`); break;
       case M.FLIPSUMMONING: say(`${who(m.controller)}: Flippbeschwörung ${named(m.code)}`); break;
       case M.SET: say(`${who(m.controller)}: setzt ${m.code && m.controller === ME ? named(m.code) : 'eine Karte'}`); break;
-      case M.CHAINING: g.chainBy = m.controller; g.chainCode = m.code; g.chainSize = m.chain_size; say(`${who(m.controller)}: aktiviert ${named(m.code)}${m.chain_size > 1 ? ` (Kettenglied ${m.chain_size})` : ''}`); break;
-      case M.CHAIN_END: g.chainBy = null; g.chainCode = null; g.chainSize = 0; break;
+      case M.CHAINING:
+        if (m.chain_size === 1) { g.chain = []; g.chainEnded = false; }
+        g.chain[m.chain_size - 1] = { label: named(m.code), code: m.code, by: m.controller };
+        g.chainBy = m.controller; g.chainCode = m.code; g.chainSize = m.chain_size; say(`${who(m.controller)}: aktiviert ${named(m.code)}${m.chain_size > 1 ? ` (Kettenglied ${m.chain_size})` : ''}`); break;
+      case M.CHAIN_END: g.chainEnded = true; g.chainBy = null; g.chainCode = null; g.chainSize = 0; break;
       case M.CHAIN_NEGATED: case M.CHAIN_DISABLED: say(`Kettenglied ${m.chain_size} wird annulliert`); break;
       case M.MOVE:
         if ([L.GRAVE, L.REMOVED].includes(m.to.location) || (m.to.location === L.HAND && m.from.location !== L.DECK)
@@ -241,7 +248,11 @@ export function newGame(opts) {
   const EVENTS = new Set([M.SUMMONED, M.SPSUMMONED, M.FLIPSUMMONED, M.ATTACK, M.CHAINING, M.CHAIN_SOLVED, M.SET]);
   let event = false;
   const MAIN = 4 | 256; const END = 512;
-  const wantsChain = (m) => opts.askAllChains || m.forced || event || (g.active === BOT && (g.phase === END || phaseWindow(m)))
+  // Jede Antwort darf ihren Schalter mitbringen (response.chains = 'auto' | 'an' | 'aus'), damit Rückgängig und Combos dieselben Fragen stellen.
+  // 'an' fragt an jeder Stelle. 'aus' fragt nur bei Pflicht und bei eigenen Auslösern (spe_count 127), die sonst still verfielen.
+  let chains = opts.askAllChains ? 'an' : 'auto';
+  const wantsChain = (m) => chains === 'an' || m.forced || (chains === 'aus' ? m.spe_count === 127 : autoChain(m));
+  const autoChain = (m) => event || (g.active === BOT && (g.phase === END || phaseWindow(m)))
     || m.selects.some((c) => c.ignition)
     || (m.spe_count > 0 && !(g.active === ME && g.phase & MAIN));
 
@@ -266,7 +277,7 @@ export function newGame(opts) {
     for (;;) {
       const status = lib.duelProcess(h);
       for (const m of lib.duelGetMessage(h)) {
-        if (SELECT_TYPES.has(m.type)) last = legal(m);
+        if (SELECT_TYPES.has(m.type)) { last = legal(m); retries = 0; }
         else if (m.type === M.RETRY) { retries += 1; g.rejected += 1; if (last?.player === ME) g.error = 'Ungültige Auswahl, bitte erneut wählen.'; }
         else { if (EVENTS.has(m.type)) event = true; if (m.type === M.CHAIN_END) event = false; onMessage(m); }
       }
@@ -277,7 +288,7 @@ export function newGame(opts) {
         // opts.frames: der echte Zwischenstand vor jeder Entscheidung des Bots, damit die Oberfläche eine Bot-Runde Aktion für Aktion zeigen kann
         if (opts.frames) g.frames.push({ n: g.events.length, view: g.view(), lp: { ...g.lp }, turn: g.turn, active: g.active, phase: g.phase });
         if (opts.botPlays) g.features = features(last, table, g, g.bot); // protokolliert, entscheidet noch nicht
-        send(plan?.(last, g) || opts.botHook?.(last, g) || (opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
+        send(plan?.(last, g) || opts.botHook?.(last, g) || (strategist ? autoAnswer(last) ?? strategist.choose(last, g, retries) : opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
         continue;
       }
       const auto = last.type === M.SELECT_CHAIN && !wantsChain(last) ? { type: R.SELECT_CHAIN, index: null } : autoAnswer(last);
@@ -289,6 +300,7 @@ export function newGame(opts) {
 
   g.respond = (response) => {
     teach(g, g.prompt, response, table);
+    chains = response.chains ?? chains;
     g.prompt = null; g.error = ''; g.hint = ''; retries = 0; event = false;
     send(response);
     run();

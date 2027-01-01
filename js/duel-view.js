@@ -45,6 +45,30 @@ export function phaseMenu(p, phase) {
   return PHASE_MENU.map(([id, label]) => ({ id, label, current: PHASE_SHORT[phase] === id, response: response[id] ?? null }));
 }
 
+/**
+ * Worauf eine Kettenfrage reagiert, als Satz aus den letzten Ereignissen: { text, name } (name = die Karte, um die es geht, oder null).
+ * s: { events, chainEnded, active: 'me'|'bot', target(at) -> Name des angegriffenen Monsters oder null, wenn es verdeckt ist }
+ */
+export function chainReason({ events, chainEnded, active, target }) {
+  const who = (e) => (e.side === 'me' ? 'Du' : 'Bot');
+  const verb = (e, me, bot) => `${who(e)} ${e.side === 'me' ? me : bot}`;
+  let phase = null;
+  for (let i = events.length - 1; i >= 0; i -= 1) {
+    const e = events[i];
+    if (e.type === 'summon') return { name: e.name, text: `${verb(e, 'beschwörst', 'beschwört')} ${e.name} (${e.atk} ATK)${{ special: ' als Spezialbeschwörung', flip: ' als Flippbeschwörung' }[e.kind] ?? ''}` };
+    if (e.type === 'chain') return { name: e.name, text: chainEnded ? `Nach dem Effekt von ${e.name}` : `${verb(e, 'aktivierst', 'aktiviert')} ${e.name}${e.link > 1 ? ` (Kettenglied ${e.link})` : ''}` };
+    if (e.type === 'set') return { name: null, text: `${verb(e, 'setzt', 'setzt')} eine Karte` };
+    if (e.type === 'attack') {
+      const from = { side: e.from.side }; const mine = e.from.side === 'me';
+      return { name: e.name, text: e.to ? `${verb(from, 'greifst', 'greift')} mit ${e.name} ${target(e.to) ?? 'ein verdecktes Monster'} an` : `${verb(from, 'greifst', 'greift')} ${mine ? 'den Bot' : 'dich'} direkt mit ${e.name} an` };
+    }
+    // Battle Phase und Damage Step: steht davor ein Angriff, geht es um ihn.
+    if (e.type === 'phase') { phase ??= e.phase; if (!['Battle Phase', 'Damage Step'].includes(e.phase)) break; }
+    if (e.type === 'turn') break;
+  }
+  return { name: null, text: phase ? `${phase} ${active === 'me' ? 'in deinem Zug' : 'im Zug des Bots'}` : active === 'me' ? 'Dein Zug' : 'Zug des Bots' };
+}
+
 /** Zahlen für die Beschriftungen DECK n / EXTRA n / FH n / VERB. n eines Spielers (aus g.view()[p]). */
 export const zoneCounts = (v) => ({ deck: v.deck, extra: v.extra.length, gy: v.gy.length, banished: v.banished.length });
 

@@ -56,6 +56,11 @@ Alle `*.test.mjs` laufen auf GitHub bei jedem Pull Request (`.github/workflows/t
     Schritten von `js/duel-fx.js`: Angriff nach Eigenschaft (Blackwings: Federn), Zauber, Falle, Beschwörung, Synchro, Zerstörung, Schaden, einzelne Karten
     in `BY_CARD`. Ganze Szenen (`STRIKES`, Code in `js/duel-fx.js`) für Heavy Storm, Mystical Space Typhoon, Dark Armed Dragon, Judgment Dragon. Nur bei „Animationen an“; ohne WebGL oder auf zu langsamen Geräten entfallen sie. Vorschau aller Effekte:
     `/docs/duel-ui/effekte.html`. Neue Effekte: `duel-env/.claude/skills/yugioh-duel-ui/EFFEKTE.md`.
+  - `js/strategy.js`: Deckstratege, Standard-Bot im Duell (`bot: 'strategie'`, `opts.strategist` in `newGame`; `'aktiv'` = Faustregeln aus `js/decide.js`).
+    Linien je Deck und Bedingungen für Torrential Tribute, Solemn Judgment, Mirror Force, Abwurf und schwache Monster. Ersetzt `botPlay`, Combo-Pläne
+    kommen weiter zuerst. Stellungstests `js/strategy.test.mjs`, Messung `scripts/arena/ladder.mjs` (Varianten `strategie`, `strategie:/pfad/strategy.js`).
+  - Kettenfrage: `chainReason` (`js/duel-view.js`) sagt, worauf man reagiert, und nennt nie eine verdeckte Karte. Schalter Auto / An / Aus im Dialog und im Menü:
+    jede Antwort trägt ihn als `response.chains`, damit Rückgängig und Combos dieselben Fragen stellen.
   - `js/decide.js`: Entscheidungen des aktiven Bots (Merkmale, Score, Angriffsregel).
   - `js/guess.js`: Schätzung verdeckter Karten aus Decklist, offen gesehenen Karten, Zone und Setz-Tendenz
     (`data/set-tendencies.json`). Messung gegen die Engine: `node --no-warnings scripts/guess-eval.mjs`.
@@ -148,7 +153,7 @@ aktiver Bot (Zauber, Tribut- und Spezialbeschwörungen, Synchros, Angriff mit kl
 
 Offen:
 1. Eigene Decks im Duell: Skripte für den ganzen Edison-Pool statt nur für die 7 Decks (Grundlage Deckbuilder).
-2. Bot: Gorz- und Fallen-Vorsicht, Abwurfwahl aus der Hand, Deckpläne für Gladiator Beast und Frog Monarch
+2. Bot: Deckpläne für Gladiator Beast und Frog Monarch
    (Decklisten fehlen noch).
 3. Lehrer Stufe 3: Engine sucht bessere Züge (erst Laufzeit messen).
 4. Deutsche Texte für die Engine-Fragen.

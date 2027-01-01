@@ -60,7 +60,7 @@
     radial-gradient(ellipse at 20% 0%, rgba(120, 70, 200, 0.28), transparent 55%), radial-gradient(ellipse at 85% 10%, rgba(60, 110, 255, 0.22), transparent 50%),
     linear-gradient(#0a0f2e, #151b48 45%, #05070d);
 }
-.dl-stage { perspective: 2000px; perspective-origin: 50% 50%; margin: -9% 0 -9%; }
+.dl-stage { scroll-margin-top: 150px; perspective: 2000px; perspective-origin: 50% 50%; margin: -9% 0 -9%; }
 .dl-board {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; width: 88%; margin: 0 auto; padding: 14px; border: 1px solid #2c3140; border-radius: 10px;
   transform: rotateX(38deg); transform-origin: 50% 50%;
@@ -231,6 +231,17 @@
 .dl-dialog .dl-hint, .dl-dialog .dl-meta { color: #9aa4b8; }
 .dl-dialog .dl-announce { border-color: #3a3f52; background: #1b2030; color: #fff; }
 .dl-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+/* Kettenfrage: unten am Rand und heller Hintergrund, damit das Feld des Bots sichtbar bleibt */
+.dl-dialog.chain { margin: auto auto 8px; max-height: 60vh; }
+.dl-dialog.chain::backdrop { background: rgba(0, 0, 0, 0.25); }
+.dl-read { margin: 0 0 8px; border: 1px solid #3a3f52; border-radius: 8px; font-size: 0.85rem; }
+.dl-read summary { display: flex; align-items: center; min-height: var(--tap); padding: 0 12px; cursor: pointer; }
+.dl-read p { max-height: 9em; margin: 0; padding: 0 12px 12px; overflow-y: auto; white-space: pre-line; }
+.dl-chainmode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; font-size: 0.85rem; }
+.dl-chainmode span { flex: 1 1 100%; color: var(--fg-muted); }
+.dl-dialog .dl-actions .dl-chainmode .dl-tool, .dl-chainmode .dl-tool { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 0 8px; font-size: 0.95rem; }
+.dl-chainmode .dl-tool[aria-pressed="true"] { border-color: var(--gold, #e6b422); background: var(--gold, #e6b422); color: #1a1405; }
+.dl-dialog .dl-chainmode span { color: #9aa4b8; }
 .dl-dialog h3 { margin: 0 0 12px; }
 .dl-pilegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-bottom: 12px; max-height: 50vh; overflow-y: auto; }
 .dl-pilegrid .dl-slot { aspect-ratio: auto; }
