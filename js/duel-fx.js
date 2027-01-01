@@ -6,7 +6,7 @@ import { lpRing, zoneKey } from './duel-view.js';
 import { createEffects, effectFor, SHOTS, STRIKES } from './duel-effects.js';
 
 // ms bei vollem Tempo: Banner (ein, halten, aus), LP-Zählen, schwebende Zahl, Flug, Aktivierung (groß, halten, aus), Angriff (hin, zurück), Show, Wackeln
-const MS = { banner: [100, 350, 120], lp: 600, pop: 1000, fly: 250, chain: [300, 600, 200], attack: [200, 300], show: [150, 700, 200], shake: 260, shot: 300, storm: 1500, typhoon: 750, soul: 420, blade: 200, judgment: [500, 800, 300] };
+const MS = { banner: [100, 250, 120], lp: 600, pop: 1000, fly: 250, chain: [300, 450, 200], attack: [200, 300], show: [150, 450, 200], shake: 260, shot: 300, storm: 1500, typhoon: 750, soul: 420, blade: 200, judgment: [500, 800, 300] };
 const POP_COLOR = { damage: '#ff5a4d', pay: '#ff9933', heal: '#66ff80' };
 const CARD = { w: 64, h: 93 }; // Größe einer Karte, wenn nur die Hand als Ganzes da ist
 

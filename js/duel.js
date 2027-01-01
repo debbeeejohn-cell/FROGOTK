@@ -42,14 +42,15 @@ export async function initDuel(root) {
     extra: codes((deck.extra || []).flatMap((c) => Array(c.count).fill(c.card)))
   });
 
-  root.innerHTML = '<div class="dl-main"></div><dialog class="dl-dialog" data-prompt aria-labelledby="dlPromptTitle"></dialog><dialog class="dl-dialog" data-pile aria-labelledby="dlPileTitle"></dialog><canvas class="dl-glow" aria-hidden="true" hidden></canvas><div class="dl-fx" aria-hidden="true"></div>';
+  root.innerHTML = '<div class="dl-main"></div><dialog class="dl-dialog" data-prompt aria-labelledby="dlPromptTitle"></dialog><dialog class="dl-dialog" data-pile aria-labelledby="dlPileTitle"></dialog><canvas class="dl-glow" aria-hidden="true" hidden></canvas><div class="dl-fx" aria-hidden="true"></div><button type="button" class="dl-skip" hidden>Überspringen ▸▸</button>';
   const main = root.querySelector('.dl-main');
   const promptDlg = root.querySelector('[data-prompt]');
   const pileDlg = root.querySelector('[data-pile]');
+  const skipBtn = root.querySelector('.dl-skip'); // sichtbar, solange eine Animation läuft; der Klick läuft über den Klick-Handler unten
   const fx = createFx(root);
   let playing = false; let lastPhase = ''; // playing: eine Animation läuft, Eingaben sind gesperrt; lastPhase: zuletzt gezeigter Banner
   let shown = null; // Zwischenstand des Bretts, solange die Animation einer Bot-Runde läuft (sonst der echte Stand)
-  const PAUSE_MS = 700; // Pause zwischen zwei Aktionen des Bots
+  const PAUSE_MS = 350; // Pause zwischen zwei Aktionen des Bots
   promptDlg.addEventListener('cancel', (ev) => ev.preventDefault()); // the engine waits for an answer
 
   let myId; let g = null; let opts = null; let answers = [];
@@ -64,7 +65,7 @@ export async function initDuel(root) {
   const name = (code) => table.name(code);
   const missing = new Set(); // Karten, deren Bilddatei fehlt (assets/cards-small liegt nicht im Repo): dort steht der Name
   const img = (code) => (byId.get(code)?.img && !missing.has(Number(code)) ? `<img src="assets/cards-small/${Number(code)}.jpg" alt="${esc(name(code))}" data-code="${Number(code)}" />` : '');
-  const face = (code) => img(code) || `<span>${esc(name(code))}</span>`;
+  const face = (code) => img(code) || `<span data-noimg="${Number(code)}">${esc(name(code))}</span>`;
 
   const actionsByCard = (p) => offeredActions(p, table); // was die Engine anbietet, je Karte (js/duel-view.js)
 
@@ -329,6 +330,7 @@ export async function initDuel(root) {
     if (!g || (menu === 'card' && !sel)) menu = null;
     main.innerHTML = g ? duelHtml() : setupHtml();
     if (focusKey) main.querySelector(focusKey)?.focus();
+    skipBtn.hidden = !playing;
     renderPrompt();
     placePopup();
   }
@@ -354,7 +356,7 @@ export async function initDuel(root) {
 
   /**
    * Spielt eine Antwort Abschnitt für Abschnitt: je Aktion des Bots das echte Brett von damals, die Animation darauf, dazwischen
-   * 0,7 s Pause. Am Ende (auch beim Überspringen) steht das echte Endbrett. So passt das Gezeigte zur Reihenfolge der Engine.
+   * 0,35 s Pause. Am Ende (auch beim Überspringen) steht das echte Endbrett. So passt das Gezeigte zur Reihenfolge der Engine.
    */
   async function playSegments(segments) {
     const lp = (snap) => ({ me: snap.lp[g.me], bot: snap.lp[g.bot] });
@@ -483,21 +485,26 @@ export async function initDuel(root) {
     pileDlg.showModal();
   }
 
-  // Lädt ein Kartenbild nicht, wird es zweimal neu versucht: Ein einzelner Netzfehler (zu viele gleichzeitige Anfragen am lokalen Server,
-  // etwa bei abgeschaltetem Browser-Cache) darf die Karte nicht dauerhaft zum Namen machen. Erst danach steht dort der Name,
-  // und `missing` verhindert weitere Versuche.
+  // Lädt ein Kartenbild nicht, steht dort sofort der Name statt eines kaputten Bildsymbols (`missing`). Ein einzelner Netzfehler (zu viele
+  // gleichzeitige Anfragen am lokalen Server) darf das nicht dauerhaft machen: im Hintergrund zwei neue Versuche, danach kommt das Bild zurück.
+  const retried = new Set();
+  function retryImage(code, tries = 1) {
+    setTimeout(() => {
+      const probe = new Image();
+      probe.onload = () => { missing.delete(code); root.querySelectorAll(`span[data-noimg="${code}"]`).forEach((el) => { el.outerHTML = img(code); }); };
+      probe.onerror = () => { if (tries < 2) retryImage(code, tries + 1); };
+      probe.src = `assets/cards-small/${code}.jpg?retry=${tries}`;
+    }, 500 * tries);
+  }
   root.addEventListener('error', (ev) => {
     const el = ev.target;
     if (el.tagName !== 'IMG' || !el.dataset.code) return;
-    const tries = Number(el.dataset.tries ?? 0);
-    if (tries < 2) {
-      el.dataset.tries = tries + 1;
-      setTimeout(() => { if (el.isConnected) el.src = `assets/cards-small/${el.dataset.code}.jpg?retry=${tries + 1}`; }, 500 * (tries + 1));
-      return;
-    }
-    missing.add(Number(el.dataset.code));
+    const code = Number(el.dataset.code);
+    missing.add(code);
+    if (!retried.has(code)) { retried.add(code); retryImage(code); } // je Karte nur eine Versuchsreihe, sonst liefe es bei dauerhaftem Fehler endlos
     const label = document.createElement('span');
     label.textContent = el.alt;
+    label.dataset.noimg = code;
     el.replaceWith(label);
   }, true);
 
