@@ -159,7 +159,7 @@ export function newGame(opts) {
       case M.MOVE:
         if ([L.GRAVE, L.REMOVED].includes(m.to.location) || (m.to.location === L.HAND && m.from.location !== L.DECK)
           || ([L.DECK, L.EXTRA].includes(m.to.location) && m.from.location & (L.ONFIELD | L.HAND | L.GRAVE))) {
-          say(`${named(m.card)}: ${PLACE[m.from.location] ?? '?'} → ${PLACE[m.to.location] ?? '?'}`);
+          say(`${known(m) ? named(m.card) : 'Verdeckte Karte'}: ${PLACE[m.from.location] ?? '?'} → ${PLACE[m.to.location] ?? '?'}`);
         }
         break;
       case M.ATTACK: g.attackBy = m.card.controller; g.attackInfo = { from: { controller: m.card.controller, sequence: m.card.sequence }, to: m.target ? { controller: m.target.controller, sequence: m.target.sequence } : null }; say(`${who(m.card.controller)}: ${named(g.view()[m.card.controller].mz[m.card.sequence]?.code)} greift an${m.target ? '' : ' (direkt)'}`); break;

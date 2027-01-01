@@ -134,6 +134,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow);
 }
+/* Fußzeile: Quelltext und Lizenzen */
+.site-footer { max-width: 1200px; margin: 0 auto; padding: 0 16px 32px; display: grid; gap: 4px; color: var(--fg-muted); font-size: 0.8rem; }
+.site-footer a { display: inline-block; padding: 8px 0; color: inherit; text-decoration: underline; }
 .panel-header { margin-bottom: 20px; display: grid; gap: 4px; }
 .panel-header h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.2; }
 .panel-header p:last-child { color: var(--fg-muted); max-width: 60ch; }

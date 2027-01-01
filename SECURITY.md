@@ -4,7 +4,7 @@
 
 This project is developed primarily for personal, non-commercial use, experimentation, and educational purposes.
 
-The source code, modifications, custom tools, configurations, and original contributions in this repository are maintained by the project author. Unless explicitly stated otherwise, no permission to use, copy, modify, redistribute, sublicense, or commercially exploit original project contributions is granted beyond the rights provided by applicable law.
+The project author maintains the source code, tools, and configurations in this repository. Original contributions are licensed under the MIT License, see [LICENSE](LICENSE).
 
 This project may incorporate, modify, or interact with third-party software. Such components remain subject to their respective licenses, copyrights, and terms of use.
 
@@ -39,7 +39,5 @@ The author shall not be liable for claims, damages, or other liabilities arising
 ## Intellectual Property
 
 Original code, documentation, and other original materials created specifically for this project remain the intellectual property of their respective authors, subject to applicable law and any license terms that apply.
-
-The presence of this repository on GitHub does not, by itself, grant additional rights to use, reproduce, distribute, or commercially exploit materials beyond those rights otherwise permitted by law or by an applicable license.
 
 Third-party code, assets, trademarks, and other materials are not claimed as the property of the project author and remain subject to their respective rights and license terms.

@@ -154,7 +154,7 @@ Offen:
    (Decklisten fehlen noch).
 3. Lehrer Stufe 3: Engine sucht bessere Züge (erst Laufzeit messen).
 4. Deutsche Texte für die Engine-Fragen.
-5. Seite privat machen (Vorschlag: Cloudflare Pages + Access) oder Fußzeile mit Quelltext-Link und
-   Fan-Projekt-Hinweis.
+5. Seite privat machen (Vorschlag: Cloudflare Pages + Access). Die Fußzeile mit Quelltext-Link, Lizenzen und
+   Fan-Projekt-Hinweis steht seit 01.2027.
 6. KI-Neubau (Edison-KI): Phase-1-Analyse in `docs/ai/phase1/`, Seeds repariert (`seedWords`). Phase 2 (Übungsumgebung,
    kein Laufzeit-Judge, Kreislauf für Bot-Änderungen): `docs/ai/phase2/PLAN.md`. Nächster Schritt: alten Bot einfrieren, Sichtgrenze.
