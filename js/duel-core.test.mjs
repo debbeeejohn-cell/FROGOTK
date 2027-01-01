@@ -70,6 +70,15 @@ assert.ok(g.log.includes('Bot: aktiviert Mirror Force'));
 assert.ok(g.view()[g.me].gy.some((c) => name(c) === 'Swap Frog'));
 assert.deepEqual(g.lp, [8000, 8000]);
 
+// Giant Trunade: eine verdeckte Karte des Bots kehrt auf die Hand zurück, das Protokoll nennt sie nicht (meine eigene schon)
+g = start({ hand: [id.get('Giant Trunade'), id.get('Scapegoat')], preset: { spellTraps: [id.get('Mirror Force')] } });
+g.respond({ type: R.SELECT_IDLECMD, action: IDLE.SELECT_SPELL_SET, index: g.prompt.spell_sets.findIndex((c) => name(c) === 'Scapegoat') });
+g.respond({ type: R.SELECT_IDLECMD, action: IDLE.SELECT_ACTIVATE, index: g.prompt.activates.findIndex((c) => name(c) === 'Giant Trunade') });
+while (g.prompt?.type === M.SELECT_CHAIN) g.respond({ type: R.SELECT_CHAIN, index: null });
+assert.ok(g.view()[g.bot].hand.some((c) => name(c) === 'Mirror Force'));
+assert.ok(g.log.includes('Verdeckte Karte: Zauber-/Fallenzone → Hand') && g.log.includes('Scapegoat: Zauber-/Fallenzone → Hand'));
+assert.ok(!g.log.some((l) => l.includes('Mirror Force')));
+
 // Scapegoat: 4 Sheep Tokens (separate passcodes; tokens have no script and must not error)
 g = start();
 g.respond({ type: R.SELECT_IDLECMD, action: IDLE.SELECT_ACTIVATE, index: g.prompt.activates.findIndex((c) => name(c) === 'Scapegoat') });
