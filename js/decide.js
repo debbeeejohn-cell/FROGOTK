@@ -192,8 +192,9 @@ export function botPlay(m, table, g) {
     if (best) return best.response;
   }
   if (m.type === M.SELECT_CHAIN && !m.forced) {
+    // Zündeffekte aus Hand und Friedhof nutzt der Bot im Fenster nach einer Beschwörung nicht (wie in mainCandidates).
     // Erste Karte, deren Bedingung passt. Passt die vorderste, entscheidet botAnswer wie bisher (nie auf die eigene Kette).
-    const fits = m.selects.findIndex((c) => CHAIN_WHEN[table.name(c.code)]?.(sideOf(mine), sideOf(theirs), g) ?? true);
+    const fits = m.selects.findIndex((c) => CHAIN_WHEN[table.name(c.code)]?.(sideOf(mine), sideOf(theirs), g) ?? !(c.ignition && c.location !== L.MZONE));
     if (fits !== 0) return { type: R.SELECT_CHAIN, index: fits > 0 && g.chainBy !== g.bot ? fits : null };
   }
   const value = (c) => (c.position & P.FACEDOWN ? FACEDOWN_GUESS : c.position & P.DEFENSE ? c.defense : c.attack);

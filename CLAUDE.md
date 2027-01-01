@@ -105,11 +105,9 @@ Alle `*.test.mjs` laufen auf GitHub bei jedem Pull Request (`.github/workflows/t
   `data/edison-banlist.json`.
 - `data/edison-texts.json`: Edison-Kartentexte, die die aktuellen Texte überschreiben (nur Anzeige).
   Wird beim Erzeugen von `cards.json` angewendet (`scripts/fetch-cards.mjs`).
-  Die Engine führt weiter die aktuellen Skripte aus, außer wo `data/edison-scripts.json` sie anpasst. Bekannte Abweichung:
-  Goyo Guardian ist optional (Edison: Pflicht).
-- `data/edison-scripts.json`: eigene Anpassungen an den Engine-Skripten: Goyo Guardian ohne ERDE-Bedingung (Edison ist generisch),
-  Armory Arm nach DP08-Text (Schaden auch, wenn das zerstörte Monster den Friedhof vorher verlässt: Colossal-Fighter-OTK),
-  Brionac ohne Zuglimit und auf beliebige Karten. Test über die Gigavise-Combos in `js/duel-core.test.mjs`.
+  Die Engine führt weiter die aktuellen Skripte aus, außer wo `data/edison-scripts.json` sie anpasst.
+- `data/edison-scripts.json`: eigene Anpassungen an den Engine-Skripten für 12 Karten. Liste, Zugregeln (Zündeffekt-Priorität) und Quellen:
+  `docs/EDISON.md`, ein Fall je Karte in `js/edison-rules.test.mjs`. GitHub ist die einzige Fassung, der Ordner auf dem Windows-PC nur Herkunft.
   Wird von `scripts/fetch-core.mjs` angewandt; ohne Neu-Laden: `node --no-warnings scripts/apply-edison-overrides.mjs`.
 - `scripts/fetch-images.mjs`: lädt die Bilder des ganzen Edison-Pools (`data/edison-db.json`, 3665 Karten, ca. 6 Min, nur lokal,
   `assets/cards-small/` ist gitignored) und setzt `img: 1` in `data/cards.json`. Idempotent. `node scripts/fetch-images.mjs`.

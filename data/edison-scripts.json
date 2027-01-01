@@ -1,5 +1,5 @@
 {
-  "source": "Eigene Edison-Anpassungen an den Engine-Skripten (ProjectIgnis), nach den Edison-Texten von 2010. Goyo Guardian: Tuner beliebig. Armory Arm (DP08-Text): Schaden auch, wenn das zerstörte Monster den Friedhof vorher verlässt (Colossal-Fighter-OTK). Brionac: nicht einmal pro Zug, beliebige Karten auf dem Feld. Wird von scripts/fetch-core.mjs beim Erzeugen angewandt.",
+  "source": "Eigene Edison-Anpassungen an den Engine-Skripten (ProjectIgnis), nach den Edison-Texten von 2010. Karten, Unterschiede und Quellen: docs/EDISON.md. Je Karte ein Test in js/edison-rules.test.mjs (Goyo Guardian, Armory Arm und Brionac: js/duel-core.test.mjs). Wird von scripts/fetch-core.mjs beim Erzeugen angewandt.",
   "replace": {
     "c7391448.lua": [
       [
@@ -33,6 +33,114 @@
       [
         "tp,0,LOCATION_ONFIELD",
         "tp,LOCATION_ONFIELD,LOCATION_ONFIELD"
+      ]
+    ],
+    "c77565204.lua": [
+      [
+        "\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetCost(s.reg)\n",
+        "\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetCategory(CATEGORY_TOGRAVE)\n\te1:SetCost(s.reg)\n\te1:SetTarget(s.tgtg)\n\te1:SetOperation(s.tgop)\n"
+      ],
+      [
+        "\t--Turn 1\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetCategory(CATEGORY_TOGRAVE)\n\te2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)\n\te2:SetRange(LOCATION_SZONE)\n\te2:SetCode(EVENT_PHASE|PHASE_STANDBY)\n\te2:SetCountLimit(1)\n\te2:SetCondition(s.tgcon)\n\te2:SetTarget(s.tgtg)\n\te2:SetOperation(s.tgop)\n\tc:RegisterEffect(e2)\n",
+        ""
+      ],
+      [
+        "\te3:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)\n\te3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)\n",
+        "\te3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n"
+      ],
+      [
+        "\te3:SetLabelObject(e2)\n",
+        "\te3:SetLabelObject(e1)\n"
+      ],
+      [
+        "\tif chk==0 then return true end\n\tDuel.SetPossibleOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK)\n",
+        "\tif chk==0 then\n\t\tlocal mg=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_DECK,0,nil,e)\n\t\treturn Duel.IsExistingMatchingCard(function(c) return s.filter2(c,mg) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) end,tp,LOCATION_EXTRA,0,1,nil)\n\tend\n\tDuel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK)\n"
+      ],
+      [
+        "\tlocal c=e:GetHandler()\n\tif not c:IsRelateToEffect(e) then return end\n\tlocal code=e:GetLabelObject()",
+        "\tlocal c=e:GetHandler()\n\tlocal code=e:GetLabelObject()"
+      ]
+    ],
+    "c87910978.lua": [
+      [
+        " and c:IsSummonableCard()",
+        ""
+      ]
+    ],
+    "c26202165.lua": [
+      [
+        "\te1:SetCountLimit(1,id)\n",
+        ""
+      ],
+      [
+        "\t\tlocal tc=g:GetFirst()\n\t\tif tc:IsLocation(LOCATION_HAND) then\n\t\t\tlocal e1=Effect.CreateEffect(e:GetHandler())\n\t\t\te1:SetType(EFFECT_TYPE_FIELD)\n\t\t\te1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)\n\t\t\te1:SetCode(EFFECT_CANNOT_ACTIVATE)\n\t\t\te1:SetTargetRange(1,0)\n\t\t\te1:SetValue(s.aclimit)\n\t\t\te1:SetLabel(tc:GetCode())\n\t\t\te1:SetReset(RESET_PHASE|PHASE_END)\n\t\t\tDuel.RegisterEffect(e1,tp)\n\t\tend\n",
+        ""
+      ]
+    ],
+    "c21502796.lua": [
+      [
+        "\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP)\n",
+        "\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET)\n"
+      ],
+      [
+        "function s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n",
+        "function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsOnField() end\n\tif chk==0 then return true end\n\tif Duel.IsExistingTarget(nil,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then\n\t\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)\n\t\tlocal g=Duel.SelectTarget(tp,nil,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil)\n\t\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)\n\tend\n"
+      ],
+      [
+        "\tlocal g=Duel.GetFieldGroup(tp,LOCATION_ONFIELD,LOCATION_ONFIELD)\n\tif #g>0 and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then\n\t\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)\n\t\tlocal sg=g:Select(tp,1,1,nil)\n\t\tDuel.HintSelection(sg)\n\t\tDuel.Destroy(sg,REASON_EFFECT)\n\tend\n",
+        "\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) and Duel.Destroy(tc,REASON_EFFECT)>0 then Duel.BreakEffect() end\n"
+      ]
+    ],
+    "c9126351.lua": [
+      [
+        "Duel.GetFlagEffect(tp,id)==0 and ",
+        ""
+      ],
+      [
+        "function s.exop(e,tp,eg,ep,ev,re,r,rp)\n",
+        "function s.exop(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.GetFlagEffect(tp,id)>0 then return end\n"
+      ]
+    ],
+    "c12538374.lua": [
+      [
+        "\te1:SetCountLimit(1)\n",
+        ""
+      ]
+    ],
+    "c42940404.lua": [
+      [
+        "RACE_MACHINE),false)",
+        "RACE_MACHINE),true,false)"
+      ]
+    ],
+    "c25862681.lua": [
+      [
+        "SetCountLimit(1,{id,0})",
+        "SetCountLimit(1)"
+      ],
+      [
+        "SetCountLimit(1,{id,1})",
+        "SetCountLimit(1)"
+      ],
+      [
+        " and not og:IsExists(Card.IsCode,1,nil,c:GetCode())",
+        ""
+      ]
+    ],
+    "c45247637.lua": [
+      [
+        "\t\t\t\t--Choose when to reset the negation during your next Standby Phase\n\t\t\t\tlocal e1=Effect.CreateEffect(c)\n\t\t\t\te1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n\t\t\t\te1:SetCode(EVENT_PHASE+PHASE_STANDBY)\n\t\t\t\te1:SetRange(LOCATION_SZONE)\n\t\t\t\te1:SetCountLimit(1)\n\t\t\t\te1:SetCondition(function() return Duel.IsTurnPlayer(tp) end)\n\t\t\t\te1:SetOperation(function() Duel.Hint(HINT_CARD,0,id) c:SetFlagEffectLabel(id,tp) e1:Reset() end)\n\t\t\t\te1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_STANDBY,2)\n\t\t\t\tc:RegisterEffect(e1)\n",
+        ""
+      ],
+      [
+        "\tc:RegisterEffect(e2)\nend\n",
+        "\tc:RegisterEffect(e2)\n\t--Take control again during your Standby Phase (starts a chain)\n\tlocal e3=Effect.CreateEffect(c)\n\te3:SetDescription(aux.Stringid(id,0))\n\te3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)\n\te3:SetCode(EVENT_PHASE+PHASE_STANDBY)\n\te3:SetRange(LOCATION_SZONE)\n\te3:SetCountLimit(1)\n\te3:SetCondition(function(e,tp) return Duel.IsTurnPlayer(tp) and e:GetHandler():GetFlagEffectLabel(id)==1-tp end)\n\te3:SetOperation(function(e,tp) e:GetHandler():SetFlagEffectLabel(id,tp) end)\n\tc:RegisterEffect(e3)\nend\n"
+      ]
+    ],
+    "proc_union.lua": [
+      [
+        "\t\t\treturn (r&REASON_BATTLE)~=0 or (r&REASON_EFFECT)~=0\n",
+        "\t\t\treturn (r&REASON_BATTLE)~=0 or ((r&REASON_EFFECT)~=0 and e:GetHandler():GetReasonEffect()~=re)\n"
       ]
     ]
   }

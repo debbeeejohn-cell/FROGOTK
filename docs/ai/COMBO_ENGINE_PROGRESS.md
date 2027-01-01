@@ -168,15 +168,14 @@ Lesart: Kein Unterschied ist statistisch belegt. Die Richtung ist bei größerem
 gespielt: LP-Differenz nach dem Zug besser in 9, schlechter in 6, gleich in 29 Fällen; Sieger gekippt: 1 zugunsten, 2 zuungunsten.
 Ablation in denselben 44 Fällen: ohne Muster andere Wahl in 9, ohne Mehrschritt-Suche in 3, ohne Ziele in 1, ohne Lethal in 0.
 
-**Fall A** (Test `js/combo/combo.test.mjs` Abschnitt 8): Frog OTK als Bot gegen Blackwing, Seed 7002, Zug 4.
-1. Bisherige Entscheidung: Normalbeschwörung Gorz the Emissary of Darkness.
-2. Problem: Die einzige Normalbeschwörung geht an ein Monster, dessen Effekt so nicht genutzt wird; Swap Frog bleibt liegen.
-3. Neue Entscheidung: Aktivieren Swap Frog (Spezialbeschwörung durch Abwerfen eines WASSER-Monsters).
-4. Ursache: Muster-Modul (`swap-frog-wasser-abwerfen`); ohne Muster wählt die Engine „Normalbeschwörung Swap Frog“.
-5. Ergebnis im echten Duell (gleicher Seed): LP-Differenz nach Zug 4 +4000 statt +1200; die Partie dauert 21 statt 15 Züge (verloren
-   wird sie in beiden Fällen).
-6. Nebenwirkung: keine weitere Abweichung in diesem Zug.
-7. Rechenaufwand: eine Suche mit 6 Plänen in 2 Welten, etwa 0,5 s.
+**Fall A** (Test `js/combo/combo.test.mjs` Abschnitt 8): Blackwing als Bot gegen Frog OTK, Seed 7008, Zug 4. Am 01.01.2027 mit den
+korrigierten Edison-Regeln neu gemessen (`combo-cases.mjs 12`, 12 Abweichungen, davon 3 durch das Muster-Modul). Der frühere Fall
+(Frog OTK, Seed 7002) ist entfallen, weil die Partie mit den richtigen Regeln anders verläuft.
+1. Bisherige Entscheidung: Normalbeschwörung Blackwing - Gale the Whirlwind.
+2. Problem: Gale kann als Spezialbeschwörung kommen, die Normalbeschwörung bliebe frei.
+3. Neue Entscheidung: Spezialbeschwörung Gale.
+4. Ursache: Muster-Modul; ohne Muster wählt die Engine „Monster setzen Gale“.
+5. Ergebnis im echten Duell (gleicher Seed): LP-Differenz nach Zug 4 +4900 statt +4150; gewonnen wird in beiden Fällen in Zug 6.
 
 Für Ziele, Lethal und Unterbrechungen gibt es noch keinen Fall, in dem das Modul allein die Wahl im echten Duell verbessert. Lethal
 erzwang in den Läufen keine andere erste Aktion, weil der bisherige Bot in denselben Stellungen ebenfalls gewann (combo.test 9 zeigt
