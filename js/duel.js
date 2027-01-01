@@ -461,6 +461,7 @@ export async function initDuel(root) {
 
   // Lädt ein Kartenbild nicht, steht dort sofort der Name statt eines kaputten Bildsymbols (`missing`). Ein einzelner Netzfehler (zu viele
   // gleichzeitige Anfragen am lokalen Server) darf das nicht dauerhaft machen: im Hintergrund zwei neue Versuche, danach kommt das Bild zurück.
+  const retried = new Set();
   function retryImage(code, tries = 1) {
     setTimeout(() => {
       const probe = new Image();
@@ -473,7 +474,8 @@ export async function initDuel(root) {
     const el = ev.target;
     if (el.tagName !== 'IMG' || !el.dataset.code) return;
     const code = Number(el.dataset.code);
-    if (!missing.has(code)) { missing.add(code); retryImage(code); }
+    missing.add(code);
+    if (!retried.has(code)) { retried.add(code); retryImage(code); } // je Karte nur eine Versuchsreihe, sonst liefe es bei dauerhaftem Fehler endlos
     const label = document.createElement('span');
     label.textContent = el.alt;
     label.dataset.noimg = code;
