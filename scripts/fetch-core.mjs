@@ -56,8 +56,6 @@ async function main() {
     for (const [, dep] of scripts[name].matchAll(/LoadScript\("([\w.]+\.lua)"\)/g)) queue.push(dep);
   }
 
-  applyOverrides(scripts, JSON.parse(fs.readFileSync(path.join(DATA, 'edison-scripts.json'), 'utf8'))); // Edison-Anpassungen, siehe data/edison-scripts.json
-
   const cards = {};
   const strings = {};
   const addData = (code) => {
@@ -92,6 +90,8 @@ async function main() {
     for (const ref of scripts[name].match(/\b\d{5,9}\b/g) ?? []) addData(Number(ref));
     for (const { id } of tokens.all(code, code)) addData(id);
   }
+
+  applyOverrides(scripts, JSON.parse(fs.readFileSync(path.join(DATA, 'edison-scripts.json'), 'utf8'))); // Edison-Anpassungen erst, wenn alle Kartenskripte da sind, siehe data/edison-scripts.json
 
   fs.writeFileSync(path.join(DATA, 'core-cards.json'), JSON.stringify({
     source: 'https://github.com/ProjectIgnis/BabelCDB (cards.cdb)',
