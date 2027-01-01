@@ -1,7 +1,7 @@
 // Bot Duel: practice duel against a passive bot on the real rules engine (duel-core.js, ygopro-core).
 // The engine decides what is legal and asks the questions (activate? which cards? which position?);
 // this module only draws the board and turns clicks into engine responses, like Dueling Nexus.
-import { loadCore, cardTable, newGame, traceOf, compareCombo, L, P, M, R, PLACE } from './duel-core.js';
+import { loadCore, cardTable, newGame, traceOf, compareCombo, comboChecks, comboFits, L, P, M, R, PLACE } from './duel-core.js';
 import { loadDecks, loadCards, deckOptions } from './decks.js';
 import { ocgRaceString, ocgAttributeString } from '../vendor/ocgcore/index.js';
 import { esc } from './util.js';
@@ -55,7 +55,7 @@ export async function initDuel(root) {
   let sel = null; let picked = new Set(); let status = '';
   let tab = 'card'; let redo = []; // Inspektor: 'card' | 'log'; redo = zurückgenommene Antworten, jüngste zuletzt
   let menu = null; // offenes Menü am Feld: 'card' (Aktionen der gewählten Karte) | 'phase'
-  let duelDeck = null; let duelSetup = null; let openHand = []; let replay = null; // replay: { name, all: recorded answers, marks: answer counts before each shown step } while a saved combo is shown
+  let duelDeck = null; let duelSetup = null; let openHand = []; let replay = null; // replay: { name, all: recorded answers that still fit, ok: false = the recording goes on but no longer fits, marks: answer counts before each shown step } while a saved combo is shown
   let setup = { opp: null, bot: 'aktiv', first: '1', askAll: '', hand: [] };
   const readSetup = (form) => { const fd = new FormData(form); return { askAll: '', ...Object.fromEntries(fd), hand: fd.getAll('hand') }; };
 
@@ -196,7 +196,7 @@ export async function initDuel(root) {
         <div class="dl-calc" aria-live="polite"><small>ATK AUF DEM FELD</small><strong>${atk.attack}</strong>
           <span>${atk.monsters} Monster in Angriffsposition</span>${atk.defense ? `<span>+ ${atk.defense} ATK in Verteidigung</span>` : ''}</div>
         <div class="dl-tabs" role="tablist">${tabBtn('card', 'Karte ansehen')}${tabBtn('log', 'Duellprotokoll')}</div>
-        ${replay ? `<div class="dl-replay"><strong>Combo „${esc(replay.name)}“</strong><span>Schritt ${answers.length} von ${replay.all.length}</span></div>
+        ${replay ? `<div class="dl-replay"><strong>Combo „${esc(replay.name)}“</strong><span>Schritt ${answers.length} von ${replay.total}</span></div>
         <div class="dl-bar-btns"><button type="button" class="secondary-button" data-op="undo" ${answers.length ? '' : 'disabled'}>Zurück</button><button type="button" class="primary-button" data-op="step" ${answers.length < replay.all.length ? '' : 'disabled'}>Weiter</button><button type="button" class="secondary-button" data-op="takeover">Ab hier selbst spielen</button></div>` : ''}
         <p class="dl-status" role="status">${esc(status || g.error || waiting)}</p>
         <div class="dl-pane" role="tabpanel">${tab === 'log' ? logPane : `<section class="dl-detail" aria-label="Kartendetails">${detail(actions)}</section>`}</div>
@@ -398,7 +398,7 @@ export async function initDuel(root) {
     // For the teacher: the plays in order, and the opening-hand cards those plays use.
     const trace = traceOf(g.log);
     const hand = openHand.filter((card) => trace.some((step) => step.endsWith(card)));
-    saveSettings({ duelLines: [...savedLines(), { name: name.slice(0, 60), deck: duelDeck, steps: answers.length, hand, trace, data: toJson({ setup: duelSetup, seed: opts.seed, answers }) }] });
+    saveSettings({ duelLines: [...savedLines(), { name: name.slice(0, 60), deck: duelDeck, steps: answers.length, hand, trace, checks: comboChecks(opts, answers), data: toJson({ setup: duelSetup, seed: opts.seed, answers }) }] });
     status = 'Combo gespeichert. Du findest sie nach „Duell beenden“ im Startbildschirm.';
     render();
   }
@@ -408,22 +408,28 @@ export async function initDuel(root) {
     if (!line || !decks[line.deck]) { status = 'Das Deck dieser Combo gibt es nicht mehr.'; render(); return; }
     const data = fromJson(line.data);
     begin(line.deck, data.setup, data.seed);
-    replay = g ? { name: line.name, all: data.answers, marks: [] } : null;
+    if (g) {
+      const fit = comboFits(line, opts, data.answers);
+      replay = { name: line.name, all: data.answers.slice(0, fit.steps), total: data.answers.length, ok: fit.ok, marks: [] };
+      stopAtMismatch();
+    }
     render();
+  }
+
+  /** Passt die Aufnahme ab hier nicht mehr, endet die Combo, bevor eine falsche Antwort gespielt wird. */
+  function stopAtMismatch() {
+    if (replay.ok || answers.length < replay.all.length) return;
+    status = `Combo „${replay.name}“ gestoppt nach Schritt ${answers.length} von ${replay.total}: Ab hier läuft das Duell anders als in der Aufnahme (Deck, Kartenregeln oder Bot geändert). Du kannst selbst weiterspielen.`;
+    replay = null;
   }
 
   /** One visible step: answers until the log changes, so silent clicks (zone, pass) do not need a tap each. */
   function replayStep() {
     const before = g.log[0];
     replay.marks.push(answers.length);
-    try {
-      do { const a = replay.all[answers.length]; answers.push(a); g.respond(a); }
-      while (!g.error && g.log[0] === before && answers.length < replay.all.length);
-      if (g.error) throw new Error('ungültige Antwort');
-    } catch {
-      status = 'Die Aufzeichnung passt nicht mehr zum Duell (Deck oder Kartendaten geändert). Ab hier selbst spielen.';
-      replay = null;
-    }
+    do { const a = replay.all[answers.length]; answers.push(a); g.respond(a); } // comboFits hat jede dieser Antworten schon geprüft
+    while (g.log[0] === before && answers.length < replay.all.length);
+    stopAtMismatch();
     sel = null;
     syncPhase();
     render();

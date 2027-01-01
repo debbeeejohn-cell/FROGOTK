@@ -1,7 +1,7 @@
 // Run: node --no-warnings js/duel-core.test.mjs  (Bot Duel on the real engine, needs data/core-*.json)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadCore, cardTable, newGame, traceOf, compareCombo, M, R, IDLE, BATTLE } from './duel-core.js';
+import { loadCore, cardTable, newGame, traceOf, compareCombo, comboChecks, comboFits, M, R, IDLE, BATTLE } from './duel-core.js';
 import { features, score, pickSoftmax, WEIGHTS, CHAIN_WHEN, mainCandidates, botPlay } from './decide.js';
 import { snapshot, rollout, lookahead } from './lookahead.js';
 import { L, P, seededRandom, seedWords, botAnswer } from './duel-core.js';
@@ -192,6 +192,29 @@ assert.match(compareCombo(combo, ['Swap Frog'], ['Normalbeschwörung Swap Frog']
 assert.match(compareCombo(combo, ['Swap Frog'], ['setzt Scapegoat']), /Schritt 1 von 2: .*du hast „setzt Scapegoat“ gespielt/);
 assert.equal(compareCombo(combo, ['Scapegoat'], []), null, 'combo needs Swap Frog in the opening hand');
 assert.equal(compareCombo({ ...combo, hand: ['Swap Frog', 'Swap Frog'] }, ['Swap Frog'], []), null, 'needs two copies');
+
+// Gespeicherte Combo: unverändert passt sie ganz, nach einer Änderung (hier: andere Reihenfolge in der Deckdatei) stoppt sie vor der falschen Antwort
+{
+  const game = { lib, table, scripts, me: codes(decks.frogOtk), bot: codes(decks.blackwing), hand: [id.get('Swap Frog')], seed: [5n, 6n, 7n, 8n] };
+  const other = { ...game, me: { ...game.me, main: [...game.me.main].reverse() } };
+  const play = newGame(game); const first = name(play.view()[play.me].hand[1]);
+  const answers = [
+    { type: R.SELECT_IDLECMD, action: IDLE.SELECT_SUMMON, index: play.prompt.summons.findIndex((c) => name(c) === 'Swap Frog') },
+    { type: R.SELECT_EFFECTYN, yes: true }, { type: R.SELECT_CARD, indicies: [0] }, { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null }
+  ];
+  answers.forEach((a) => play.respond(a));
+  const line = { trace: traceOf(play.log), checks: comboChecks(game, answers) };
+  assert.equal(line.checks.length, answers.length + 1);
+  assert.deepEqual(comboFits(line, game, answers), { steps: 4, ok: true });
+  const changed = newGame(other); assert.notEqual(name(changed.view()[changed.me].hand[1]), first, 'Gegenprobe: andere Starthand');
+  assert.deepEqual(comboFits(line, other, answers), { steps: 0, ok: false }, 'andere Starthand: gar nicht erst anfangen');
+  // dieselbe Starthand, aber der Bot spielt jetzt: stoppt genau nach meinem letzten gleichen Schritt
+  assert.deepEqual(comboFits(line, { ...game, botPlays: true }, answers), { steps: 4, ok: false });
+  // ältere Combos ohne checks: nur meine Züge; eine abweichende Aufnahme stoppt vor dem falschen Zug
+  assert.deepEqual(comboFits({ trace: line.trace }, game, answers), { steps: 4, ok: true });
+  assert.deepEqual(comboFits({ trace: ['Normalbeschwörung Swap Frog', 'aktiviert Dupe Frog'] }, game, answers), { steps: 1, ok: false });
+  assert.deepEqual(comboFits({ trace: line.trace }, game, [answers[0], answers[1], { type: R.SELECT_CARD, indicies: [99] }]), { steps: 2, ok: false }, 'Engine lehnt ab');
+}
 
 // Phase 2: features of my own legal actions (summon costs a hand card and adds its ATK to the field)
 g = start({ hand: [id.get('Swap Frog')] });
