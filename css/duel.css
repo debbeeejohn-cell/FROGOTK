@@ -7,6 +7,9 @@
   --gold: #e6b422; --ink: #eaf2ec; --dim: #9db5a5; --zone: rgba(96, 165, 250, 0.38);
   display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start;
 }
+/* Im Duell zählt der Platz fürs Feld: Überschrift und Deckwahl stehen nur auf dem Startbildschirm */
+#screen-duel:has(.dl-wrap) .panel-header { display: none; }
+#screen-duel:has(.dl-wrap) .panel { padding-block: 12px; }
 .dl-play { position: relative; display: grid; gap: 8px; min-width: 0; }
 
 /* Menü am Feld: Aktionen einer Karte oder die sechs Phasen */
@@ -176,6 +179,9 @@
 .dl-glow { position: fixed; inset: 0; z-index: 31; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 .dl-glow.behind { z-index: 29; }
 .dl-glow[hidden] { display: none; }
+/* über der Animationsebene, auch über der Beschwörungs-Show */
+.dl-skip { position: fixed; right: 16px; bottom: 16px; z-index: 32; min-height: var(--tap); padding: 0 16px; border: 1px solid #f2cc59; border-radius: 8px; background: #0b0d14; color: #ffeb99; font: inherit; font-weight: 700; cursor: pointer; }
+.dl-skip[hidden] { display: none; }
 .dl-banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 10px 28px; border: 2px solid #f2cc59; border-radius: 8px; background: rgba(13, 18, 41, 0.94); color: #ffeb99; font-size: 2rem; font-weight: 800; white-space: nowrap; }
 .dl-pop { position: absolute; font-size: 1.7rem; font-weight: 800; white-space: nowrap; text-shadow: -2px 0 #000, 2px 0 #000, 0 -2px #000, 0 2px #000; }
 /* wandernde Karten: Geister in der Ebene (Friedhof bläulich, Verbannt violett getönt, kein Leuchten) */

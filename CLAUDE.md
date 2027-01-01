@@ -49,8 +49,8 @@ Alle `*.test.mjs` laufen auf GitHub bei jedem Pull Request (`.github/workflows/t
     (Spieler:Ort:Platz bzw. Spieler:Stapel, Abbildung `zoneKey`). Moduswechsel Angriff ↔ Verteidigung dreht sich per CSS-Übergang.
     Eine Antwort läuft Abschnitt für Abschnitt (`animationPlan`): `newGame({ frames: true })` hält vor jeder Bot-Entscheidung den
     echten Zwischenstand fest (`g.frames`), `js/duel.js` zeigt je Bot-Aktion das Brett von damals, spielt die Schritte darauf und
-    wartet 0,7 s; am Ende steht das echte Endbrett. Läuft nur nach `answer()` (nicht bei Rückgängig, Start, Combo); währenddessen
-    sind Eingaben gesperrt, ein Klick oder Escape überspringt. Respektiert „Animationen“ (`data-anim-mode`) und `prefers-reduced-motion` (die gelten nicht für die Web Animations API,
+    wartet 0,35 s; am Ende steht das echte Endbrett. Läuft nur nach `answer()` (nicht bei Rückgängig, Start, Combo); währenddessen
+    sind Eingaben gesperrt, der Knopf „Überspringen“, ein Klick oder Escape überspringt. Respektiert „Animationen“ (`data-anim-mode`) und `prefers-reduced-motion` (die gelten nicht für die Web Animations API,
     deshalb prüft `speed()` sie selbst).
   - `js/duel-effects.js`: Leuchteffekte mit Effekseer (`vendor/effekseer`, WebGL/WASM, MIT; Effekte in `assets/effects`, CC-0), neben den
     Schritten von `js/duel-fx.js`: Angriff nach Eigenschaft (Blackwings: Federn), Zauber, Falle, Beschwörung, Synchro, Zerstörung, Schaden, einzelne Karten
