@@ -300,7 +300,7 @@ export async function initDuel(root) {
     if (!promptDlg.open) {
       promptDlg.showModal();
       // Kleiner Bildschirm: die Kettenfrage liegt unten, darüber gehört das Feld des Bots und nicht meine Hand
-      if (p.type === M.SELECT_CHAIN && matchMedia('(max-width: 860px)').matches) root.querySelector('.dl-stage')?.scrollIntoView({ block: 'start' });
+      if (p.type === M.SELECT_CHAIN && matchMedia('(max-width: 860px)').matches) root.querySelector('.dl-stage')?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     const row = promptDlg.querySelector('.dl-tiles');
     if (row) row.scrollLeft = scrolled;
