@@ -1,5 +1,6 @@
 # Manual run: Actions tab -> "Karten laden" -> Run workflow.
 # Downloads the Edison card pool once and commits it to the selected branch.
+# Card images stay local (assets/cards-small/ is gitignored), only the data files are committed.
 name: Karten laden
 
 on:
@@ -16,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download card pool and images
+      - name: Download card pool
         run: node scripts/fetch-cards.mjs
       - name: Download duel engine data (card scripts)
         run: node --no-warnings scripts/fetch-core.mjs
@@ -24,5 +25,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cards.json data/core-cards.json data/core-scripts.json assets/cards-small
+          git add data/cards.json data/core-cards.json data/core-scripts.json
           git diff --cached --quiet || { git commit -m "Update card database" && git push; }
