@@ -118,6 +118,7 @@ const randomSeed = () => Array.from(crypto.getRandomValues(new BigUint64Array(4)
  *         botHook(m, g) -> response or undefined (asked before the bot's own rules; js/lookahead.js),
  *         strategist(seat) -> { observe(m), choose(m, g, retries) } = der Deckstratege des Bots (js/strategy.js), je Partie neu, statt botPlay,
  *         observe(m) = liest jede Engine-Nachricht mit (ein zweiter Stratege auf meiner Seite, scripts/arena/ladder.mjs),
+ *         meHook(m, g) -> response: answers every question of my side (scripts/arena/tournament.mjs: both seats under the same conditions),
  *         plans() -> neuer Combo-Plan-Haken je Partie (js/combo-plan.js comboHook), vor botHook gefragt, nur mit botPlays,
  *         stopTurn: the duel stops when this turn begins }
  */
@@ -290,6 +291,10 @@ export function newGame(opts) {
         if (opts.botPlays) g.features = features(last, table, g, g.bot); // protokolliert, entscheidet noch nicht
         send(plan?.(last, g) || opts.botHook?.(last, g) || (strategist ? autoAnswer(last) ?? strategist.choose(last, g, retries) : opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
         continue;
+      }
+      if (opts.meHook) { // Bot gegen Bot: mein Platz wird genauso gefragt wie der Bot (jede Frage, auch nach einer Ablehnung)
+        if (retries > MAX_BOT_RETRIES) throw new Error(`Bot auf meinem Platz hängt bei Engine-Nachricht ${last.type}`);
+        send(opts.meHook(last, g)); continue;
       }
       const auto = last.type === M.SELECT_CHAIN && !wantsChain(last) ? { type: R.SELECT_CHAIN, index: null } : autoAnswer(last);
       if (auto !== undefined) { send(auto); continue; }
