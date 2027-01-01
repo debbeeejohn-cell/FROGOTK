@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { loadCore, cardTable, newGame, M, R, IDLE, PHASE, P } from './duel-core.js';
 
 import { EFFECTS, SHOTS, STRIKES, effectFor } from './duel-effects.js';
-import { actionsByCard, phaseButtons, phaseMenu, zoneCounts, sumState, key, PHASE_SHORT, PHASE_BANNER, animationSteps, animationPlan, lpRing, zoneKey, atkTotal } from './duel-view.js';
+import { actionsByCard, phaseButtons, phaseMenu, zoneCounts, sumState, key, PHASE_SHORT, PHASE_BANNER, animationSteps, animationPlan, lpRing, zoneKey, atkTotal, chainReason } from './duel-view.js';
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const table = cardTable(json('core-cards.json'));
@@ -194,6 +194,21 @@ for (const phase of Object.values(PHASE).filter((p) => p !== 'Damage Step')) ass
     assert.ok(refs.length, `${file} names its textures`);
     for (const ref of refs) assert.ok(fs.existsSync(new URL(ref, at)), `${file}: ${ref}`);
   }
+}
+
+{ // Kettenfrage: der Satz sagt, worauf man reagiert, und nennt nie eine verdeckte Karte
+  const why = (events, more = {}) => chainReason({ events, chainEnded: false, active: 'bot', target: () => null, ...more });
+  const goyo = { type: 'summon', side: 'bot', name: 'Goyo Guardian', atk: 2800, kind: 'special' };
+  assert.deepEqual(why([goyo]), { name: 'Goyo Guardian', text: 'Bot beschwört Goyo Guardian (2800 ATK) als Spezialbeschwörung' });
+  const hit = { type: 'attack', name: 'Goyo Guardian', from: { side: 'bot' }, to: { side: 'me', index: 0 } };
+  assert.equal(why([goyo, hit, { type: 'phase', phase: 'Damage Step' }], { target: () => 'Swap Frog' }).text, 'Bot greift mit Goyo Guardian Swap Frog an');
+  assert.equal(why([hit]).text, 'Bot greift mit Goyo Guardian ein verdecktes Monster an');
+  assert.equal(why([{ ...hit, to: null }]).text, 'Bot greift dich direkt mit Goyo Guardian an');
+  const mst = { type: 'chain', side: 'bot', name: 'Mystical Space Typhoon', link: 2 };
+  assert.equal(why([mst]).text, 'Bot aktiviert Mystical Space Typhoon (Kettenglied 2)');
+  assert.equal(why([mst], { chainEnded: true }).text, 'Nach dem Effekt von Mystical Space Typhoon');
+  assert.deepEqual(why([{ type: 'set', side: 'bot', name: 'Mirror Force' }]), { name: null, text: 'Bot setzt eine Karte' });
+  assert.equal(why([goyo, { type: 'phase', phase: 'End Phase' }]).text, 'End Phase im Zug des Bots', 'an old summon is not the reason any more');
 }
 
 console.log('duel-view: all checks passed');

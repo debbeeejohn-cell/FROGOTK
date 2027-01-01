@@ -6,8 +6,9 @@ import { loadDecks, loadCards, deckOptions } from './decks.js';
 import { ocgRaceString, ocgAttributeString } from '../vendor/ocgcore/index.js';
 import { esc } from './util.js';
 import { comboHook } from './combo-plan.js';
+import { createStrategist } from './strategy.js';
 import { getStoredSettings, saveSettings } from './store.js';
-import { key, actionsByCard as offeredActions, phaseButtons, sumState as levelSum, phaseMenu, PHASE_SHORT, animationSteps, animationPlan, lpRing, atkTotal } from './duel-view.js';
+import { key, actionsByCard as offeredActions, phaseButtons, sumState as levelSum, phaseMenu, PHASE_SHORT, animationSteps, animationPlan, lpRing, atkTotal, chainReason } from './duel-view.js';
 import { createFx, speed } from './duel-fx.js';
 
 const getJson = (file) => fetch(`./data/${file}`).then((r) => {
@@ -56,7 +57,8 @@ export async function initDuel(root) {
   let tab = 'card'; let redo = []; // Inspektor: 'card' | 'log'; redo = zurückgenommene Antworten, jüngste zuletzt
   let menu = null; // offenes Menü am Feld: 'card' (Aktionen der gewählten Karte) | 'phase'
   let duelDeck = null; let duelSetup = null; let openHand = []; let replay = null; // replay: { name, all: recorded answers that still fit, ok: false = the recording goes on but no longer fits, marks: answer counts before each shown step } while a saved combo is shown
-  let setup = { opp: null, bot: 'aktiv', first: '1', askAll: '', hand: [] };
+  let chains = 'auto'; // Kettenfragen: 'auto' | 'an' | 'aus', gilt ab der nächsten Antwort
+  let setup = { opp: null, bot: 'strategie', first: '1', askAll: '', hand: [] };
   const readSetup = (form) => { const fd = new FormData(form); return { askAll: '', ...Object.fromEntries(fd), hand: fd.getAll('hand') }; };
 
   const name = (code) => table.name(code);
@@ -182,7 +184,7 @@ export async function initDuel(root) {
     const next = replay || shown ? null : phaseButtons(g.prompt)[0]; // die nächste Phase, die die Engine anbietet
     const tool = (attrs, text, label, off, cls = '') => `<button type="button" class="dl-tool ${cls}" ${attrs} aria-label="${esc(label)}" title="${esc(label)}"${off ? ' disabled' : ''}>${text}</button>`;
     const toolbar = `<div class="dl-toolbar" role="toolbar" aria-label="Duell"><details class="dl-menu"><summary class="dl-tool" aria-label="Menü" title="Menü">☰</summary>`
-      + `<div class="dl-menu-list"><button type="button" class="secondary-button" data-op="save" ${answers.length && !replay ? '' : 'disabled'}>Combo speichern</button><button type="button" class="secondary-button" data-op="new">Duell beenden</button></div></details>`
+      + `<div class="dl-menu-list"><button type="button" class="secondary-button" data-op="save" ${answers.length && !replay ? '' : 'disabled'}>Combo speichern</button><button type="button" class="secondary-button" data-op="new">Duell beenden</button>${chainSwitch()}</div></details>`
       + `${tool('data-op="undo"', '↶', 'Rückgängig', replay || !answers.length)}${tool('data-op="redo"', '↷', 'Wiederholen', replay || !redo.length)}${tool('data-tab="log"', '≡', 'Duellprotokoll', false)}`
       + `${tool(next ? 'data-phase="0"' : '', `▶ ${next ? esc(next.label) : 'Phase'}`, next ? `Weiter: ${next.label}` : 'Keine Phase wählbar', !next, 'wide')}</div>`;
     const tabBtn = (id, label) => `<button type="button" role="tab" class="dl-tab" data-tab="${id}" aria-selected="${tab === id}">${label}</button>`;
@@ -233,9 +235,7 @@ export async function initDuel(root) {
       case M.SELECT_OPTION:
         return ['Option wählen', hint, p.options.map((o, i) => btn(table.text(o) || `Option ${i + 1}`, `data-opt="${i}"`)).join('')];
       case M.SELECT_CHAIN:
-        return [p.forced ? 'Effekt aktivieren (Pflicht)' : 'Kette: Effekt aktivieren?', hint,
-          p.selects.map((c, i) => btn(`${name(c.code)}${effectText(c)}`, `data-chain="${i}"`, true)).join('')
-          + (p.forced ? '' : btn('Nicht aktivieren', 'data-chain="-1"'))];
+        return chainBody(p);
       case M.SELECT_CARD: case M.SELECT_TRIBUTE: case M.SELECT_SUM: {
         const sum = p.type === M.SELECT_SUM && sumState(p);
         const range = sum ? `Summe ${sum.total} / ${p.select_max ? 'mind. ' : ''}${p.amount & 0xffff}` : p.min === p.max ? `${p.min} Karte(n)` : `${p.min}–${p.max} Karten`;
@@ -267,12 +267,35 @@ export async function initDuel(root) {
     }
   }
 
+  const CHAINS = { auto: 'Auto', an: 'An', aus: 'Aus' };
+  const CHAIN_HINT = { auto: 'Fragt, wenn etwas passiert ist.', an: 'Fragt an jeder Stelle.', aus: 'Fragt nur bei Pflichteffekten und eigenen Auslösern.' };
+  const chainSwitch = () => `<div class="dl-chainmode" role="group" aria-label="Kettenfragen"><span>Kettenfragen</span>${Object.entries(CHAINS).map(([id, label]) => `<button type="button" class="dl-tool" data-chains="${id}" aria-pressed="${chains === id}" title="${CHAIN_HINT[id]}">${label}</button>`).join('')}</div>`;
+
+  /** Kettenfrage: worauf ich reagiere, dann je Karte, was sie tut. */
+  function chainBody(p) {
+    const why = chainReason({ events: g.events, chainEnded: g.chainEnded, active: g.active === g.me ? 'me' : 'bot', target: (to) => {
+      const c = g.view()[to.side === 'me' ? g.me : g.bot].mz[to.index];
+      return c && (to.side === 'me' || !(c.position & P.FACEDOWN)) ? name(c.code) : null;
+    } });
+    const read = (cardName, label, open) => {
+      const info = byId.get(idOf.get(cardName));
+      return info?.desc ? `<details class="dl-read"${open ? ' open' : ''}><summary>${esc(label)}</summary><p>${esc(info.desc)}</p></details>` : '';
+    };
+    const own = [...new Set(p.selects.map((c) => name(c.code)))];
+    return [why.text, `<p class="dl-hint">${p.forced ? 'Dieser Effekt ist Pflicht.' : 'Möchtest du darauf reagieren?'}</p>`
+      + own.map((n) => read(n, `${n}: Kartentext`, own.length === 1)).join('')
+      + (why.name && !own.includes(why.name) ? read(why.name, `${why.name}: Kartentext`, false) : ''),
+      p.selects.map((c, i) => btn(`${name(c.code)}${effectText(c)}${p.selects.filter((x) => x.code === c.code).length > 1 ? ` (${PLACE[c.location]})` : ''}`, `data-chain="${i}"`, true)).join('')
+      + (p.forced ? '' : btn('Nicht aktivieren', 'data-chain="-1"')) + chainSwitch()];
+  }
+
   function renderPrompt() {
     const p = g?.prompt;
     if (playing || replay || !p || p.type === M.SELECT_IDLECMD || p.type === M.SELECT_BATTLECMD) { if (promptDlg.open) promptDlg.close(); return; } // während der Animation noch keine Frage
     const [title, body, buttons] = promptBody(p);
     const scrolled = promptDlg.querySelector('.dl-tiles')?.scrollLeft ?? 0; // die Kartenreihe springt beim Anklicken nicht an den Anfang
     promptDlg.innerHTML = `<h3 id="dlPromptTitle">${esc(title)}</h3>${body}${g.error ? `<p class="dl-status">${esc(g.error)}</p>` : ''}<div class="dl-actions">${buttons}</div>`;
+    promptDlg.classList.toggle('chain', p.type === M.SELECT_CHAIN);
     if (!promptDlg.open) promptDlg.showModal();
     const row = promptDlg.querySelector('.dl-tiles');
     if (row) row.scrollLeft = scrolled;
@@ -286,7 +309,7 @@ export async function initDuel(root) {
     return `<form class="dl-setup" data-setup>
       <p>Dein Deck: <strong>${esc(decks[myId]?.name ?? '')}</strong> <span class="dl-meta">(oben über „Deck“ wählbar)</span></p>
       <label>Gegner-Deck <select name="opp">${sOpt(options.map((o) => [o.id, o.name]), opp)}</select></label>
-      <label>Verhalten des Bots <select name="bot">${sOpt([['aktiv', 'Aktiv: beschwört, setzt Fallen, greift an'], ['passiv', 'Passiv: zieht und passt (reines Combo-Training)']], setup.bot)}</select></label>
+      <label>Verhalten des Bots <select name="bot">${sOpt([['strategie', 'Deckstrategie: kennt die Linien seines Decks (stärker)'], ['aktiv', 'Faustregeln: der bisherige Bot'], ['passiv', 'Passiv: zieht und passt (reines Combo-Training)']], setup.bot)}</select></label>
       <label>Reihenfolge <select name="first">${sOpt([['1', 'Ich beginne'], ['0', 'Der Bot beginnt']], setup.first)}</select></label>
       <fieldset class="dl-handpick"><legend>Starthand (optional)</legend>
         ${[0, 1, 2, 3, 4].map((i) => `<select name="hand" aria-label="Handkarte ${i + 1}">${sOpt([['', 'Zufällig'], ...mine.map((n) => [n, n])], mine.includes(setup.hand[i]) ? setup.hand[i] : '')}</select>`).join('')}
@@ -296,7 +319,7 @@ export async function initDuel(root) {
       ${status ? `<p class="dl-status">${esc(status)}</p>` : ''}
       ${savedLines().length ? `<section class="dl-lines" aria-label="Gespeicherte Combos"><h3>Gespeicherte Combos</h3><ul>${savedLines().map((l, i) => `<li><span><strong>${esc(l.name)}</strong><small>${esc(decks[l.deck]?.name ?? l.deck)} · ${Number(l.steps)} Schritte</small></span>
         <button type="button" class="secondary-button" data-line-play="${i}">Abspielen</button><button type="button" class="ghost-button" data-line-del="${i}" aria-label="${esc(l.name)} löschen">Löschen</button></li>`).join('')}</ul></section>` : ''}
-      <p class="dl-hint">Regeln wie 2010 (Master Rule 1): Der Startspieler zieht, greift im ersten Zug aber nicht an. Effekte laufen über die EDOPro-Engine mit den offiziellen Kartenskripten. Der aktive Bot spielt nach einfachen Faustregeln (stärkstes Monster bis Stufe 4, Fallen setzen, Angriff mit der kleinsten ATK zuerst) und aktiviert Fallen und Effekte, sobald die Engine sie anbietet.</p>
+      <p class="dl-hint">Regeln wie 2010 (Master Rule 1): Der Startspieler zieht, greift im ersten Zug aber nicht an. Effekte laufen über die EDOPro-Engine mit den offiziellen Kartenskripten. Die Deckstrategie spielt die Linien ihres Decks und spart Fallen für Züge auf, in denen sie sich lohnen. Die Faustregeln nehmen das stärkste Monster bis Stufe 4 und aktivieren Fallen, sobald die Engine sie anbietet.</p>
     </form>`;
   }
 
@@ -311,7 +334,8 @@ export async function initDuel(root) {
   }
 
   // ---------- answering ----------
-  function answer(response, keepRedo = false) {
+  function answer(given, keepRedo = false) {
+    const response = { ...given, chains };
     answers.push(response);
     if (!keepRedo) redo = [];
     sel = null; menu = null; picked = new Set(); status = '';
@@ -378,6 +402,8 @@ export async function initDuel(root) {
     };
     const plans = PLANS[decks[chosen.opp] ? chosen.opp : deckId];
     if (plans) opts.plans = () => comboHook({ table, deck: opts.bot, combos: plans });
+    if (chosen.bot === 'strategie') opts.strategist = (seat) => createStrategist(table, opts.bot, seat);
+    chains = chosen.askAll ? 'an' : 'auto';
     duelDeck = deckId; duelSetup = chosen; answers = []; redo = []; sel = null; status = '';
     try { g = newGame(opts); } catch (error) { g = null; status = error.message; }
     if (g) { syncPhase(); fx.preload(); }
@@ -493,6 +519,7 @@ export async function initDuel(root) {
     if (d.pphase) { const item = phaseMenu(p, g.phase).find((m) => m.id === d.pphase); if (item?.response) answer(item.response); return; }
     if (d.op === 'inspect') { menu = null; tab = 'card'; render(); return; }
     if (d.op === 'new') { g?.close(); g = null; replay = null; status = ''; render(); return; }
+    if (d.chains) { chains = d.chains; render(); return; }
     if (d.op === 'save') { saveLine(); return; }
     if (d.op === 'step') { replayStep(); return; }
     if (d.op === 'takeover') { replay = null; render(); return; }

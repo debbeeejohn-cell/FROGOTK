@@ -483,4 +483,22 @@ const topName = (game) => {
   assert.equal(r5.lp.bot, 0, 'drei Colossal-Crashes = 8400 Schaden');
 }
 
+{ // Kettenschalter je Antwort: 'an' fragt öfter als 'auto', 'aus' fragt nur bei Pflicht und eigenen Auslösern; dieselben Antworten ergeben dasselbe Duell
+  const play = (mode) => {
+    const g = newGame({ lib, table, scripts, me: codes(decks.blackwing), bot: codes(decks.gigavise), seed: seedWords(11), botPlays: true, stopTurn: 12 });
+    const asked = []; const answers = [];
+    for (let i = 0; i < 400 && g.prompt && g.winner === null; i += 1) {
+      if (g.prompt.type === M.SELECT_CHAIN && i) asked.push(g.prompt);
+      const response = { ...(g.prompt.type === M.SELECT_CHAIN && !g.prompt.forced ? { type: R.SELECT_CHAIN, index: null } : botPlay(g.prompt, table, Object.assign(Object.create(g), { bot: g.me, me: g.bot })) || botAnswer(g.prompt, table, Object.assign(Object.create(g), { bot: g.me, me: g.bot }))), ...(mode && { chains: mode }) };
+      answers.push(response); g.respond(response);
+    }
+    const log = g.log.join('|'); g.close();
+    return { asked, answers, log };
+  };
+  const [auto, an, aus, old] = ['auto', 'an', 'aus', null].map(play);
+  assert.ok(an.asked.length > auto.asked.length && auto.asked.length > aus.asked.length, `an ${an.asked.length} > auto ${auto.asked.length} > aus ${aus.asked.length}`);
+  assert.ok(aus.asked.every((p) => p.forced || p.spe_count === 127));
+  assert.equal(old.log, auto.log, 'answers saved before the switch existed behave like auto');
+}
+
 console.log('duel-core: all checks passed');

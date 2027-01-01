@@ -227,7 +227,11 @@ export function newGame(opts) {
   const EVENTS = new Set([M.SUMMONED, M.SPSUMMONED, M.FLIPSUMMONED, M.ATTACK, M.CHAINING, M.CHAIN_SOLVED, M.SET]);
   let event = false;
   const MAIN = 4 | 256; const END = 512;
-  const wantsChain = (m) => opts.askAllChains || m.forced || event || (g.active === BOT && g.phase === END)
+  // Jede Antwort darf ihren Schalter mitbringen (response.chains = 'auto' | 'an' | 'aus'), damit Rückgängig und Combos dieselben Fragen stellen.
+  // 'an' fragt an jeder Stelle. 'aus' fragt nur bei Pflicht und bei eigenen Auslösern (spe_count 127), die sonst still verfielen.
+  let chains = opts.askAllChains ? 'an' : 'auto';
+  const wantsChain = (m) => chains === 'an' || m.forced || (chains === 'aus' ? m.spe_count === 127 : autoChain(m));
+  const autoChain = (m) => event || (g.active === BOT && g.phase === END)
     || (m.spe_count > 0 && !(g.active === ME && g.phase & MAIN));
 
   let retries = 0;
@@ -259,6 +263,7 @@ export function newGame(opts) {
 
   g.respond = (response) => {
     teach(g, g.prompt, response, table);
+    chains = response.chains ?? chains;
     g.prompt = null; g.error = ''; g.hint = ''; retries = 0; event = false;
     lib.duelSetResponse(h, response);
     run();
