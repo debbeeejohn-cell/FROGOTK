@@ -17,6 +17,12 @@ const ATTRIBUTE := {
 	"DIVINE": Color(0.95, 0.80, 0.30),
 }
 const SPRITE_PATH := "res://art/sprites/%s.png"   # eigene Designs, lokal, nicht im Repo (siehe art/sprites/README.md)
+# Probekreatur (eigener Entwurf, gebaut von art/models/quarzling.py): steht für Monster ab Stufe 5 ohne eigene Grafik,
+# Kristalle in der Farbe der Eigenschaft. Abschalten: STAND_IN_LEVEL auf 99.
+const STAND_IN := "res://art/models/quarzling.glb"
+const STAND_IN_LEVEL := 5
+const STAND_IN_SCALE := 0.9
+const ATTACK_HIT := 0.55   # Sekunde, in der der Clip „Angriff“ trifft
 const MARK := {"": [Color.BLACK, 0.0], "pick": [Color(0.3, 1.0, 0.5), 1.4], "selected": [Color(1.0, 0.8, 0.2), 2.2]}
 
 var side := "me"
@@ -51,6 +57,7 @@ static var _emblems := {}  # Attributfarbe -> Wappen-Textur
 static var _shadow: Texture2D
 var _figure: Node3D
 var _figure_name := ""
+var _clips: AnimationPlayer   # Bewegungen der Figur (Ruhe, Angriff, Treffer, Zerstoerung); null bei Wappen und 2D-Bild
 
 
 func _ready() -> void:
@@ -182,10 +189,13 @@ func show_card(card: Dictionary, facts: Dictionary) -> void:
 	if _figure != null and _figure_name != card_name:
 		_figure.queue_free()
 		_figure = null
+		_clips = null
 	if standing and _figure == null:
 		_build_figure(card_name)
 	if _figure != null:
 		_figure.visible = standing
+		if _clips != null:
+			_figure.rotation.y = _facing() - rotation.y   # schaut zum Gegner, auch wenn die Karte quer liegt
 	_badge.visible = standing
 	if standing:
 		var defense: bool = card.get("pos", "atk") == "def"
@@ -201,6 +211,34 @@ func show_card(card: Dictionary, facts: Dictionary) -> void:
 # Die Figur (für Angriffs-Animationen). Ohne Figur bewegt sich die Karte selbst.
 func figure() -> Node3D:
 	return _figure if _figure != null and _figure.visible else self
+
+
+# Spielt eine Bewegung der Figur und geht danach in die Ruhe zurück. false = die Figur kann sie nicht (oder Tempo „aus“).
+func act(clip: String, speed := 1.0) -> bool:
+	if _clips == null or speed <= 0.0 or not _figure.visible or not _clips.has_animation(clip):
+		return false
+	_clips.play(clip, 0.05, 1.0 / speed)
+	if clip != "Zerstoerung" and _clips.has_animation("Ruhe"):
+		_clips.queue("Ruhe")
+	return true
+
+
+# Zerstörung: die Figur löst sich von der Karte und zerfällt an Ort und Stelle, die Karte kann schon weiterfliegen.
+func shatter(speed := 1.0) -> bool:
+	if not act("Zerstoerung", speed):
+		return false
+	var wreck := _figure
+	_figure = null
+	_badge.visible = false
+	wreck.reparent(get_parent())
+	_clips.animation_finished.connect(func(_clip: StringName) -> void: wreck.queue_free())
+	_clips = null
+	return true
+
+
+# Blickrichtung zum Gegner (Modelle schauen nach +Z).
+func _facing() -> float:
+	return PI if side == "me" else 0.0
 
 
 # Kurzes helles Aufblitzen (Beschwörung, Treffer, Aktivierung).
@@ -244,16 +282,43 @@ func _build_figure(card_name: String) -> void:
 	figure_height = clampf(1.1 + int(info.get("level", 4)) * 0.14, 1.2, 2.4)
 	var model_path := "res://art/models/%s.glb" % slug(card_name)
 	if ResourceLoader.exists(model_path):
-		_figure = (load(model_path) as PackedScene).instantiate() as Node3D
+		_figure = _model_figure(model_path, 1.0)
 	if _figure == null and ResourceLoader.exists(SPRITE_PATH % slug(card_name)):
 		_figure = _sprite_figure(load(SPRITE_PATH % slug(card_name)) as Texture2D, figure_height)
+	var tint: Color = ATTRIBUTE.get(info.get("attribute", ""), Color(0.7, 0.7, 0.75))
+	if _figure == null and int(info.get("level", 0)) >= STAND_IN_LEVEL and ResourceLoader.exists(STAND_IN):
+		_figure = _model_figure(STAND_IN, STAND_IN_SCALE, tint)
+		figure_height = 1.7
 	if _figure == null:
-		var tint: Color = ATTRIBUTE.get(info.get("attribute", ""), Color(0.7, 0.7, 0.75))
 		_figure = _emblem_figure(figure_height, tint, int(info.get("level", 0)))
 	add_child(_figure)
 	_figure.scale = Vector3.ONE * 0.6   # Auftritt: kurz klein, federt auf Normalgröße
 	create_tween().tween_property(_figure, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_badge.position = Vector3(1.15, figure_height * 0.75, 0.0)
+
+
+# 3D-Modell: Füße auf der Karte. Mit tint bekommen die Materialien „Kristall“ und „Glut“ diese Farbe.
+func _model_figure(path: String, size: float, tint := Color.TRANSPARENT) -> Node3D:
+	var root := Node3D.new()
+	var model := (load(path) as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * size
+	model.position.y = SIZE.y
+	root.add_child(model)
+	_clips = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if _clips != null and _clips.has_animation("Ruhe"):
+		_clips.get_animation("Ruhe").loop_mode = Animation.LOOP_LINEAR
+		_clips.play("Ruhe")
+		_clips.seek(randf() * _clips.current_animation_length)   # mehrere Figuren atmen nicht im Gleichtakt
+	if tint.a > 0.0:
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var material := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+				if material != null and material.resource_name in ["Kristall", "Glut"]:
+					material = material.duplicate()
+					material.albedo_color = tint
+					material.emission = tint
+					mesh.set_surface_override_material(i, material)
+	return root
 
 
 # Dein Design: aufrecht (nur um die Hochachse zur Kamera gedreht), unbeleuchtet, Füße unten auf der Karte, weicher Schatten.
