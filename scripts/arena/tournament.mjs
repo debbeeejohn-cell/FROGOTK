@@ -3,6 +3,8 @@
 // jede Runde wird doppelt gespielt: gleiche Seeds und Decks, die Varianten tauschen die Plätze. Das nimmt Karten- und Deckglück heraus.
 //   node --no-warnings scripts/arena/tournament.mjs --x strategie --y aktiv --from 1 --to 98 --out /tmp/t.jsonl [--decks a,b] [--jobs 4]
 // Runde i: Deckpaar Nr. i (alle geordneten Paare reihum, auch Spiegel), Seed = i. 98 Runden = jedes der 49 Paare zweimal, 196 Partien.
+// --engine edison: dieselben Runden in der Engine des Edison-Bots (vendor/edison-bot), denn nur dort kann er mitspielen (Variante edison:MS =
+// Bedenkzeit je Frage in ms, ein Kern). Karten, die sein Netz nicht kennt, sind dort ergänzt, damit alle Decks der Website antreten können.
 // Varianten: strategie | aktiv | lookahead | advisor | live | combo | schueler | passiv, dazu @ORDNER für den Code eines anderen Stands
 // (strategie@/pfad/worktree, combo@/pfad), damit sich offene Pull Requests und Vorversionen messen lassen.
 import fs from 'node:fs';
@@ -12,10 +14,19 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { newGame, seedWords, seededRandom, autoAnswer, botAnswer } from '../../js/duel-core.js';
 import { setup } from '../audit-leak.mjs';
+import { edisonEngine, websitePool, nearestDeck } from '../../js/edison-engine.js';
+import { loadEngine } from '../../vendor/edison-bot/src/engine/core.js';
 import { wilson, signTest } from './stats.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const STOP_TURN = 60;
+
+/** Umgebung mit der Engine des Edison-Bots: env.lib spielt das Duell, env.probe ist die normale Engine für die Probewelten der anderen. */
+export async function setupEdison() {
+  const env = await setup(); const json = (f) => JSON.parse(fs.readFileSync(new URL(f, ROOT))); const bot = (f) => json(`vendor/edison-bot/data/${f}`);
+  const pool = websitePool(bot('pool.json'), bot('decks.json'), json('data/core-cards.json'), env.scripts);
+  return { ...env, probe: env.lib, lib: edisonEngine(env.lib, await loadEngine(pool)) };
+}
 
 /**
  * Lädt eine Variante. Rückgabe make({ env, deck, opts, seat, seed }) → { choose(m, ctx, tries), observe? }; ctx ist das Spiel aus Sicht
@@ -23,6 +34,11 @@ const STOP_TURN = 60;
  */
 export async function variant(spec) {
   const [name, dir] = spec.split('@');
+  if (name.startsWith('edison')) {
+    const { makePlayer } = await import('../../vendor/edison-bot/src/bot/players.js'); const { Rng } = await import('../../vendor/edison-bot/src/engine/core.js');
+    const ms = name.slice(7); const player = await makePlayer(ms ? `search:${ms}` : 'net');
+    return ({ env, deck, seat, seed }) => { const rng = new Rng(seed * 2 + seat); return { choose: () => ({ choice: env.lib.probe((duel) => player.decide(duel, nearestDeck(deck), rng)) }) }; };
+  }
   const root = dir ? pathToFileURL(dir.replace(/\/?$/, '/')) : ROOT;
   const load = (f) => import(new URL(f, root));
   const json = (f) => JSON.parse(fs.readFileSync(new URL(`data/${f}`, root)));
@@ -77,7 +93,7 @@ export async function variant(spec) {
 
 /** Eine Partie. A beginnt. Rückgabe { winner: 'A'|'B'|'draw'|null, turns, rejected, error, ms: [A, B] } (ms = längste Entscheidung). */
 export function play(env, { deckA, deckB, seed, A, B, onDecision }) {
-  const words = seedWords(BigInt(seed)); const base = { lib: env.lib, table: env.table, scripts: env.scripts, seed: words, botPlays: true };
+  const words = seedWords(BigInt(seed)); const base = { lib: env.probe ?? env.lib, table: env.table, scripts: env.scripts, seed: words, botPlays: true };
   const [a, b] = [env.deck(deckA), env.deck(deckB)];
   const seats = [A({ env, deck: deckA, seat: 0, seed, opts: { ...base, me: b, bot: a } }), B({ env, deck: deckB, seat: 1, seed, opts: { ...base, me: a, bot: b } })];
   const ms = [0, 0]; let mirror = null; let turn = 0; let asked = null; let tries = 0;
@@ -93,7 +109,7 @@ export function play(env, { deckA, deckB, seed, A, B, onDecision }) {
   };
   let g = null; let error = null;
   try {
-    g = newGame({ ...base, me: a, bot: b, stopTurn: STOP_TURN, meHook: ask(0), botHook: ask(1), observe: (m) => seats.forEach((s) => s.observe?.(m)) });
+    g = newGame({ ...base, lib: env.lib, me: a, bot: b, stopTurn: STOP_TURN, meHook: ask(0), botHook: ask(1), observe: (m) => seats.forEach((s) => s.observe?.(m)) });
   } catch (e) { error = String(e?.stack ?? e).slice(0, 400); }
   const winner = !g || g.winner === null ? null : g.winner === 0 ? 'A' : g.winner === 1 ? 'B' : 'draw';
   const out = { winner, turns: g?.turn ?? 0, rejected: g?.rejected ?? 0, error: error ?? g?.errors[0] ?? null, ms: ms.map(Math.round) };
@@ -117,8 +133,8 @@ export function score(rows) {
   return { ...s, quote: ci.p, lo: ci.lo, hi: ci.hi, p: signTest(s.roundsX, s.roundsY) };
 }
 
-async function rounds({ x, y, decks, list, emit }) {
-  const env = await setup(); const [X, Y] = await Promise.all([variant(x), variant(y)]);
+async function rounds({ x, y, decks, list, engine, emit }) {
+  const env = await (engine === 'edison' ? setupEdison() : setup()); const [X, Y] = await Promise.all([variant(x), variant(y)]);
   for (const i of list) for (const swap of [false, true]) {
     const [deckA, deckB] = pairing(decks, i);
     const r = play(env, { deckA, deckB, seed: i, A: swap ? Y : X, B: swap ? X : Y });
@@ -134,10 +150,10 @@ if (!isMainThread && workerData?.turnier) {
   await rounds({ ...turnier, list, emit: (row) => parentPort.postMessage(row) });
 } else if (isMainThread && process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/arena/tournament.mjs')) {
   const { values: a } = parseArgs({ options: { x: { type: 'string' }, y: { type: 'string' }, from: { type: 'string', default: '1' }, to: { type: 'string', default: '98' },
-    out: { type: 'string' }, decks: { type: 'string' }, jobs: { type: 'string', default: '4' } } });
+    out: { type: 'string' }, decks: { type: 'string' }, jobs: { type: 'string', default: '4' }, engine: { type: 'string' } } });
   const decks = a.decks?.split(',') ?? Object.keys(JSON.parse(fs.readFileSync(new URL('data/decks.json', ROOT))));
   const counter = new SharedArrayBuffer(4); const rows = []; const t0 = Date.now();
-  const turnier = { x: a.x, y: a.y, decks, from: +a.from, to: +a.to, counter };
+  const turnier = { x: a.x, y: a.y, decks, from: +a.from, to: +a.to, counter, engine: a.engine };
   await Promise.all(Array.from({ length: +a.jobs }, () => new Promise((done, fail) => {
     new Worker(new URL(import.meta.url), { workerData: { turnier } })
       .on('message', (row) => { rows.push(row); if (a.out) fs.appendFileSync(a.out, `${JSON.stringify(row)}\n`); }).on('error', fail).on('exit', done);
