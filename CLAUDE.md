@@ -20,6 +20,7 @@ node js/calc.test.mjs && node js/decklist.test.mjs && node js/sandbox.test.mjs &
 ```
 
 Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all checks passed“.
+Alle `*.test.mjs` laufen auf GitHub bei jedem Pull Request (`.github/workflows/tests.yml`, etwa 1 Minute).
 
 ## Aufbau
 
@@ -35,7 +36,8 @@ Kein Test-Framework: jede Datei ist ein `assert`-Skript und endet mit „all che
     Lehrer (`teach`, `compareCombo`). Regelmodus `MODE_MR1` = Regeln von 2010.
   - `js/duel.js`: Oberfläche. Zeigt nur Aktionen, die die Engine anbietet; Dialoge für Ketten,
     Kartenwahl, Summen, Position, Ansagen. Rückgängig = Duell mit gleichem Seed neu abspielen.
-    Combos (Setup + Seed + Antworten) liegen in localStorage `duelLines`.
+    Combos (Setup + Seed + Antworten) liegen in localStorage `duelLines`, dazu je Antwort ein Fingerabdruck der Lage (`comboChecks`).
+    Beim Abspielen prüft `comboFits` vorab alles und stoppt vor der ersten Antwort, die nicht mehr zur Aufnahme passt.
     Das Spielfeld ist ein 7-Spalten-Raster, das `css/duel.css` per `perspective` und `rotateX` nach hinten kippt (eigener Code,
     Hintergrund aus CSS-Verlauf). Hände nicht gekippt, meine als Fächer.
   - `js/duel-view.js`: reine Hilfen ohne DOM (Aktionen je Karte, Phasenmenü, Zonenzahlen, Summenregel, Animationsschritte
@@ -152,7 +154,7 @@ Offen:
    (Decklisten fehlen noch).
 3. Lehrer Stufe 3: Engine sucht bessere Züge (erst Laufzeit messen).
 4. Deutsche Texte für die Engine-Fragen.
-5. Seite privat machen (Vorschlag: Cloudflare Pages + Access) oder Fußzeile mit Quelltext-Link und
-   Fan-Projekt-Hinweis.
+5. Seite privat machen (Vorschlag: Cloudflare Pages + Access). Die Fußzeile mit Quelltext-Link, Lizenzen und
+   Fan-Projekt-Hinweis steht seit 01.2027.
 6. KI-Neubau (Edison-KI): Phase-1-Analyse in `docs/ai/phase1/`, Seeds repariert (`seedWords`). Phase 2 (Übungsumgebung,
    kein Laufzeit-Judge, Kreislauf für Bot-Änderungen): `docs/ai/phase2/PLAN.md`. Nächster Schritt: alten Bot einfrieren, Sichtgrenze.

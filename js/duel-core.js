@@ -166,7 +166,7 @@ export function newGame(opts) {
       case M.MOVE:
         if ([L.GRAVE, L.REMOVED].includes(m.to.location) || (m.to.location === L.HAND && m.from.location !== L.DECK)
           || ([L.DECK, L.EXTRA].includes(m.to.location) && m.from.location & (L.ONFIELD | L.HAND | L.GRAVE))) {
-          say(`${named(m.card)}: ${PLACE[m.from.location] ?? '?'} → ${PLACE[m.to.location] ?? '?'}`);
+          say(`${known(m) ? named(m.card) : 'Verdeckte Karte'}: ${PLACE[m.from.location] ?? '?'} → ${PLACE[m.to.location] ?? '?'}`);
         }
         break;
       case M.ATTACK: g.attackBy = m.card.controller; g.attackInfo = { from: { controller: m.card.controller, sequence: m.card.sequence }, to: m.target ? { controller: m.target.controller, sequence: m.target.sequence } : null }; say(`${who(m.card.controller)}: ${named(g.view()[m.card.controller].mz[m.card.sequence]?.code)} greift an${m.target ? '' : ' (direkt)'}`); break;
@@ -338,6 +338,43 @@ export function compareCombo(line, openHand, myTrace) {
   if (at < 0) return `Combo „${line.name}“ vollständig gespielt (${line.trace.length} Schritte).`;
   return `Combo „${line.name}“ war mit deiner Starthand möglich. Abweichung bei Schritt ${at + 1} von ${line.trace.length}: `
     + `erwartet „${line.trace[at]}“, ${myTrace[at] ? `du hast „${myTrace[at]}“ gespielt` : 'du hast nichts mehr gespielt'}.`;
+}
+
+/** Kurzer Fingerabdruck der ganzen Lage: offene Frage, Brett, LP, Zug, Phase. Ohne Protokolltexte, damit neue Formulierungen nichts ändern. */
+function fingerprint(g) {
+  const text = JSON.stringify([g.prompt, g.view(), g.lp, g.turn, g.phase, g.winner], (k, v) => (typeof v === 'bigint' ? String(v) : v));
+  let h = 0x811c9dc5; // FNV-1a
+  for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
+
+/** Für das Speichern einer Combo: der Fingerabdruck vor jeder Antwort und am Ende (answers.length + 1 Stück). */
+export function comboChecks(opts, answers) {
+  const g = newGame(opts);
+  try { return [fingerprint(g), ...answers.map((a) => { g.respond(a); return fingerprint(g); })]; } finally { g.close(); }
+}
+
+/**
+ * Spielt eine gespeicherte Combo unsichtbar durch und vergleicht sie mit der Aufnahme -> { steps, ok }: so viele Antworten passen noch.
+ * Mit line.checks zählt die ganze Lage. Ältere Combos haben nur line.trace (meine Züge): dort fällt eine Abweichung erst am falschen
+ * Zug auf, also endet steps vor dieser Antwort. Ohne beides bleibt nur, ob die Engine jede Antwort annimmt.
+ */
+export function comboFits(line, opts, answers) {
+  const { checks, trace } = line;
+  const g = newGame(opts);
+  let stop = null;
+  try {
+    if (checks && fingerprint(g) !== checks[0]) return { steps: 0, ok: false };
+    for (const [i, a] of answers.entries()) {
+      try { g.respond(a); } catch { return { steps: stop ?? i, ok: false }; }
+      if (checks) { if (fingerprint(g) !== checks[i + 1]) return { steps: g.error ? i : i + 1, ok: false }; continue; }
+      if (g.error) return { steps: stop ?? i, ok: false };
+      if (trace && stop === null && traceOf(g.log).some((step, k) => step !== trace[k])) stop = i;
+    }
+    // Erst am Ende entscheiden: das Protokoll ist auf 120 Zeilen gekürzt, bei langen Combos fehlt mittendrin der Anfang der Züge.
+    const ok = !!checks || !trace || traceOf(g.log).join('\n') === trace.join('\n');
+    return { steps: ok ? answers.length : stop ?? answers.length, ok };
+  } finally { g.close(); }
 }
 
 /** Zones the engine offers (field_mask bit set = blocked), own side first. */

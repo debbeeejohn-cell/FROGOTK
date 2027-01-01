@@ -2,7 +2,7 @@
 //   loadScenarios(dir) -> Liste der Szenarien aus allen *.json in dir ({ szenarien: [...] })
 //   runScenario(spec, botOpts) -> { id, pass, detail }   botOpts: Zusatz für newGame, Standard { botPlays: true } (alter aktiver Bot)
 // Ich (me) spiele nach spec.ich: 'summon:Karte', 'special:Karte' (Spezialbeschwörung, z. B. Synchro), 'activate:Karte', 'bp', 'angriff' (erster Angreifer), 'ep'; danach passe ich.
-// Unterfragen: Effekt-Ja/Nein = nein, Kartenwahl = spec.wahl oder die erste Option, Ketten = passen.
+// Unterfragen: Effekt-Ja/Nein = nein, Kartenwahl = spec.wahl oder die erste Option (nicht mehr Karten als nötig), Ketten = passen.
 // Szenarien mit erwartet: 'offen' sind bekannte Lücken des Bots: ein Fehlschlag ist dort das erwartete Ergebnis (siehe pass im Detail).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,7 +73,10 @@ export async function runScenario(spec, botOpts = { botPlays: true }) {
       } else if (p.type === M.SELECT_CHAIN) g.respond({ type: R.SELECT_CHAIN, index: p.forced ? 0 : null });
       else if (p.type === M.SELECT_EFFECTYN) g.respond({ type: R.SELECT_EFFECTYN, yes: false });
       else if (p.type === M.SELECT_YESNO) g.respond({ type: R.SELECT_YESNO, yes: false });
-      else if (p.type === M.SELECT_UNSELECT_CARD) g.respond({ type: R.SELECT_UNSELECT_CARD, index: p.select_cards.length ? Math.max(0, p.select_cards.findIndex((c) => name(c) === spec.wahl)) : null });
+      else if (p.type === M.SELECT_UNSELECT_CARD) {
+        const at = p.select_cards.findIndex((c) => name(c) === spec.wahl);
+        g.respond({ type: R.SELECT_UNSELECT_CARD, index: at >= 0 ? at : p.can_finish || !p.select_cards.length ? null : 0 }); // so wenig wie erlaubt
+      }
       else if (p.type === M.SELECT_CARD) g.respond({ type: R.SELECT_CARD, indicies: [Math.max(0, p.selects.findIndex((c) => name(c) === spec.wahl))] });
       else if (p.type === M.SELECT_POSITION) g.respond({ type: R.SELECT_POSITION, position: P.FACEUP_ATTACK });
       else throw new Error(`unbehandelte Frage ${p.type}`);
