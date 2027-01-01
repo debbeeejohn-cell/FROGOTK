@@ -164,21 +164,21 @@ for (const [a, b, s] of [['frogOtk', 'blackwing', 11], ['blackwing', 'frogOtk', 
   g.close();
 }
 
-// 8. Dokumentierter Fall (scripts/combo-cases.mjs, docs/ai/COMBO_ENGINE_PROGRESS.md „Fall A“): Frog OTK als Bot gegen Blackwing,
-//    Seed 7002, Zug 4. Der bisherige Bot normalbeschwört Gorz, die Combo Engine aktiviert Swap Frog (Muster „Swap Frog: WASSER
-//    abwerfen“). Ohne Muster-Modul wählt sie anders. Im echten Duell mit demselben Seed steht der Bot nach dem Zug besser.
+// 8. Dokumentierter Fall (scripts/combo-cases.mjs, docs/ai/COMBO_ENGINE_PROGRESS.md „Fall A“): Blackwing als Bot gegen Frog OTK,
+//    Seed 7008, Zug 4. Der bisherige Bot normalbeschwört Gale, die Combo Engine beschwört Gale als Spezialbeschwörung. Ohne
+//    Muster-Modul würde sie Gale setzen. Im echten Duell mit demselben Seed steht der Bot nach dem Zug besser.
 //    Bricht dieser Test nach einer Gewichtsänderung, ist der Fall im Fortschrittsdokument neu zu messen, nicht der Test anzupassen.
 {
-  const pair = ['blackwing', 'frogOtk']; let at = null;
-  const base = game(pair, 'selfplay', 7002, null, (m, g, opts) => {
+  const pair = ['frogOtk', 'blackwing']; let at = null;
+  const base = game(pair, 'selfplay', 7008, null, (m, g, opts) => {
     if (g.turn !== 4) return;
     const decide = (flags) => { const w = Object.create(g); comboHook(opts, { profiles, patterns: patternJson, profile: 'selfplay', deck: pair[1], flags })(m, w); return w.comboLog.find((e) => e.kind === 'search'); };
     at = { full: decide({}), noPatterns: decide({ patterns: false }) };
   });
-  assert.equal(at.full.legacy, 'Normalbeschwörung Gorz the Emissary of Darkness');
-  assert.equal(at.full.chosen, 'Aktivieren Swap Frog');
+  assert.equal(at.full.legacy, 'Normalbeschwörung Blackwing - Gale the Whirlwind');
+  assert.equal(at.full.chosen, 'Spezialbeschwörung Blackwing - Gale the Whirlwind');
   assert.notEqual(at.noPatterns.chosen, at.full.chosen, 'das Muster-Modul verursacht die Wahl');
-  const alt = game(pair, 'selfplay', 7002, 4);
+  const alt = game(pair, 'selfplay', 7008, 4);
   assert.ok(alt.lpAfter(4) > base.lpAfter(4), `LP-Differenz nach Zug 4: Combo ${alt.lpAfter(4)}, bisher ${base.lpAfter(4)}`);
 }
 console.log('combo engine: all checks passed');

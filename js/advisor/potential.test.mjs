@@ -44,7 +44,7 @@ opts.botHook = (m, g) => {
   return undefined;
 };
 const g = newGame(opts);
-for (let i = 0; i < 40 && g.prompt && !result; i += 1) g.respond({ type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
+for (let i = 0; i < 40 && g.prompt && !result; i += 1) g.respond(g.prompt.type === M.SELECT_CHAIN ? { type: R.SELECT_CHAIN, index: null } : { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
 g.close();
 const storm = result.find((r) => r.label.includes('Aktivieren Heavy Storm'));
 assert.equal(storm.potential, 2);
