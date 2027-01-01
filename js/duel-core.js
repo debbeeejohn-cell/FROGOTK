@@ -4,11 +4,28 @@
 // the player. The bot and trivial prompts (zone choice, empty chain windows, sorting) are answered here.
 import { botPlay, features } from './decide.js';
 import createCore, {
-  OcgDuelMode, OcgLocation as L, OcgPosition as P, OcgProcessResult, OcgQueryFlags as Q,
+  OcgDuelMode, OcgHintTiming as T, OcgLocation as L, OcgPosition as P, OcgProcessResult, OcgQueryFlags as Q,
   OcgMessageType as M, OcgResponseType as R, SelectIdleCMDAction as IDLE, SelectBattleCMDAction as BATTLE
 } from '../vendor/ocgcore/index.js';
 
 export { L, P, M, R, IDLE, BATTLE };
+
+// Edison-Priorität (Quellen: docs/EDISON.md): Direkt nach einer eigenen Beschwörung darf der Zugspieler einen beliebigen
+// Zündeffekt als erstes Kettenglied nutzen, auch aus Hand oder Friedhof, aber nicht nach einer Kette, die anders endet.
+// MODE_MR1 bietet nur Monster auf dem Feld an, dafür nach jeder Kette. Das Flag lässt die Engine alle anbieten, IGNITION
+// markiert sie im Lua-Skript, und legal() behält sie nur, solange zuletzt eine eigene Beschwörung passiert ist.
+const TCG_IGNITION = 0x400000000n; // DUEL_TCG_FAST_EFFECT_IGNITION, in ocgcore-wasm 0.1.6 ohne Namen
+// Von den Auslösern eines Spielers kommt der frühere zuerst auf die Kette (Sangan als Tribut vor Caius).
+const TCG_FIRST_TRIGGER = 0x200000000n; // DUEL_TCG_SEGOC_FIRSTTRIGGER
+const IGNITION = 1n << 60n; // freies Bit in der Effektbeschreibung
+const MARK_IGNITION = `local register=Card.RegisterEffect
+function Card.RegisterEffect(c,e,...)
+  if e:IsHasType(EFFECT_TYPE_IGNITION) then e:SetDescription(e:GetDescription()|(1<<60)) end
+  return register(c,e,...)
+end`;
+// Vor jedem Phasenwechsel gibt der Zugspieler die Priorität ab: der Gegner darf noch reagieren.
+const PHASE_END = T.DRAW_PHASE | T.STANDBY_PHASE | T.MAIN_END | T.BATTLE_START | T.BATTLE_END | T.END_PHASE;
+const phaseWindow = (m) => !!((m.hint_timing | m.hint_timing_other) & PHASE_END);
 
 let corePromise;
 export const loadCore = () => (corePromise ??= createCore({ sync: true }));
@@ -47,7 +64,7 @@ export function cardTable(json) {
   // Effect descriptions are aux.Stringid(code, i) = code << 20 | i; code 0 means a system string.
   // %ls placeholders: card name, then its location ("Activate the Trigger Effect of "X" from [Y]?").
   const text = (desc, card = 0, place = '') => {
-    const d = BigInt(desc ?? 0);
+    const d = BigInt(desc ?? 0) & ~IGNITION;
     const code = Number(d >> 20n); const i = Number(d & 0xfffffn);
     const raw = code ? json.strings[code]?.[i] : json.system[i];
     return (raw || (names.has(code) ? `Effekt von ${name(code)}` : '')).replace('%ls', name(card)).replace('%ls', place);
@@ -116,7 +133,7 @@ export function newGame(opts) {
   };
   const team = (p) => ({ drawCountPerTurn: 1, startingDrawCount: opts.start ? 0 : p === ME ? Math.max(0, 5 - hand.length) : 5, startingLP: g.lp[p] });
   const h = lib.createDuel({
-    flags: OcgDuelMode.MODE_MR1, // Master Rule 1 = 2010 rules (Edison): first player draws, no Extra Monster Zones
+    flags: BigInt(OcgDuelMode.MODE_MR1) | TCG_IGNITION | TCG_FIRST_TRIGGER, // Master Rule 1 = 2010 rules (Edison): first player draws, no Extra Monster Zones
     seed: opts.seed, team1: team(0), team2: team(1),
     cardReader: (code) => table.data.get(code) ?? null,
     // Tokens and Normal Monsters have no script: give them an empty one instead of an engine error.
@@ -125,6 +142,7 @@ export function newGame(opts) {
   });
   if (!h) throw new Error('Engine konnte das Duell nicht anlegen.');
   for (const f of ['constant.lua', 'utility.lua']) lib.loadScript(h, f, scripts[f]);
+  lib.loadScript(h, 'ignition.lua', MARK_IGNITION);
 
   const add = (owner, code, location, sequence = 0, position = P.FACEDOWN_DEFENSE) =>
     lib.duelNewCard(h, { team: owner, duelist: 0, code, controller: owner, location, sequence, position });
@@ -146,8 +164,11 @@ export function newGame(opts) {
   const say = (line) => { g.log.unshift(line); g.log.length = Math.min(g.log.length, 120); };
   const named = (code) => table.name(code);
 
+  let summoned = false; // zuletzt ist eine Beschwörung des Zugspielers passiert
   function onMessage(m) {
     strategist?.observe(m); opts.observe?.(m);
+    if ([M.SUMMONING, M.SPSUMMONING, M.FLIPSUMMONING].includes(m.type)) summoned = m.controller === g.active;
+    else if ([M.CHAINING, M.CHAIN_SOLVING, M.NEW_PHASE].includes(m.type)) summoned = false;
     switch (m.type) {
       case M.HINT: if (m.hint_type === HINT_SELECTMSG && m.player === ME) g.hint = table.text(m.hint); break;
       case M.NEW_TURN: g.botActs = 0; g.attackBy = null; g.attackInfo = null; g.turn += 1; g.active = m.player; say(`— Zug ${g.turn}: ${who(m.player)} —`); break;
@@ -231,16 +252,32 @@ export function newGame(opts) {
   // 'an' fragt an jeder Stelle. 'aus' fragt nur bei Pflicht und bei eigenen Auslösern (spe_count 127), die sonst still verfielen.
   let chains = opts.askAllChains ? 'an' : 'auto';
   const wantsChain = (m) => chains === 'an' || m.forced || (chains === 'aus' ? m.spe_count === 127 : autoChain(m));
-  const autoChain = (m) => event || (g.active === BOT && g.phase === END)
+  const autoChain = (m) => event || (g.active === BOT && (g.phase === END || phaseWindow(m)))
+    || m.selects.some((c) => c.ignition)
     || (m.spe_count > 0 && !(g.active === ME && g.phase & MAIN));
 
   let retries = 0;
   let last = null;
+  /** Nimmt die Markierung ab und streicht Zündeffekte außerhalb ihres Fensters. `at` behält die Plätze der Engine. */
+  function legal(m) {
+    if (m.type === M.SELECT_IDLECMD || m.type === M.SELECT_BATTLECMD) summoned = false;
+    if (m.type !== M.SELECT_CHAIN) return m;
+    const at = [];
+    m.selects = m.selects.filter((c, i) => {
+      if (BigInt(c.description) & IGNITION) {
+        if (!summoned && !m.forced) return false;
+        c.description = BigInt(c.description) & ~IGNITION; c.ignition = true;
+      }
+      return at.push(i);
+    });
+    return Object.defineProperty(m, 'at', { value: at });
+  }
+  const send = (r) => lib.duelSetResponse(h, last?.type === M.SELECT_CHAIN && r.index != null ? { ...r, index: last.at[r.index] ?? r.index } : r);
   function run() {
     for (;;) {
       const status = lib.duelProcess(h);
       for (const m of lib.duelGetMessage(h)) {
-        if (SELECT_TYPES.has(m.type)) { last = m; retries = 0; }
+        if (SELECT_TYPES.has(m.type)) { last = legal(m); retries = 0; }
         else if (m.type === M.RETRY) { retries += 1; g.rejected += 1; if (last?.player === ME) g.error = 'Ungültige Auswahl, bitte erneut wählen.'; }
         else { if (EVENTS.has(m.type)) event = true; if (m.type === M.CHAIN_END) event = false; onMessage(m); }
       }
@@ -251,11 +288,11 @@ export function newGame(opts) {
         // opts.frames: der echte Zwischenstand vor jeder Entscheidung des Bots, damit die Oberfläche eine Bot-Runde Aktion für Aktion zeigen kann
         if (opts.frames) g.frames.push({ n: g.events.length, view: g.view(), lp: { ...g.lp }, turn: g.turn, active: g.active, phase: g.phase });
         if (opts.botPlays) g.features = features(last, table, g, g.bot); // protokolliert, entscheidet noch nicht
-        lib.duelSetResponse(h, plan?.(last, g) || opts.botHook?.(last, g) || (strategist ? autoAnswer(last) ?? strategist.choose(last, g, retries) : opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
+        send(plan?.(last, g) || opts.botHook?.(last, g) || (strategist ? autoAnswer(last) ?? strategist.choose(last, g, retries) : opts.botPlays && botPlay(last, table, g)) || botAnswer(last, table, g));
         continue;
       }
       const auto = last.type === M.SELECT_CHAIN && !wantsChain(last) ? { type: R.SELECT_CHAIN, index: null } : autoAnswer(last);
-      if (auto !== undefined) { lib.duelSetResponse(h, auto); continue; }
+      if (auto !== undefined) { send(auto); continue; }
       g.prompt = last;
       return;
     }
@@ -265,7 +302,7 @@ export function newGame(opts) {
     teach(g, g.prompt, response, table);
     chains = response.chains ?? chains;
     g.prompt = null; g.error = ''; g.hint = ''; retries = 0; event = false;
-    lib.duelSetResponse(h, response);
+    send(response);
     run();
   };
 

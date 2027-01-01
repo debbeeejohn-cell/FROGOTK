@@ -37,7 +37,7 @@ function measureAt(cards, botDeck = 'blackwing') {
     return undefined;
   };
   const g = newGame(opts);
-  for (let i = 0; i < 40 && g.prompt && !result; i += 1) g.respond({ type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
+  for (let i = 0; i < 40 && g.prompt && !result; i += 1) g.respond(g.prompt.type === M.SELECT_CHAIN ? { type: R.SELECT_CHAIN, index: null } : { type: R.SELECT_IDLECMD, action: IDLE.TO_EP, index: null });
   g.close();
   assert.ok(result, 'the bot reached its first Main Phase');
   return (label) => result.find((r) => r.label.includes(label)) ?? assert.fail(`no candidate "${label}" in ${result.map((r) => r.label).join(' | ')}`);
